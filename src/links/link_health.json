@@ -3,1476 +3,1476 @@
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "access.afpc.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "advana-build-blade.cloud.databricks.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "af-jedmics.navair.navy.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "af-vcd.github.io": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "af.ataaps.csd.disa.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "af.okta.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "afeonet.milcloud.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "afget.robins.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "afmilpers.us.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "afpaas.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "afrims.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "afriss-tf.csd.disa.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "afsas.safety.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "afvec.us.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "agepift.sso.cce.af.mil": {
     "seen": false,
     "strikes": 0,
     "lastResult": "nxdomain",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "aimwts.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "ammo.sso.cce.af.mil": {
     "seen": true,
     "strikes": 0,
-    "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastResult": "unknown",
+    "lastChecked": "2026-12-10"
   },
   "ams.us.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "amtes.sso.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "apacs.milcloud.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "apims.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "ara-6.csd.disa.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "arcnet.sso.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "aris.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "arms.sso.cce.af.mil": {
     "seen": false,
     "strikes": 0,
     "lastResult": "nxdomain",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "armslc.us.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "arows.dc3n.navy.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "arowsr.afrc.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "asap.safety.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "asimsimr.health.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "atims1.sso.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "bars.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "base-training.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "base.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "c2imera.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "cafdex.us.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "calfy.net": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "catalog.data.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "cbmplus.cce.af.mil": {
     "seen": false,
     "strikes": 0,
     "lastResult": "nxdomain",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "cems.cce.af.mil": {
     "seen": true,
     "strikes": 0,
-    "lastResult": "unknown",
-    "lastChecked": "2026-12-03"
+    "lastResult": "ok",
+    "lastChecked": "2026-12-10"
   },
   "cft.sso.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "chris.wpafb.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "cips.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "cms.us.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "cognos.sso.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "compo.dcpds.cpms.osd.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "cool.sso.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "core-integration.affsa.aws.solidstatescientific.com": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "csp.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "cwip.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "daf.dodmwrlibraries.org": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "deams.csd.disa.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "digitalu.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "dod411.gds.disa.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "dodaac.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "dots.dodiis.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "dpassupport.golearnportal.org": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "dps.move.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "drils.sso.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "dtsproweb.defensetravel.osd.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "edl.advana.data.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "eesoh-sds.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "eesoh.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "efinance.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "eitaas.servicecenter.af.mil": {
     "seen": true,
     "strikes": 0,
-    "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastResult": "unknown",
+    "lastChecked": "2026-12-10"
   },
   "emoc.csd.disa.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "envision.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "eodims.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "eopf.opm.gov": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "esd.us.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "etims.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "etmsweb.wpafb.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "fm.adls.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "fp.logisticsinformationservice.dla.mil": {
     "seen": false,
     "strikes": 0,
     "lastResult": "nxdomain",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "fss.emap-web.com": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "gain.il4.afwerx.dso.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "gamechanger.advana.data.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "genai.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "gigeagle.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "go.intelink.gov": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "go.mil": {
     "seen": true,
     "strikes": 0,
-    "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastResult": "unknown",
+    "lastChecked": "2026-12-10"
   },
   "golearn.adls.af.mil": {
     "seen": false,
     "strikes": 0,
     "lastResult": "nxdomain",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "gopax.transport.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "governmentmac.com": {
     "seen": false,
     "strikes": 0,
     "lastResult": "nxdomain",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "grbplatform.us.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "home.cards.citidirect.com": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "hpws.afrl.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "ias.csd.disa.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "ice.disa.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "idco.dmdc.osd.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "idecs.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "igems.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "ils-s.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "ils-s.test.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "imds.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "imp.afds.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "intelshare.intelink.gov": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "ismt.sso.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "itips.servicenowservices.com": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "jkodirect.jten.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "jrams.sso.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "jtp.jten.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "kdss.sso.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "kx.health.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "leader.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "leave.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "legalassistance.law.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "lims-ev.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "lms-jets.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "login.lcmp.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "logmod.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "lts.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "mafops.us.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "miap.csd.disa.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "mict.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "milconnect-pki.dmdc.osd.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "milconnect.dmdc.osd.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "militarycac.com": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "militarypay.defense.gov": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "milpds-prod.csd.disa.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "mpc.mission-planning.org": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "mpes4.pentagon.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "mrdss.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "my.mhsgenesis.health.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "mydhl.express.dhl": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "myetms.wpafb.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "myfss.us.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "mypay.dfas.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "myvector.us.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "navalforms.documentservices.dla.mil": {
     "seen": false,
     "strikes": 0,
     "lastResult": "unknown",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "niprgpt.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "olvims.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "pams.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "paris.us.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "pepp.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "piee.eb.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "pmrt.cce.af.mil": {
     "seen": true,
     "strikes": 0,
-    "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastResult": "unknown",
+    "lastChecked": "2026-12-10"
   },
   "portal.apps.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "portal.tricare-overseas.com": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "prmsglobal.prms.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "prps.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "qlik.advana.data.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "quicksearch.dla.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "rammis.sso.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "rampod4.robins.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "ramtmrs.sso.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "remisprd.sso.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "safe.apps.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "sense.qlik.advana.data.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "slam.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "slcms.us.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "smart14bis-pipeline.apps.dso.mil": {
     "seen": false,
     "strikes": 0,
     "lastResult": "nxdomain",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "sms.transport.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "spers.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "ssat.wpafb.af.mil": {
     "seen": false,
     "strikes": 0,
     "lastResult": "nxdomain",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "starsraw.a1vdc.us.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "starsraw2.a1vdc.us.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "static.e-publishing.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "suasman.josce.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "t2.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "tableau.advana.data.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "tftr.josce.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "tmis.us.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "toap.sso.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "tools.usps.com": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "top.my.site.com": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "tosune5.robins.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "tricare.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "trips.safety.army.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "usaf.dps.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "usaf.percipio.com": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "usafammo-training.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "usafammo.cce.af.mil": {
     "seen": true,
     "strikes": 0,
-    "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastResult": "unknown",
+    "lastChecked": "2026-12-10"
   },
   "utapsweb.afrc.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "vision.il4.afwerx.dso.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "vmpf.us.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "vpscrba.us.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "wageandsalary.dcpas.osd.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "wbcpins.tinker.af.mil": {
     "seen": false,
     "strikes": 0,
     "lastResult": "nxdomain",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "weather.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "web.trdm.transport.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "webapps.afrc.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "webg081.csd.disa.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "webmail.apps.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "webtraining.dma.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "wmsweb.afncr.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "wsmisrealm.cce.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "wsmt.hill.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www-tmds.c2.amc.af.mil": {
     "seen": false,
     "strikes": 0,
     "lastResult": "nxdomain",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.aetc.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.afacpo.com": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.afapo.hq.af.mil": {
     "seen": false,
     "strikes": 0,
     "lastResult": "nxdomain",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.afit.edu": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.afpc.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.airman.af.mil": {
     "seen": false,
     "strikes": 0,
     "lastResult": "nxdomain",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.airuniversity.af.edu": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.airuniversity.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.alsa.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.apan.org": {
     "seen": false,
     "strikes": 0,
     "lastResult": "unknown",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.apd.army.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.au.af.mil": {
     "seen": false,
     "strikes": 0,
     "lastResult": "nxdomain",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.beready.af.mil": {
     "seen": false,
     "strikes": 0,
     "lastResult": "nxdomain",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.climate.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.cmos.csd.disa.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.dau.edu": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.dbschenker.com": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.dcita.edu": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.defense.gov": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.defensetravel.dod.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.dfas.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.dla.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.dmdc.osd.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.doctrine.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.dodtap.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.dscu.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.e-publishing.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.enterprisetraining.com": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.esd.whs.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.esgr.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.fedex.com": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.fedmall.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.genai.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.homes.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.housing.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.igc.ustranscom.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.intelink.gov": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.jcs.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.learningprofessionals.af.mil": {
     "seen": false,
     "strikes": 0,
     "lastResult": "nxdomain",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.militaryonesource.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.milsuite.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.my.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.myairforcebenefits.us.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.opm.gov": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.ramstein.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.resilience.af.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.safcn.af.mil": {
     "seen": false,
     "strikes": 0,
     "lastResult": "nxdomain",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.studyguides.af.mil": {
     "seen": true,
     "strikes": 0,
-    "lastResult": "unknown",
-    "lastChecked": "2026-12-03"
+    "lastResult": "ok",
+    "lastChecked": "2026-12-10"
   },
   "www.travel.dod.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.tricare.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.tsp.gov": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.ups.com": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.usafmarathon.com": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "www.usno.navy.mil": {
     "seen": true,
     "strikes": 0,
     "lastResult": "ok",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   },
   "wwyk-ws-2004v": {
     "seen": false,
     "strikes": 0,
     "lastResult": "nxdomain",
-    "lastChecked": "2026-12-03"
+    "lastChecked": "2026-12-10"
   }
 }
