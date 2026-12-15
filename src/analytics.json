@@ -1,11 +1,6 @@
 {
-  "generated": "2026-12-14T00:51:34.620Z",
+  "generated": "2026-12-15T06:35:38.542Z",
   "daily": [
-    {
-      "date": "20251213",
-      "users": 345,
-      "pageviews": 1490
-    },
     {
       "date": "20251214",
       "users": 548,
@@ -1828,168 +1823,173 @@
     },
     {
       "date": "20261213",
-      "users": 333,
-      "pageviews": 1469
+      "users": 660,
+      "pageviews": 2882
+    },
+    {
+      "date": "20261214",
+      "users": 2696,
+      "pageviews": 13102
     }
   ],
   "ranges": {
     "30": {
       "totals": {
-        "users": 60597,
-        "pageviews": 278145,
-        "linkClicks": 31829
+        "users": 62997,
+        "pageviews": 289757,
+        "linkClicks": 32341
       },
       "topLinks": [
         {
           "title": "TBA 2.0",
           "category": "AF PORTAL QUICK LINKS",
-          "clicks": 4675
+          "clicks": 4743
         },
         {
           "title": "My IMR / ASIMS - Medical Readiness",
           "category": "HEALTH SERVICES",
-          "clicks": 4500
+          "clicks": 4625
         },
         {
           "title": "Office 365 Webmail / OWA / E-mail",
           "category": "AIR FORCE INFORMATION",
-          "clicks": 1900
+          "clicks": 1948
         },
         {
           "title": "vMPF (Virtual Military Personnel Flight)",
           "category": "PERSONNEL",
-          "clicks": 1433
+          "clicks": 1442
         },
         {
           "title": "AROWS (Air National Guard Reserve Order Writing System)",
           "category": "PERSONNEL",
-          "clicks": 1100
+          "clicks": 1112
         },
         {
           "title": "AROWS-R (AF Reserve Order Writing System)",
           "category": "FINANCIAL MANAGEMENT",
-          "clicks": 1054
+          "clicks": 1053
         },
         {
           "title": "DOTS (DoDIIS One-Way Transfer Service) Web Transfer Portal",
           "category": "COMMUNICATIONS / INFORMATION",
-          "clicks": 886
+          "clicks": 887
         },
         {
           "title": "Training Business Area (TBA) 2.0",
           "category": "OTHER",
-          "clicks": 830
+          "clicks": 851
         },
         {
           "title": "ATAAPS (Automated Time Attendance and Production System)",
           "category": "FINANCIAL MANAGEMENT",
-          "clicks": 783
+          "clicks": 808
         },
         {
           "title": "Air Force Forces Generation Connect (AFFORGEN Connect)",
           "category": "PERSONNEL",
-          "clicks": 743
+          "clicks": 739
         },
         {
           "title": "MICT (Management Internal Control Toolset)",
           "category": "PERSONNEL",
-          "clicks": 690
+          "clicks": 687
         },
         {
           "title": "DAF365 Service Portal (Unclassified Office 365 / Outlook / Teams / OneDrive",
           "category": "OTHER",
-          "clicks": 624
+          "clicks": 648
         },
         {
           "title": "myLearning (Computer Based Training / CBTs / ADLS)",
           "category": "EDUCATION TRAINING/ FORCE DEVELOPMENT",
-          "clicks": 513
+          "clicks": 510
         },
         {
           "title": "Military Personnel Data System (MilPDS)",
           "category": "PERSONNEL",
-          "clicks": 486
+          "clicks": 498
         },
         {
           "title": "myFSS (My Force Support Squadron)",
           "category": "AIR FORCE INFORMATION",
-          "clicks": 467
+          "clicks": 466
         },
         {
           "title": "myFitness (myFSS)",
           "category": "PERSONNEL",
-          "clicks": 435
+          "clicks": 450
         },
         {
           "title": "vPSC (virtual Personnel Services Center) (formerly PRDA)",
           "category": "PERSONNEL",
-          "clicks": 360
-        },
-        {
-          "title": "Air Force Portal",
-          "category": "OTHER",
-          "clicks": 357
+          "clicks": 368
         },
         {
           "title": "LeaveWeb Direct Link",
           "category": "FINANCIAL MANAGEMENT",
-          "clicks": 350
+          "clicks": 366
+        },
+        {
+          "title": "Air Force Portal",
+          "category": "OTHER",
+          "clicks": 347
         },
         {
           "title": "myPay | Leave and Earnings Statements (LES)",
           "category": "FINANCIAL MANAGEMENT",
-          "clicks": 333
+          "clicks": 339
         },
         {
           "title": "DAF e-Learning (DAFeL)",
           "category": "TRAINING",
-          "clicks": 317
+          "clicks": 327
         },
         {
           "title": "myEval (Evaluation Management)",
           "category": "PERSONNEL",
-          "clicks": 309
+          "clicks": 316
         },
         {
           "title": "AMS (Assignment Management System)",
           "category": "PERSONNEL",
-          "clicks": 289
+          "clicks": 299
         },
         {
           "title": "DTS (Defense Travel System)",
           "category": "TRANSPORTATION",
-          "clicks": 289
+          "clicks": 295
         },
         {
           "title": "AROWS-R (AF Reserve Order Writing System)",
           "category": "PERSONNEL AND CAREER",
-          "clicks": 264
+          "clicks": 262
         }
       ],
       "categories": [
         {
           "category": "PERSONNEL",
-          "clicks": 7598
+          "clicks": 7702
         },
         {
           "category": "HEALTH SERVICES",
-          "clicks": 5121
+          "clicks": 5279
         },
         {
           "category": "AF PORTAL QUICK LINKS",
-          "clicks": 4734
+          "clicks": 4804
         },
         {
           "category": "OTHER",
-          "clicks": 2920
+          "clicks": 2968
         },
         {
           "category": "AIR FORCE INFORMATION",
-          "clicks": 2746
+          "clicks": 2802
         },
         {
           "category": "FINANCIAL MANAGEMENT",
-          "clicks": 2731
+          "clicks": 2771
         },
         {
           "category": "COMMUNICATIONS / INFORMATION",
@@ -1997,67 +1997,67 @@
         },
         {
           "category": "EDUCATION TRAINING/ FORCE DEVELOPMENT",
-          "clicks": 868
+          "clicks": 869
         },
         {
           "category": "TRAINING",
-          "clicks": 848
+          "clicks": 841
         },
         {
           "category": "MAINTENANCE",
-          "clicks": 425
+          "clicks": 441
         },
         {
           "category": "DETAILS",
-          "clicks": 410
+          "clicks": 414
         },
         {
           "category": "PERSONNEL AND CAREER",
-          "clicks": 358
+          "clicks": 354
         },
         {
           "category": "TRANSPORTATION",
-          "clicks": 291
+          "clicks": 297
         },
         {
           "category": "FINANCE & TRAVEL",
-          "clicks": 266
-        },
-        {
-          "category": "LOGISTICS READINESS",
-          "clicks": 204
-        },
-        {
-          "category": "GENERAL",
-          "clicks": 195
+          "clicks": 261
         },
         {
           "category": "ACQUISITION",
-          "clicks": 192
+          "clicks": 200
+        },
+        {
+          "category": "LOGISTICS READINESS",
+          "clicks": 199
+        },
+        {
+          "category": "GENERAL",
+          "clicks": 193
         },
         {
           "category": "MANPOWER",
-          "clicks": 155
+          "clicks": 159
         },
         {
           "category": "SAFETY",
-          "clicks": 125
+          "clicks": 130
         },
         {
           "category": "CIVIL ENGINEER",
-          "clicks": 108
+          "clicks": 111
         },
         {
           "category": "FITNESS & HEALTH",
-          "clicks": 69
+          "clicks": 72
         },
         {
           "category": "PUBLICATIONS & NEWS",
-          "clicks": 66
+          "clicks": 72
         },
         {
           "category": "LOGISTICS, INSTALLATIONS & MISSION SUPPORT",
-          "clicks": 50
+          "clicks": 52
         },
         {
           "category": "DEPARTMENT OF DEFENSE",
@@ -2073,7 +2073,7 @@
         },
         {
           "category": "UNOFFICIAL",
-          "clicks": 19
+          "clicks": 20
         },
         {
           "category": "MUNITIONS",
@@ -2091,213 +2091,213 @@
     },
     "90": {
       "totals": {
-        "users": 227792,
-        "pageviews": 984068,
-        "linkClicks": 111611
+        "users": 226572,
+        "pageviews": 979252,
+        "linkClicks": 111265
       },
       "topLinks": [
         {
           "title": "TBA 2.0",
           "category": "AF PORTAL QUICK LINKS",
-          "clicks": 6991
+          "clicks": 7196
         },
         {
           "title": "My IMR / ASIMS - Medical Readiness",
           "category": "HEALTH SERVICES",
-          "clicks": 6902
+          "clicks": 7159
         },
         {
           "title": "My IMR / ASIMS - Medical Readiness",
           "category": "FITNESS & HEALTH",
-          "clicks": 6467
+          "clicks": 6278
         },
         {
           "title": "Office 365 Webmail / OWA / E-mail",
           "category": "AIR FORCE INFORMATION",
-          "clicks": 6128
+          "clicks": 6174
         },
         {
           "title": "Training Business Area (TBA) 2.0 (.mil only)",
           "category": "OTHER",
-          "clicks": 5279
+          "clicks": 5089
         },
         {
           "title": "MICT (Management Internal Control Toolset)",
           "category": "AIR FORCE INFORMATION",
-          "clicks": 4848
+          "clicks": 4741
         },
         {
           "title": "DOTS (DoDIIS One-Way Transfer Service) - (use email cert)",
           "category": "DEPARTMENT OF DEFENSE",
-          "clicks": 3556
+          "clicks": 3478
         },
         {
           "title": "AROWS (Air National Guard Reserve Order Writing System)",
           "category": "PERSONNEL AND CAREER",
-          "clicks": 3495
+          "clicks": 3352
         },
         {
           "title": "Air Force Forces Generation Connect (AFFORGEN Connect)",
           "category": "AIR FORCE INFORMATION",
-          "clicks": 3457
+          "clicks": 3334
         },
         {
           "title": "vMPF (Virtual Military Personnel Flight)",
           "category": "PERSONNEL AND CAREER",
-          "clicks": 3376
+          "clicks": 3286
         },
         {
           "title": "vMPF (Virtual Military Personnel Flight)",
           "category": "PERSONNEL",
-          "clicks": 2370
+          "clicks": 2427
         },
         {
           "title": "AROWS-R (AF Reserve Order Writing System)",
           "category": "PERSONNEL AND CAREER",
-          "clicks": 2281
+          "clicks": 2188
         },
         {
           "title": "myLearning (Computer Based Training / CBTs / ADLS)",
           "category": "EDUCATION TRAINING/ FORCE DEVELOPMENT",
-          "clicks": 2099
+          "clicks": 2100
         },
         {
           "title": "AROWS (Air National Guard Reserve Order Writing System)",
           "category": "PERSONNEL",
-          "clicks": 1755
+          "clicks": 1807
         },
         {
           "title": "AROWS-R (AF Reserve Order Writing System)",
           "category": "FINANCIAL MANAGEMENT",
-          "clicks": 1722
+          "clicks": 1759
         },
         {
           "title": "DAF365 Service Portal (Unclassified Office 365 / Outlook / Teams / OneDrive",
           "category": "OTHER",
-          "clicks": 1708
+          "clicks": 1722
         },
         {
           "title": "DOTS (DoDIIS One-Way Transfer Service) Web Transfer Portal",
           "category": "COMMUNICATIONS / INFORMATION",
-          "clicks": 1639
+          "clicks": 1677
         },
         {
           "title": "Okta Portal (USAF Apps, e.g. PRDA, AMS, MyVector, etc.",
           "category": "OTHER",
-          "clicks": 1598
-        },
-        {
-          "title": "Military Personnel Data System (MilPDS)",
-          "category": "AIR FORCE INFORMATION",
-          "clicks": 1395
+          "clicks": 1572
         },
         {
           "title": "Air Force Forces Generation Connect (AFFORGEN Connect)",
           "category": "PERSONNEL",
-          "clicks": 1380
+          "clicks": 1409
+        },
+        {
+          "title": "Military Personnel Data System (MilPDS)",
+          "category": "AIR FORCE INFORMATION",
+          "clicks": 1349
         },
         {
           "title": "myFSS (My Force Support Squadron) ",
           "category": "AIR FORCE INFORMATION",
-          "clicks": 1375
+          "clicks": 1321
         },
         {
           "title": "IGEMS - Inspector General Evaluation Management",
           "category": "AIR FORCE INFORMATION",
-          "clicks": 1193
+          "clicks": 1181
         },
         {
           "title": "ATAAPS (Automated Time Attendance and Production System)",
           "category": "FINANCIAL MANAGEMENT",
-          "clicks": 1112
+          "clicks": 1148
         },
         {
           "title": "Air Force Portal",
           "category": "OTHER",
-          "clicks": 1077
+          "clicks": 1070
         },
         {
           "title": "ATAAPS (Automated Time Attendance and Production System)",
           "category": "FINANCE & TRAVEL",
-          "clicks": 1053
+          "clicks": 1008
         }
       ],
       "categories": [
         {
           "category": "AIR FORCE INFORMATION",
-          "clicks": 21201
+          "clicks": 20869
         },
         {
           "category": "OTHER",
-          "clicks": 16348
+          "clicks": 16025
         },
         {
           "category": "PERSONNEL",
-          "clicks": 12883
+          "clicks": 13255
         },
         {
           "category": "PERSONNEL AND CAREER",
-          "clicks": 11115
+          "clicks": 10736
         },
         {
           "category": "HEALTH SERVICES",
-          "clicks": 8247
-        },
-        {
-          "category": "FITNESS & HEALTH",
-          "clicks": 7451
+          "clicks": 8554
         },
         {
           "category": "AF PORTAL QUICK LINKS",
-          "clicks": 7115
+          "clicks": 7323
+        },
+        {
+          "category": "FITNESS & HEALTH",
+          "clicks": 7244
         },
         {
           "category": "EDUCATION TRAINING/ FORCE DEVELOPMENT",
-          "clicks": 4581
-        },
-        {
-          "category": "FINANCE & TRAVEL",
-          "clicks": 4300
+          "clicks": 4535
         },
         {
           "category": "FINANCIAL MANAGEMENT",
-          "clicks": 4222
+          "clicks": 4345
+        },
+        {
+          "category": "FINANCE & TRAVEL",
+          "clicks": 4181
         },
         {
           "category": "DEPARTMENT OF DEFENSE",
-          "clicks": 4166
+          "clicks": 4081
         },
         {
           "category": "COMMUNICATIONS / INFORMATION",
-          "clicks": 2136
+          "clicks": 2184
         },
         {
           "category": "LOGISTICS, INSTALLATIONS & MISSION SUPPORT",
-          "clicks": 1611
+          "clicks": 1570
         },
         {
           "category": "TRAINING",
-          "clicks": 1319
+          "clicks": 1350
         },
         {
           "category": "ACQUISITION",
-          "clicks": 759
+          "clicks": 760
         },
         {
           "category": "MAINTENANCE",
-          "clicks": 707
+          "clicks": 739
         },
         {
           "category": "DETAILS",
-          "clicks": 626
+          "clicks": 647
         },
         {
           "category": "LOGISTICS READINESS",
-          "clicks": 481
+          "clicks": 488
         },
         {
           "category": "TRANSPORTATION",
-          "clicks": 450
+          "clicks": 466
         },
         {
           "category": "SAFETY",
@@ -2305,35 +2305,35 @@
         },
         {
           "category": "MANPOWER",
-          "clicks": 375
+          "clicks": 383
         },
         {
           "category": "GENERAL",
-          "clicks": 310
+          "clicks": 315
         },
         {
           "category": "PUBLICATIONS & NEWS",
-          "clicks": 266
+          "clicks": 270
         },
         {
           "category": "CIVIL ENGINEER",
-          "clicks": 184
+          "clicks": 190
         },
         {
           "category": "UNOFFICIAL",
-          "clicks": 99
+          "clicks": 97
         },
         {
           "category": "OPERATIONS",
-          "clicks": 64
+          "clicks": 65
         },
         {
           "category": "WEATHER & TIME",
-          "clicks": 61
+          "clicks": 60
         },
         {
           "category": "PERFORMANCE REPORTS & FEEDBACK",
-          "clicks": 50
+          "clicks": 49
         },
         {
           "category": "SECURITY FORCES",
@@ -2347,9 +2347,9 @@
     },
     "365": {
       "totals": {
-        "users": 1012071,
-        "pageviews": 4421546,
-        "linkClicks": 166629
+        "users": 1014546,
+        "pageviews": 4433686,
+        "linkClicks": 168205
       },
       "topLinks": [
         {
@@ -2365,7 +2365,7 @@
         {
           "title": "Office 365 Webmail / OWA / E-mail",
           "category": "AIR FORCE INFORMATION",
-          "clicks": 8887
+          "clicks": 9005
         },
         {
           "title": "AROWS (Air National Guard Reserve Order Writing System)",
@@ -2375,12 +2375,12 @@
         {
           "title": "TBA 2.0",
           "category": "AF PORTAL QUICK LINKS",
-          "clicks": 6991
+          "clicks": 7196
         },
         {
           "title": "My IMR / ASIMS - Medical Readiness",
           "category": "HEALTH SERVICES",
-          "clicks": 6902
+          "clicks": 7159
         },
         {
           "title": "MICT (Management Internal Control Toolset)",
@@ -2405,12 +2405,12 @@
         {
           "title": "AROWS-R (AF Reserve Order Writing System)",
           "category": "PERSONNEL AND CAREER",
-          "clicks": 5225
+          "clicks": 5235
         },
         {
           "title": "myLearning (Computer Based Training / CBTs / ADLS)",
           "category": "EDUCATION TRAINING/ FORCE DEVELOPMENT",
-          "clicks": 2930
+          "clicks": 2958
         },
         {
           "title": "Military Personnel Data System (MilPDS)",
@@ -2420,12 +2420,12 @@
         {
           "title": "Okta Portal (USAF Apps, e.g. PRDA, AMS, MyVector, etc.",
           "category": "OTHER",
-          "clicks": 2699
+          "clicks": 2712
         },
         {
           "title": "DAF365 Service Portal (Unclassified Office 365 / Outlook / Teams / OneDrive",
           "category": "OTHER",
-          "clicks": 2557
+          "clicks": 2597
         },
         {
           "title": "myFSS (My Force Support Squadron) ",
@@ -2435,7 +2435,7 @@
         {
           "title": "vMPF (Virtual Military Personnel Flight)",
           "category": "PERSONNEL",
-          "clicks": 2370
+          "clicks": 2427
         },
         {
           "title": "ATAAPS (Automated Time Attendance and Production System)",
@@ -2443,29 +2443,29 @@
           "clicks": 2138
         },
         {
-          "title": "IGEMS - Inspector General Evaluation Management",
-          "category": "AIR FORCE INFORMATION",
-          "clicks": 1763
-        },
-        {
           "title": "AROWS (Air National Guard Reserve Order Writing System)",
           "category": "PERSONNEL",
-          "clicks": 1755
+          "clicks": 1807
+        },
+        {
+          "title": "IGEMS - Inspector General Evaluation Management",
+          "category": "AIR FORCE INFORMATION",
+          "clicks": 1769
         },
         {
           "title": "AROWS-R (AF Reserve Order Writing System)",
           "category": "FINANCIAL MANAGEMENT",
-          "clicks": 1722
-        },
-        {
-          "title": "Air Force Portal",
-          "category": "OTHER",
-          "clicks": 1661
+          "clicks": 1759
         },
         {
           "title": "DOTS (DoDIIS One-Way Transfer Service) Web Transfer Portal",
           "category": "COMMUNICATIONS / INFORMATION",
-          "clicks": 1639
+          "clicks": 1677
+        },
+        {
+          "title": "Air Force Portal",
+          "category": "OTHER",
+          "clicks": 1672
         },
         {
           "title": "myFitness (myFSS)",
@@ -2475,109 +2475,109 @@
         {
           "title": "Air Force Forces Generation Connect (AFFORGEN Connect)",
           "category": "PERSONNEL",
-          "clicks": 1380
+          "clicks": 1409
         }
       ],
       "categories": [
         {
           "category": "AIR FORCE INFORMATION",
-          "clicks": 33806
+          "clicks": 33962
         },
         {
           "category": "OTHER",
-          "clicks": 28409
+          "clicks": 28544
         },
         {
           "category": "PERSONNEL AND CAREER",
-          "clicks": 22291
+          "clicks": 22302
         },
         {
           "category": "FITNESS & HEALTH",
-          "clicks": 15686
+          "clicks": 15693
         },
         {
           "category": "PERSONNEL",
-          "clicks": 12883
+          "clicks": 13255
         },
         {
           "category": "HEALTH SERVICES",
-          "clicks": 8247
+          "clicks": 8554
         },
         {
           "category": "FINANCE & TRAVEL",
-          "clicks": 7790
-        },
-        {
-          "category": "EDUCATION TRAINING/ FORCE DEVELOPMENT",
-          "clicks": 7209
+          "clicks": 7796
         },
         {
           "category": "AF PORTAL QUICK LINKS",
-          "clicks": 7115
+          "clicks": 7323
+        },
+        {
+          "category": "EDUCATION TRAINING/ FORCE DEVELOPMENT",
+          "clicks": 7253
         },
         {
           "category": "DEPARTMENT OF DEFENSE",
-          "clicks": 6998
+          "clicks": 7000
         },
         {
           "category": "FINANCIAL MANAGEMENT",
-          "clicks": 4222
+          "clicks": 4345
         },
         {
           "category": "LOGISTICS, INSTALLATIONS & MISSION SUPPORT",
-          "clicks": 2945
+          "clicks": 2948
         },
         {
           "category": "COMMUNICATIONS / INFORMATION",
-          "clicks": 2136
+          "clicks": 2184
         },
         {
           "category": "TRAINING",
-          "clicks": 1319
+          "clicks": 1350
         },
         {
           "category": "ACQUISITION",
-          "clicks": 987
+          "clicks": 998
         },
         {
           "category": "MAINTENANCE",
-          "clicks": 707
+          "clicks": 739
         },
         {
           "category": "DETAILS",
-          "clicks": 626
+          "clicks": 647
         },
         {
           "category": "SAFETY",
-          "clicks": 604
+          "clicks": 610
         },
         {
           "category": "LOGISTICS READINESS",
-          "clicks": 481
+          "clicks": 488
         },
         {
           "category": "TRANSPORTATION",
-          "clicks": 450
+          "clicks": 466
         },
         {
           "category": "PUBLICATIONS & NEWS",
-          "clicks": 399
+          "clicks": 407
         },
         {
           "category": "MANPOWER",
-          "clicks": 375
+          "clicks": 383
         },
         {
           "category": "GENERAL",
-          "clicks": 310
+          "clicks": 315
         },
         {
           "category": "CIVIL ENGINEER",
-          "clicks": 184
+          "clicks": 190
         },
         {
           "category": "UNOFFICIAL",
-          "clicks": 159
+          "clicks": 161
         },
         {
           "category": "WEATHER & TIME",
@@ -2589,7 +2589,7 @@
         },
         {
           "category": "OPERATIONS",
-          "clicks": 64
+          "clicks": 65
         },
         {
           "category": "SECURITY FORCES",
