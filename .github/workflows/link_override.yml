@@ -66,7 +66,7 @@ jobs:
           echo "VALIDATION_ERROR=the New Link URL is not a full web address; it must start with https:// or http://" >> $GITHUB_ENV
         elif (( ${#NEW_SUMMARY} > 90 )); then
           echo "VALIDATION_ERROR=the New Summary is ${#NEW_SUMMARY} characters; keep it to 90 or fewer" >> $GITHUB_ENV
-        elif node scripts/has-contact-info.js "$NEW_TITLE $NEW_SUMMARY"; then
+        elif node scripts/has-contact-info.js "$NEW_TITLE" "$NEW_SUMMARY"; then
           echo "VALIDATION_ERROR=the text holds an email address or phone number; the site does not publish contact details" >> $GITHUB_ENV
         fi
 
@@ -251,6 +251,7 @@ jobs:
       id: commit
       uses: EndBug/add-and-commit@v10
       with:
+        pull: '--rebase --autostash'   # a merge may have landed while the tests ran
         add: src/links
         message: ${{ env.COMMIT_MESSAGE }}
 

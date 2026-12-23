@@ -71,6 +71,7 @@ test('descriptions without contact info are left alone', () => {
     'Update contact information in DEERS, view ID cards and manage TRICARE enrollments.',
     'Shows data feeds D002A, D035T and Q310 for FY 2024-2025.',
     'Air Force website for technical orders and publications. Search by number.',
+    'Compare Hotels.com 2025 rates.',
     'A central portal for quick access to training records.',
     'Effective 01 July 2011, the new website replaced the old one.',
   ]) assert.equal(stripContactInfo(text), text)

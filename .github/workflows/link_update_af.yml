@@ -117,6 +117,7 @@ jobs:
       id: commit
       uses: EndBug/add-and-commit@v10
       with:
+        pull: '--rebase --autostash'   # a merge may have landed while the tests ran
         add: src/links/links_af.json
         message: ${{ env.COMMIT_MESSAGE }}
 

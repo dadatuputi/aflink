@@ -63,7 +63,7 @@ jobs:
           echo "VALIDATION_ERROR=no Summary was provided; every link needs a one-line summary of 90 characters or fewer" >> $GITHUB_ENV
         elif (( ${#SUMMARY} > 90 )); then
           echo "VALIDATION_ERROR=the Summary is ${#SUMMARY} characters; keep it to 90 or fewer" >> $GITHUB_ENV
-        elif node scripts/has-contact-info.js "$TITLE $SUMMARY $DESCRIPTION"; then
+        elif node scripts/has-contact-info.js "$TITLE" "$SUMMARY" "$DESCRIPTION"; then
           echo "VALIDATION_ERROR=the text holds an email address or phone number; the site does not publish contact details" >> $GITHUB_ENV
         fi
 
@@ -168,6 +168,7 @@ jobs:
       id: commit
       uses: EndBug/add-and-commit@v10
       with:
+        pull: '--rebase --autostash'   # a merge may have landed while the tests ran
         add: src/links
         message: ${{ env.COMMIT_MESSAGE }}
 
