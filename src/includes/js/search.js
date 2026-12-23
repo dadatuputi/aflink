@@ -55,7 +55,8 @@ $(document).ready(function () {
       });
     }
 
-    my_modal.show();
+    // A new tab or window leaves this page as it was
+    if (!event.ctrlKey && !event.metaKey && !event.shiftKey) my_modal.show();
   });
 
   // Coming back (Back button, bfcache restore) can hand us the page with the
@@ -167,8 +168,10 @@ $(document).ready(function () {
 
   // Filter links based on search query
   $("#search-form").on(
-    "change keyup paste search",
+    "input change search keyup",
     function (event) {
+      // keyup is only for Enter; input covers typing, pasting and dictation
+      if (event.type === "keyup" && event.originalEvent.key !== "Enter") return;
       var value = $(this).val().toLowerCase();
 
       // Every whitespace-separated word must match; see search-match.js

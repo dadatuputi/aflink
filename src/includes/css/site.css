@@ -422,7 +422,9 @@ ul {
   padding: 0.5rem;
   cursor: pointer;
   text-decoration: none;
+  /* Out of the way of taps on the row until shown */
   opacity: 0;
+  pointer-events: none;
   transition: opacity 0.2s ease;
   font-size: 0.9rem;
   color: var(--icon);
@@ -440,9 +442,18 @@ ul {
   right: 0.5rem;
 }
 
-/* Show correction link on hover of the container */
-.link-container:hover .override-link {
+/* Shown on hover of the row, or on keyboard focus. A touch screen has no
+   hover, only a :hover that sticks after a tap, so it is left out. */
+@media (hover: hover) {
+  .link-container:hover .override-link {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.override-link:focus-visible {
   opacity: 1;
+  pointer-events: auto;
 }
 
 .override-link:hover {
