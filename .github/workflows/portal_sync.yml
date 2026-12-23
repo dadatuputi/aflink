@@ -38,6 +38,11 @@ env:
   BRANCH: portal-sync
   WORKER: https://api.aflink.us
 
+# bash with pipefail: a failure before a `| tee` fails the step
+defaults:
+  run:
+    shell: bash
+
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -68,17 +73,22 @@ jobs:
             PAYLOAD=$(curl -fsS "$WORKER/submission/$PAYLOAD_ID")
           fi
           [[ -n "$PAYLOAD" ]] || { echo "No payload"; exit 1; }
-          printf '%s' "$PAYLOAD" | base64 -d | gzip -dc > /tmp/incoming.json
+          printf '%s' "$PAYLOAD" | node scripts/decode-submission.js > /tmp/incoming.json
           # The sources the worker checked have to be the ones inside the payload
-          FOUND=$(jq -r 'if .pages then ([.pages[].source] | join(",")) else .source end' /tmp/incoming.json)
+          FOUND=$(jq -r '[.pages[].source] | join(",")' /tmp/incoming.json)
           [[ "$FOUND" == "$SOURCE" ]] || { echo "Source mismatch: $FOUND vs $SOURCE"; exit 1; }
-          echo "Decoded $(jq '[(if .pages then .pages[] else . end) | .afpCategorizedLinksDto.links[] | length] | add' /tmp/incoming.json) links from $SOURCE"
+          echo "Decoded $(jq '[.pages[].afpCategorizedLinksDto.links[] | length] | add' /tmp/incoming.json) links from $SOURCE"
 
       - name: Switch to the sync branch
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git fetch origin "$BRANCH" 2>/dev/null; then
+          # With no pull request open, what is left on the branch was discarded
+          OPEN=$(gh pr list --head "$BRANCH" --base master --state open --json number --jq length)
+          if [[ "$OPEN" != 0 ]]; then
+            git fetch origin "$BRANCH"
             git checkout -B "$BRANCH" "origin/$BRANCH"
             # Earlier submissions wait on this branch; bring master's changes
             # under them. A conflict means master changed the same links, so
@@ -89,7 +99,7 @@ jobs:
               echo "RESET_NOTE=Earlier submissions on this branch conflicted with master and were dropped; resubmit those pages." >> $GITHUB_ENV
             fi
           else
-            git checkout -b "$BRANCH" origin/master
+            git checkout -B "$BRANCH" origin/master
           fi
 
       - name: Merge links

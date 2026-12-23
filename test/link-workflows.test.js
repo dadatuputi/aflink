@@ -6,6 +6,11 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
+import { gzipSync } from 'node:zlib'
+
+import { decodeSubmission } from '../scripts/decode-submission.js'
+import { isWebUrl } from '../scripts/is-web-url.js'
+import { keepMilOnly } from '../scripts/keep-mil-only.js'
 
 const workflow = name => fs.readFileSync(`.github/workflows/${name}.yml`, 'utf8')
 
@@ -31,4 +36,40 @@ test('jq-in-place.sh edits a file, and leaves it alone when jq fails', t => {
   const before = fs.readFileSync(file, 'utf8')
   assert.notEqual(edit(file, '.OTHER | nonsense').status, 0)
   assert.equal(fs.readFileSync(file, 'utf8'), before)
+})
+
+test('only an issue closed as completed approves its request', () => {
+  assert.match(workflow('issue_closure'), /const approved = stateReason === 'completed'/)
+})
+
+test('a failure before a pipe fails the step', () => {
+  for (const file of fs.readdirSync('.github/workflows')) {
+    const text = fs.readFileSync(`.github/workflows/${file}`, 'utf8')
+    if (/\| tee /.test(text)) assert.match(text, /^defaults:\n {2}run:\n {4}shell: bash$/m, file)
+  }
+})
+
+test('a request needs a full web address', () => {
+  for (const url of ['https://www.example.mil/tool?x=1', 'http://example.mil']) assert.ok(isWebUrl(url), url)
+  for (const url of ['', 'www.example.mil/tool', 'javascript:alert(1)', '/gcss-af/page', 'https://', 'https://a b']) assert.ok(!isWebUrl(url), url)
+})
+
+const pack = data => gzipSync(JSON.stringify(data)).toString('base64')
+const submission = (source, title = 'Widget') => ({ pages: [{ source, afpCategorizedLinksDto: { links: { A: [
+  { contentId: `c${'1'.padEnd(32, '0')}`, title, link: 'https://widget.example.mil' }] } } }] })
+
+test('an issue-form submission is checked like a direct one', () => {
+  const good = JSON.parse(decodeSubmission(pack(submission('index:manageApplications', 'Two\nlines'))))
+  assert.equal(good.pages[0].afpCategorizedLinksDto.links.A[0].title, 'Two lines')
+  assert.throws(() => decodeSubmission(pack(submission('index:manageApplications\nBASH_ENV=x'))), /Unknown portal page/)
+  assert.throws(() => decodeSubmission(pack({ pad: ' '.repeat(9 * 1024 * 1024) })))
+})
+
+test('retitling a link keeps the .mil only mark its old title carried', () => {
+  const links = [{ contentId: 'a', title: 'Foo (.mil only)' }, { contentId: 'b', title: 'Bar' }, { contentId: 'c', title: 'Baz [.mil only]' }]
+  const descriptions = { a: { summary: 'S' }, c: { milOnly: false } }
+  assert.equal(keepMilOnly(links, descriptions, 'a'), true)
+  assert.deepEqual(descriptions.a, { summary: 'S', milOnly: true })
+  assert.equal(keepMilOnly(links, descriptions, 'b'), false)
+  assert.equal(keepMilOnly(links, descriptions, 'c'), false)
 })

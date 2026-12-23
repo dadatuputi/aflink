@@ -60,3 +60,26 @@ for (const [name, type] of [['chromium', chromium], ['firefox', firefox]]) {
     }
   })
 }
+
+test('chromium: a fallback box too big for an issue leaves the descriptions out', async () => {
+  const portal = await startMockPortal()
+  const browser = await chromium.launch()
+  try {
+    const page = await browser.newPage()
+    await page.goto(`${portal.url}/gcss-af/USAF/ep/manageApplications.do`)
+    const pack = SCRIPT.slice(SCRIPT.indexOf('const compressAndEncode'), SCRIPT.indexOf('// Return the JSON array')) +
+      SCRIPT.slice(SCRIPT.indexOf('const ISSUE_BOX_LIMIT'), SCRIPT.indexOf('const countLinks'))
+    const run = size => page.evaluate(`(async () => { ${pack}
+      const noise = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16)).join('');
+      const { packed, trimmed } = await packForIssue({ links: Array.from({ length: ${size} }, () => ({ title: 'x', description: noise(1000) })) });
+      return { length: packed.length, trimmed };
+    })()`)
+    assert.equal((await run(2)).trimmed, false)
+    const big = await run(200)
+    assert.equal(big.trimmed, true)
+    assert.ok(big.length < 60000)
+  } finally {
+    await browser.close()
+    await portal.close()
+  }
+})

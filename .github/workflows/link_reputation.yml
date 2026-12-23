@@ -18,6 +18,11 @@ permissions:
   contents: read
   issues: write
 
+# bash with pipefail: a failure before a `| tee` fails the step
+defaults:
+  run:
+    shell: bash
+
 jobs:
   scan:
     name: Scan (${{ matrix.source }})
@@ -40,11 +45,11 @@ jobs:
           SAFE_BROWSING_KEY: ${{ secrets.SAFE_BROWSING_KEY }}
           VT_API_KEY: ${{ secrets.VT_API_KEY }}
         run: |
-          set -o pipefail
           node scripts/scan-reputation.js --source=${{ matrix.source }} | tee -a $GITHUB_STEP_SUMMARY
 
       - name: Open or update alert issue
-        if: fromJSON(steps.scan.outputs.findings || '0') > 0
+        # A scan that errors on one host still reports what it found on the others
+        if: ${{ !cancelled() && fromJSON(steps.scan.outputs.findings || '0') > 0 }}
         uses: actions/github-script@v9
         with:
           script: |

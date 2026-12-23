@@ -21,6 +21,7 @@ export function servedLinks({ dir = 'src/links', unofficial = false } = {}) {
         if (!t) continue;
         if (!o.title && !o.link) t.deleted = true;
         else {
+            t.deleted = false; // a later override restores a deleted link
             if (o.title) t.title = o.title;
             if (o.link) t.link = o.link;
         }

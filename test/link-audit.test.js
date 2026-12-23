@@ -9,7 +9,7 @@ import os from 'node:os'
 import path from 'node:path'
 
 import { servedLinks } from '../scripts/served-links.js'
-import { inScope, lookupUrls, sbFindings, vtFlagged, safeBrowsing, virusTotal, verdict } from '../scripts/scan-reputation.js'
+import { inScope, lookupUrls, sbFindings, vtFlagged, safeBrowsing, virusTotal, virusTotalPass, verdict } from '../scripts/scan-reputation.js'
 
 function fixture() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aflink-links-'))
@@ -36,6 +36,13 @@ test('served links apply overrides newest-last and drop deletions', () => {
   assert.equal(links[0].url, 'https://weather.example.com/')
   assert.equal(links[0].host, 'weather.example.com')
   assert.equal(links[1].url, 'https://www.my.af.mil/portal/page')
+})
+
+test('a deleted link that a later override restores is audited again', () => {
+  const dir = fixture()
+  const file = path.join(dir, 'links_override.json')
+  fs.writeFileSync(file, JSON.stringify([...JSON.parse(fs.readFileSync(file)), { match: 'a3', link: 'https://back.example.com/', timestamp: 300 }]))
+  assert.ok(servedLinks({ dir }).some(l => l.url === 'https://back.example.com/'))
 })
 
 test('unofficial links are included only when asked for', () => {
@@ -104,6 +111,17 @@ test('VirusTotal rate limiting waits and retries once', async () => {
   }
   assert.deepEqual(await virusTotal('a.com', 'V', { retryMs: 0 }), { malicious: 0, suspicious: 0 })
   assert.equal(calls, 2)
+})
+
+test('one host failing keeps the findings from the others', async () => {
+  globalThis.fetch = async url => String(url).includes('down.com')
+    ? new Response('', { status: 503 })
+    : new Response(JSON.stringify({ data: { attributes: { last_analysis_stats: { malicious: 3, suspicious: 0 } } } }))
+  process.env.VT_API_KEY = 'V'
+  const links = ['down.com', 'bad.com'].map(host => ({ title: host, url: `https://${host}/`, host }))
+  const { findings, errors } = await virusTotalPass(links, { intervalMs: 0 })
+  assert.deepEqual(findings.map(f => f.host), ['bad.com'])
+  assert.deepEqual(errors, ['VirusTotal down.com: HTTP 503'])
 })
 
 test('a link request always gets a verdict', () => {
