@@ -37,19 +37,16 @@ const LEAD = new RegExp(String.raw`(?:` + [
 ].join('|') + `)`, 'i')
 
 // "For support ..." starts boilerplate when the F is a capital (some run on with
-// no period before it) or when it leads to a contact instruction; "a site for
-// technical orders" and "for support staff to submit orders" are ordinary text.
+// no period before it) or when a contact verb follows; "a site for technical
+// orders" and "for support staff to submit orders" are ordinary text.
 const FOR = String.raw`(?:support|problems|assistance|technical|customer service|access\b|\S+ access\b|questions|futher info|further info|more information (?:or issues|about \S+, please contact))`
 const FOR_LEAD = new RegExp(String.raw`\bfor ${FOR}`, 'gi')
-// A verb and who to contact: "call the desk", "see MSgt Doe", "submit a ticket"
-const CONTACT_VERB = new RegExp(String.raw`^[^.!?]{0,80}?\b(?:` + [
-  String.raw`[Cc](?:ontact|ONTACT)\b(?! (?:info|list|data|detail|record))`,
-  String.raw`(?:[Cc]all|[Ee]-?mail|[Pp]hone|[Mm]essage|[Nn]otify|[Rr]each out to|[Ww]rite(?: to)?)(?: or [\w-]+)? (?:the|your|our|us|an?|[A-Z(\d])`,
-  String.raw`(?<!\bto )(?:[Ss]ee|[Aa]sk|[Vv]isit) (?:the|your|our|us|an?|[A-Z\d])`,
-  String.raw`[Ss]ubmit (?:an? )?(?:[\w-]+ ){0,3}(?:ticket|request)`,
-].join('|') + `)`)
-const forLead = text => [...text.matchAll(FOR_LEAD)]
-  .find(m => m[0].startsWith('F') || CONTACT_VERB.test(text.slice(m.index + m[0].length)))
+const CONTACT_VERB = /^[^.!?]{0,80}\b(?:contact|call|e-?mail|phone|submit|see|ask|visit|notify|message|write|reach out)\b/i
+const FOR_PEOPLE = /^ (?:[\w-]+ )?(?:staff|personnel|teams?|users|members|airmen|technicians|specialists|managers|engineers) to\b/i
+const forLead = text => [...text.matchAll(FOR_LEAD)].find(m => {
+  const rest = text.slice(m.index + m[0].length)
+  return m[0].startsWith('F') || (CONTACT_VERB.test(rest) && !FOR_PEOPLE.test(rest))
+})
 
 // Sentence ends, including "end.Next" with no space
 const SENTENCE_END = /[.!?](?:\s+|(?=[A-Z][a-z]))/g

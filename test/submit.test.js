@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 
 import worker from '../search_worker/src/index.js'
-import { sanitize, skippedNote, LIMITS, KNOWN_SOURCES } from '../search_worker/src/submit.js'
+import { sanitize, serialize, skippedNote, LIMITS, KNOWN_SOURCES } from '../search_worker/src/submit.js'
 import { offendingChanges } from '../scripts/af-guard.js'
 
 const SOURCE = 'index:manageApplications'
@@ -167,6 +167,9 @@ test('one unusable link is left out and named, and the rest go through', () => {
   assert.deepEqual(skipped, ['1', '3', '4'].map(n => link(n).contentId))
   assert.match(skippedNote(skipped), /Left out 3 link\(s\)/)
   assert.equal(skippedNote([]), '')
+  // The ids survive the trip to the workflow, which checks the payload again
+  const again = sanitize(JSON.parse(serialize({ pages })))
+  assert.deepEqual(again.skipped, skipped)
 })
 
 test('a failed counter write does not report a started sync as failed', async () => {

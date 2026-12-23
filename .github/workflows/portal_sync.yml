@@ -98,9 +98,9 @@ jobs:
             if ! git merge --no-edit origin/master; then
               git merge --abort
               git checkout -B "$BRANCH" origin/master
-              BACKUP="$BRANCH-backup-$GITHUB_RUN_ID"
-              echo "BACKUP=$BACKUP" >> $GITHUB_ENV
-              echo "RESET_NOTE=Earlier commits on this branch, hand edits included, conflicted with master and were dropped. They are kept on the \`$BACKUP\` branch; resubmit those pages, and copy over any summaries." >> $GITHUB_ENV
+              OLD=$(git rev-parse "origin/$BRANCH")
+              echo "OLD=$OLD" >> $GITHUB_ENV
+              echo "RESET_NOTE=Earlier commits on this branch, hand edits included, conflicted with master and were dropped. The last one was $OLD, kept on a $BRANCH-backup branch if one could be made; resubmit those pages, and copy over any summaries." >> $GITHUB_ENV
             fi
           else
             git checkout -B "$BRANCH" origin/master
@@ -183,7 +183,9 @@ jobs:
             Payload-Digest="$DIGEST" Payload-Id="$PAYLOAD_ID" \
             Run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /tmp/commit-msg.txt
           git commit -F /tmp/commit-msg.txt
-          if [[ -n "${BACKUP:-}" ]]; then git push origin "origin/$BRANCH:refs/heads/$BACKUP"; fi
+          if [[ -n "${OLD:-}" ]]; then
+            git push origin "$OLD:refs/heads/$BRANCH-backup-$GITHUB_RUN_ID" || echo "::warning::No backup branch for $OLD"
+          fi
           git push --force-with-lease origin "$BRANCH"
 
       - name: Open or update the pull request

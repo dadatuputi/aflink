@@ -65,16 +65,17 @@ const hasUserInfo = url => {
 // The payload as the sync will see it: known fields only, every value checked.
 // getlinks.js sends every list at once as { pages: [{ source,
 // afpCategorizedLinksDto }] }; a single { source, afpCategorizedLinksDto } is
-// one page. Returns { pages: [{ source, links }], skipped } or throws with a
+// one page. Returns { pages: [{ source, links, skipped }], skipped } or throws with a
 // message safe to send back. A link with an unusable title or URL is left out
-// and its contentId put in `skipped`, so it cannot hold back the rest.
+// and its contentId put in `skipped`, so it cannot hold back the rest and the
+// merge knows the page still lists it.
 export function sanitize(body) {
   if (!body || typeof body !== 'object') throw new Error('Expected a JSON object')
   const raw = Array.isArray(body.pages) ? body.pages : [body]
   if (raw.length === 0 || raw.length > KNOWN_SOURCES.length) throw new Error(`Expected 1 to ${KNOWN_SOURCES.length} pages`)
   const sources = new Set()
   const seen = new Set()
-  const skipped = []
+  let skipped = []
   let count = 0
   const pages = raw.map(page => {
     if (!page || typeof page !== 'object') throw new Error('Bad page entry')
@@ -83,9 +84,12 @@ export function sanitize(body) {
     if (sources.has(source)) throw new Error(`Page ${source} sent twice`)
     sources.add(source)
     seen.clear()
-    return { source, links: sanitizeLinks(page, source) }
+    // Already left out by the worker, when this runs again in the workflow
+    const earlier = Array.isArray(page.skipped) ? page.skipped : []
+    skipped = earlier.slice(0, LIMITS.links).filter(id => typeof id === 'string' && CONTENT_ID.test(id))
+    return { source, links: sanitizeLinks(page, source), skipped }
   })
-  return { pages, skipped }
+  return { pages, skipped: pages.flatMap(p => p.skipped) }
 
   function sanitizeLinks(page, source) {
   const groups = page.afpCategorizedLinksDto?.links
@@ -142,7 +146,7 @@ export const skippedNote = skipped => skipped.length === 0 ? ''
 
 // sanitize()'s result in the shape the sync workflow and af-merge.js read
 export const serialize = ({ pages }) =>
-  JSON.stringify({ pages: pages.map(p => ({ source: p.source, afpCategorizedLinksDto: { links: p.links } })) })
+  JSON.stringify({ pages: pages.map(p => ({ source: p.source, skipped: p.skipped.length ? p.skipped : undefined, afpCategorizedLinksDto: { links: p.links } })) })
 
 async function sha256(text) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))

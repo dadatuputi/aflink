@@ -32,6 +32,11 @@ test('numbers and addresses go wherever they sit in the description', () => {
     ['Widget tracks tests, for questions ask Jane Doe', 'Widget tracks tests'],
     ['Widget tracks tests, for support call or email Jane Doe', 'Widget tracks tests'],
     ['Widget tracks tests, for technical issues submit a help desk ticket', 'Widget tracks tests'],
+    ['Widget tracks tests, for assistance contact details: MSgt Doe, Bldg 5', 'Widget tracks tests'],
+    ['Widget tracks tests, for access submit DD Form 2875 to Jane Doe', 'Widget tracks tests'],
+    ['Widget tracks tests, for assistance please email jdoe', 'Widget tracks tests'],
+    ['Widget tracks tests, for assistance email jane.doe@example.mil', 'Widget tracks tests'],
+    ['Widget tracks tests, for questions feel free to call Jane Doe', 'Widget tracks tests'],
     // any capitalization
     ['Widget tracks tests. For Technical Support contact John Doe in Bldg 5.', 'Widget tracks tests.'],
     ['Widget tracks tests. FOR SUPPORT CONTACT John Doe.', 'Widget tracks tests.'],
