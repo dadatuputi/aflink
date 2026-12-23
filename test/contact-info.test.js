@@ -25,6 +25,8 @@ test('numbers and addresses go wherever they sit in the description', () => {
     ['Learn SharePoint here. For account actions, please contact us at (555) 555-0100 or DSN 555-0100.', 'Learn SharePoint here.'],
     // a dotted address is not a sentence break
     ['Borrow eBooks at a library. Contact XYZ.ABC.library@example.mil for questions', 'Borrow eBooks at a library.'],
+    // a lower-case lead that leads to a contact verb
+    ['Widget tracks tests, for assistance call Jane Doe in Bldg 5', 'Widget tracks tests'],
     // a number with no lead phrase
     ['Widget supports HR. To reach the office, call DSN 555-0100 or Comm (555) 555-0100.', 'Widget supports HR.'],
     ['Call 1-800-555-HELP for help', ''],
@@ -41,6 +43,8 @@ test('descriptions without contact info are left alone', () => {
     'The Hazard Communication Standard (29 CFR 1910.1200) requires the data be readily accessible.',
     'Update contact information in DEERS, view ID cards and manage TRICARE enrollments.',
     'Shows data feeds D002A, D035T and Q310 for FY 2024-2025.',
+    'Air Force website for technical orders and publications. Search by number.',
+    'A central portal for quick access to training records.',
     'Effective 01 July 2011, the new website replaced the old one.',
   ]) assert.equal(stripContactInfo(text), text)
 })

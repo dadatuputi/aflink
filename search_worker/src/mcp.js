@@ -220,7 +220,8 @@ export async function handleMcp(request, env, { search, links }) {
     return new Response(null, { status: 202, headers: CORS })
   }
 
-  const { id, method, params = {} } = message
+  const { id, method } = message
+  const params = message.params ?? {}
   switch (method) {
     case 'initialize': {
       const asked = params.protocolVersion

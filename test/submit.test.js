@@ -143,6 +143,16 @@ test('rate limits per address and per day, and ignores an exact repeat', async (
   assert.equal(env.dispatches.length, before)
 })
 
+test('the daily limit starts over the next day', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-01-01T12:00:00Z') })
+  const env = environment()
+  const send = n => post(payload({ A: [link(String(100 + n))] }), { env, ip: `198.51.100.${n}` })
+  for (let i = 0; i < LIMITS.perDay; i++) assert.equal((await send(i)).status, 200)
+  assert.equal((await send(98)).status, 429)
+  t.mock.timers.setTime(Date.parse('2026-01-02T00:00:01Z'))
+  assert.equal((await send(99)).status, 200)
+})
+
 test('a GitHub failure is reported, not swallowed', async () => {
   const env = environment({ github: 401 })
   const res = await post(payload(), { env })

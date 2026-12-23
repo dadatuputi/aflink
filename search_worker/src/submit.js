@@ -81,7 +81,7 @@ export function sanitize(body) {
   const links = {}
   let pageCount = 0
   for (const name of names) {
-    if (typeof name !== 'string' || !name.trim() || name.length > LIMITS.title) throw new Error('Bad category name')
+    if (typeof name !== 'string' || !name.trim() || name.length > LIMITS.title || /[\r\n]/.test(name)) throw new Error('Bad category name')
     const items = groups[name]
     if (!Array.isArray(items)) throw new Error(`Category ${JSON.stringify(name)} is not a list`)
     links[name] = items.map(item => {
@@ -94,7 +94,7 @@ export function sanitize(body) {
       seen.add(contentId)
       if (typeof title !== 'string' || !title.trim() || title.length > LIMITS.title) throw new Error(`Bad title for ${contentId}`)
       if (typeof link !== 'string' || link.length > LIMITS.url || !(link.startsWith('/') || /^https?:\/\/[^\s]+$/.test(link))) throw new Error(`Bad URL for ${contentId}`)
-      const clean = { title: title.trim(), link: link.trim(), contentId }
+      const clean = { title: title.replace(/\s+/g, ' ').trim(), link: link.trim(), contentId }
       if (item.type === 'application' || item.type === 'portalFavorite') clean.type = item.type
       if (typeof item.exitLinkReferrer === 'string' && item.exitLinkReferrer.length <= LIMITS.url) clean.exitLinkReferrer = item.exitLinkReferrer
       if (typeof item.url === 'boolean') clean.url = item.url
@@ -113,6 +113,10 @@ export function sanitize(body) {
   return links
   }
 }
+
+// sanitize()'s result in the shape the sync workflow and af-merge.js read
+export const serialize = ({ pages }) =>
+  JSON.stringify({ pages: pages.map(p => ({ source: p.source, afpCategorizedLinksDto: { links: p.links } })) })
 
 async function sha256(text) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
@@ -141,7 +145,8 @@ export async function handleSubmission(request, env, id) {
 
 // KV counters: eventually consistent, which is fine for a nuisance limit.
 // Only a submission that starts a workflow run counts against them, so
-// rejected and repeated submissions cannot spend the budget.
+// rejected and repeated submissions cannot spend the budget. The hour or day is
+// part of the key, so each window starts from zero.
 const atLimit = async (env, key, limit) => (Number(await env.LINKS.get(key)) || 0) >= limit
 async function bump(env, key, ttl) {
   const n = Number(await env.LINKS.get(key)) || 0
@@ -175,15 +180,17 @@ export async function handleSubmit(request, env) {
     return json(400, { ok: false, error: e.message }, origin)
   }
 
-  const ipKey = `submit:ip:${await sha256(request.headers.get('cf-connecting-ip') || 'unknown')}`
+  const now = new Date().toISOString()
+  const ipKey = `submit:ip:${await sha256(request.headers.get('cf-connecting-ip') || 'unknown')}:${now.slice(0, 13)}`
+  const dayKey = `submit:day:${now.slice(0, 10)}`
   if (await atLimit(env, ipKey, LIMITS.perIpPerHour)) {
     return json(429, { ok: false, error: 'Too many submissions from this address; try again in an hour' }, origin)
   }
-  if (await atLimit(env, 'submit:day', LIMITS.perDay)) {
+  if (await atLimit(env, dayKey, LIMITS.perDay)) {
     return json(429, { ok: false, error: 'Daily submission limit reached; try again tomorrow' }, origin)
   }
 
-  const serialized = JSON.stringify({ pages: payload.pages.map(p => ({ source: p.source, afpCategorizedLinksDto: { links: p.links } })) })
+  const serialized = serialize(payload)
   const count = payload.pages.reduce((n, p) => n + Object.values(p.links).reduce((m, l) => m + l.length, 0), 0)
   const source = payload.pages.map(p => p.source).join(',')
   const hash = await sha256(serialized)
@@ -217,6 +224,6 @@ export async function handleSubmit(request, env) {
   }
   await env.LINKS.put(`submit:hash:${hash}`, '1', { expirationTtl: DAY })
   await bump(env, ipKey, HOUR)
-  await bump(env, 'submit:day', DAY)
+  await bump(env, dayKey, DAY)
   return json(200, { ok: true, count, source, message: `Received ${count} links from ${payload.pages.length} list(s). A pull request will appear within a few minutes: ${pulls}` }, origin)
 }

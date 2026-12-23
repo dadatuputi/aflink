@@ -52,6 +52,8 @@ function entry(link, cat) {
 // Same matching and order as the page: best score first, ties in page order
 function search(links, term, max = MAX_SUGGESTIONS) {
   const words = parseQuery(term)
+  // matchLink matches everything on no words, as an empty search box should
+  if (!words.length) return []
   const hits = []
 
   links.forEach((link, i) => {
@@ -69,15 +71,15 @@ async function handleRequest(request, env, links) {
 
     // Portal link submissions from getlinks.js; see submit.js
     if (pathname === "/submit") {
-      return handleSubmit(request, env);
+      return await handleSubmit(request, env);
     }
     if (pathname.startsWith("/submission/")) {
-      return handleSubmission(request, env, pathname.slice("/submission/".length));
+      return await handleSubmission(request, env, pathname.slice("/submission/".length));
     }
 
     // Public, read-only MCP server over the same links and matching; see mcp.js
     if (pathname === "/mcp") {
-      return handleMcp(request, env, { search, links });
+      return await handleMcp(request, env, { search, links });
     }
     if (pathname === "/mcp/server-card") {
       return handleServerCard(request);
@@ -117,7 +119,7 @@ async function handleRequest(request, env, links) {
     }
   } catch(e) {
     console.log(e)
-    return new Response(e.stack, { status: 500 })
+    return new Response("Internal error", { status: 500 })
   }
 }
 
