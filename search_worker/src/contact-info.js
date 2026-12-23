@@ -5,7 +5,7 @@
 // bare 7-digit DSN numbers.
 const EMAIL = /[\w.+'-]+@[\w-]+(?:\.[\w-]+)+|\bmailto:/i
 const PHONE = new RegExp([
-  String.raw`(?<!\.)\b(?:DSN|Comm(?:ercial)?|COM|Tel(?:ephone)?|Phone|Fax|Toll-Free|Local)\b\s*(?:number\s+is\s+now\s+)?[:\-–]?\s*\(?\d{3}`,
+  String.raw`\b(?:DSN|Comm(?:ercial)?|(?<!\.)COM|Tel(?:ephone)?|Phone|Fax|Toll-Free|Local)\b\s*(?:number\s+is\s+now\s+)?[:\-–]?\s*\(?\d{3}`,
   String.raw`(?:\b1[-. ])?\(?\b\d{3}\)?[-. ]\d{3}[-. ]\d{4}\b`,
   String.raw`\b1-8\d\d-[A-Z\d-]{7,}`,
   String.raw`(?<![\d.-])\d{3}[-.]\d{4}(?![\d.-])`,
