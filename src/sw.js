@@ -56,7 +56,9 @@ self.addEventListener('fetch', (event) => {
       })
       .catch(() =>
         // Offline: serve the cached copy, or the homepage for an uncached page
+        // (links here say /tutorial, which the server redirects to /tutorial/)
         caches.match(key)
+          .then((hit) => hit || (page ? caches.match(key + '/') : undefined))
           .then((hit) => hit || (page ? caches.match('/') : undefined))
           .then((hit) => hit || Response.error())
       )

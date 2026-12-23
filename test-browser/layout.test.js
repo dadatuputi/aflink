@@ -95,6 +95,11 @@ onPage('a tap on "…" never lands on a hidden row action', { viewport: { width:
     return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('.override-link')
   }).length)
   assert.equal(covered, 0)
+
+  // The details dialog offers the row's own edit and delete links instead
+  await page.locator('.summary-more').first().tap()
+  await page.locator('#detail-modal .delete-link').waitFor({ state: 'visible' })
+  assert.equal(await page.locator('#detail-modal .delete-link').getAttribute('href'), await page.locator('.override-delete').first().getAttribute('href'))
 })
 
 onPage('a focused row action is visible', { viewport: { width: 1200, height: 800 } }, async page => {
@@ -119,6 +124,33 @@ onPage('opening a link in a new tab leaves the list uncovered', { viewport: { wi
     a.addEventListener('click', e => e.preventDefault())
     a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }))
   })
+  await page.waitForTimeout(500)
+  assert.equal(await page.locator('#exit-modal').isVisible(), false)
+})
+
+onPage('hovering a row in a narrow window leaves its "…" uncovered', { viewport: { width: 390, height: 844 } }, async page => {
+  const covered = await page.evaluate(() => [...document.querySelectorAll('.summary-more')].filter(b => b.offsetParent).filter(button => {
+    const r = button.getBoundingClientRect()
+    const middle = r.left + r.width / 2
+    return [...button.closest('.link-container').querySelectorAll('.override-link')].some(a => {
+      const o = a.getBoundingClientRect()
+      return middle >= o.left && middle <= o.right
+    })
+  }).length)
+  assert.equal(covered, 0)
+})
+
+onPage('one click opens a result after typing', { viewport: { width: 1200, height: 800 } }, async page => {
+  await page.locator('#search-form').click()
+  await page.keyboard.type('mypay')
+  await page.locator('#search-results .summary-more').first().click()
+  await page.locator('#detail-modal').waitFor({ state: 'visible', timeout: 5000 })
+})
+
+onPage('Enter on a search with no words opens nothing', { viewport: { width: 1200, height: 800 } }, async page => {
+  await page.locator('#search-form').click()
+  await page.keyboard.type('???')
+  await page.keyboard.press('Enter')
   await page.waitForTimeout(500)
   assert.equal(await page.locator('#exit-modal').isVisible(), false)
 })
