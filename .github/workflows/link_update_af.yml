@@ -105,6 +105,7 @@ jobs:
       run: npm run dev:build && npm test
 
     - name: Commit New Changes
+      id: commit
       uses: EndBug/add-and-commit@v10
       with:
         add: src/links/links_af.json
@@ -124,21 +125,6 @@ jobs:
             }
           });
 
-    - name: Add failure comment
-      if: failure()
-      uses: actions/github-script@v9
-      with:
-        script: |
-          const fs = require('fs');
-          const guard = fs.existsSync('/tmp/guard.md') ? fs.readFileSync('/tmp/guard.md', 'utf8') : '';
-          const run = context.serverUrl + '/' + context.repo.owner + '/' + context.repo.repo + '/actions/runs/' + context.runId;
-          await github.rest.issues.createComment({
-            issue_number: context.payload.client_payload.original_issue,
-            owner: context.repo.owner,
-            repo: context.repo.repo,
-            body: '❌ **AF Links were not updated.** Nothing was committed.\n\n' + guard + '\n\nRun: ' + run
-          })
-
     - name: Add success comment
       uses: actions/github-script@v9
       env:
@@ -150,4 +136,23 @@ jobs:
             owner: context.repo.owner,
             repo: context.repo.repo,
             body: '✅ **AF Links updated successfully!**\n\n```\n' + process.env.STATS + '\n```\n\nWe\'re deploying it to the site now, and will comment here again once it\'s live.'
+          })
+
+    - name: Add failure comment
+      if: failure()
+      uses: actions/github-script@v9
+      env:
+        COMMITTED: ${{ steps.commit.outcome }}
+      with:
+        script: |
+          const fs = require('fs');
+          const guard = fs.existsSync('/tmp/guard.md') ? fs.readFileSync('/tmp/guard.md', 'utf8') : '';
+          const run = context.serverUrl + '/' + context.repo.owner + '/' + context.repo.repo + '/actions/runs/' + context.runId;
+          await github.rest.issues.createComment({
+            issue_number: context.payload.client_payload.original_issue,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: (process.env.COMMITTED === 'success'
+              ? '⚠️ **The links are saved, but a later step failed.** They go live with the next deploy.'
+              : '❌ **AF Links were not updated.** Nothing was committed.\n\n' + guard) + '\n\nRun: ' + run
           })

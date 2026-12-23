@@ -228,6 +228,7 @@ jobs:
         } >> $GITHUB_ENV
 
     - name: Commit New Changes
+      id: commit
       uses: EndBug/add-and-commit@v10
       with:
         message: ${{ env.COMMIT_MESSAGE }}
@@ -275,6 +276,8 @@ jobs:
     - name: Add failure comment
       if: failure() && env.VALIDATION_ERROR == ''
       uses: actions/github-script@v9
+      env:
+        COMMITTED: ${{ steps.commit.outcome }}
       with:
         script: |
           const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
@@ -282,5 +285,7 @@ jobs:
             issue_number: context.payload.client_payload.original_issue,
             owner: context.repo.owner,
             repo: context.repo.repo,
-            body: '❌ **The link was not updated.**\n\nRun: ' + run
+            body: (process.env.COMMITTED === 'success'
+              ? '⚠️ **The change is saved, but a later step failed.** It goes live with the next deploy. Please don\'t submit it again.'
+              : '❌ **The link was not updated.** Nothing was saved.') + '\n\nRun: ' + run
           })
