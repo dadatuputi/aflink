@@ -56,7 +56,8 @@ jobs:
         [[ -n "$B64" ]] || { echo "Missing Compressed JSON"; exit 1; }
         # Checked by the same rules as a direct submission, since this is
         # public issue text the approver cannot read
-        printf '%s' "$B64" | node scripts/decode-submission.js > /tmp/links_af_incoming.json
+        printf '%s' "$B64" | node scripts/decode-submission.js > /tmp/links_af_incoming.json 2> /tmp/decode.txt || { cat /tmp/decode.txt; exit 1; }
+        cat /tmp/decode.txt
         SOURCES=$(jq -r '[.pages[].source] | join(",")' /tmp/links_af_incoming.json)
         echo "SOURCES=$SOURCES" >> $GITHUB_ENV
         echo "Decoded $(jq '[.pages[].afpCategorizedLinksDto.links[] | length] | add' /tmp/links_af_incoming.json) links from $SOURCES"
@@ -84,7 +85,7 @@ jobs:
         {
           DELIMITER="STATS_$(node -p 'crypto.randomUUID()')"
           echo "STATS<<$DELIMITER"
-          cat /tmp/stats.txt
+          cat /tmp/stats.txt /tmp/decode.txt
           echo "$DELIMITER"
         } >> $GITHUB_ENV
 
@@ -154,7 +155,8 @@ jobs:
       with:
         script: |
           const fs = require('fs');
-          const guard = fs.existsSync('/tmp/guard.md') ? fs.readFileSync('/tmp/guard.md', 'utf8') : '';
+          const read = file => fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+          const guard = read('/tmp/guard.md') || read('/tmp/decode.txt');
           const run = context.serverUrl + '/' + context.repo.owner + '/' + context.repo.repo + '/actions/runs/' + context.runId;
           await github.rest.issues.createComment({
             issue_number: context.payload.client_payload.original_issue,

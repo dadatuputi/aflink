@@ -212,7 +212,8 @@ The endpoint is public, so [`src/submit.js`](src/submit.js) is strict:
 - Every page's `source` must be one of `KNOWN_SOURCES`, each at most once; a
   new portal list is added there and to `PAGES` in `getlinks.js`.
 - Only `title`, `link`, `contentId` and a few known fields are kept, each
-  checked for shape and length; the whole payload is capped at 512 KB.
+  checked for shape and length; the whole payload is capped at 512 KB. A link
+  with an unusable title or URL is left out and named in the reply.
 - Per-address and daily rate limits, counted in the `LINKS` KV namespace; an
   identical payload within 15 minutes is acknowledged but not re-sent.
 - The packed payload is kept in KV for a day and served at

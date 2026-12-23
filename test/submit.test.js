@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 
 import worker from '../search_worker/src/index.js'
-import { sanitize, LIMITS, KNOWN_SOURCES } from '../search_worker/src/submit.js'
+import { sanitize, skippedNote, LIMITS, KNOWN_SOURCES } from '../search_worker/src/submit.js'
 import { offendingChanges } from '../scripts/af-guard.js'
 
 const SOURCE = 'index:manageApplications'
@@ -154,7 +154,19 @@ test('the daily limit starts over the next day', async t => {
 })
 
 test('a link that hides its real host behind a user name is refused', () => {
-  assert.throws(() => sanitize(payload({ A: [link('1', { link: 'https://www.my.af.mil@example.com/login' })] })), /Bad URL/)
+  assert.throws(() => sanitize(payload({ A: [link('1', { link: 'https://www.my.af.mil@example.com/login' })] })), /No links/)
+})
+
+test('one unusable link is left out and named, and the rest go through', () => {
+  const { pages, skipped } = sanitize(payload({
+    A: [link('1', { link: 'mailto:help@example.mil' }), link('2', { link: 'HTTPS://tool.example.mil' }), link('3', { title: ' ' })],
+    B: [link('4', { link: 'https://www.my.af.mil@example.com/login' })],
+  }))
+  assert.deepEqual(Object.keys(pages[0].links), ['A'])
+  assert.deepEqual(pages[0].links.A.map(l => l.link), ['HTTPS://tool.example.mil'])
+  assert.deepEqual(skipped, ['1', '3', '4'].map(n => link(n).contentId))
+  assert.match(skippedNote(skipped), /Left out 3 link\(s\)/)
+  assert.equal(skippedNote([]), '')
 })
 
 test('a failed counter write does not report a started sync as failed', async () => {

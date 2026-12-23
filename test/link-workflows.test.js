@@ -60,7 +60,7 @@ const submission = (source, title = 'Widget') => ({ pages: [{ source, afpCategor
   { contentId: `c${'1'.padEnd(32, '0')}`, title, link: 'https://widget.example.mil' }] } } }] })
 
 test('an issue-form submission is checked like a direct one', () => {
-  const good = JSON.parse(decodeSubmission(pack(submission('index:manageApplications', 'Two\nlines'))))
+  const good = JSON.parse(decodeSubmission(pack(submission('index:manageApplications', 'Two\nlines'))).json)
   assert.equal(good.pages[0].afpCategorizedLinksDto.links.A[0].title, 'Two lines')
   assert.throws(() => decodeSubmission(pack(submission('index:manageApplications\nBASH_ENV=x'))), /Unknown portal page/)
   assert.throws(() => decodeSubmission(pack({ pad: ' '.repeat(9 * 1024 * 1024) })))
@@ -79,4 +79,9 @@ test('a field left blank reads as empty, not as the next header', () => {
   const body = '### New Link Title\n\n### New Link URL\n\nhttps://example.mil'
   assert.equal(issueField(body, 'New Link Title'), '')
   assert.equal(issueField(body, 'New Link URL'), 'https://example.mil')
+})
+
+test('the sync reminder looks for a step the portal sync has', () => {
+  const [, step] = workflow('af_sync_reminder').match(/\.name == "([^"]+)"/)
+  assert.ok(workflow('portal_sync').includes(`- name: ${step}\n`))
 })

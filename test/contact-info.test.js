@@ -27,6 +27,11 @@ test('numbers and addresses go wherever they sit in the description', () => {
     ['Borrow eBooks at a library. Contact XYZ.ABC.library@example.mil for questions', 'Borrow eBooks at a library.'],
     // a lower-case lead that leads to a contact verb
     ['Widget tracks tests, for assistance call Jane Doe in Bldg 5', 'Widget tracks tests'],
+    ['Widget tracks tests; for assistance see Jane Doe in Bldg 5, Room 12.', 'Widget tracks tests'],
+    ['Widget tracks tests, for support reach out to MSgt Jane Doe.', 'Widget tracks tests'],
+    ['Widget tracks tests, for questions ask Jane Doe', 'Widget tracks tests'],
+    ['Widget tracks tests, for support call or email Jane Doe', 'Widget tracks tests'],
+    ['Widget tracks tests, for technical issues submit a help desk ticket', 'Widget tracks tests'],
     // any capitalization
     ['Widget tracks tests. For Technical Support contact John Doe in Bldg 5.', 'Widget tracks tests.'],
     ['Widget tracks tests. FOR SUPPORT CONTACT John Doe.', 'Widget tracks tests.'],
@@ -48,6 +53,9 @@ test('descriptions without contact info are left alone', () => {
     'Update contact information in DEERS, view ID cards and manage TRICARE enrollments.',
     'Shows data feeds D002A, D035T and Q310 for FY 2024-2025.',
     'Air Force website for technical orders and publications. Search by number.',
+    'Tool for technical staff to submit work orders and track them.',
+    'Provides access for support personnel to email services.',
+    'A tool for support staff to see DEERS records and manage contact information.',
     'A central portal for quick access to training records.',
     'Effective 01 July 2011, the new website replaced the old one.',
   ]) assert.equal(stripContactInfo(text), text)

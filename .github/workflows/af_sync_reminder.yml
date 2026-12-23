@@ -27,8 +27,12 @@ jobs:
           PUSHOVER_USER: ${{ secrets.PUSHOVER_KEY }}
         run: |
           LAST=$(git log -1 --format=%ct -- src/links/links_af.json)
-          # A sync that found nothing new commits nothing, so its run counts too
-          RUN=$(gh run list --workflow portal_sync.yml --status success --limit 1 --json createdAt --jq '.[0].createdAt // empty')
+          # A sync that found master up to date commits nothing, so its run counts too
+          RUN=''
+          while read -r ID CREATED; do
+            FOUND=$(gh run view "$ID" --json jobs --jq '[.jobs[].steps[] | select(.name == "Master is up to date" and .conclusion == "success")] | length')
+            if [[ "$FOUND" != 0 ]]; then RUN=$CREATED; break; fi
+          done < <(gh run list --workflow portal_sync.yml --status success --limit 30 --json databaseId,createdAt --jq '.[] | "\(.databaseId) \(.createdAt)"')
           if [[ -n "$RUN" ]]; then
             RAN=$(date -d "$RUN" +%s)
             (( RAN <= LAST )) || LAST=$RAN
