@@ -160,9 +160,8 @@ publishes it, run by hand from the Actions tab:
 proven over HTTP: [`src/.well-known/mcp-registry-auth`](../src/.well-known/)
 holds an Ed25519 public key (`v=MCPv1; k=ed25519; p=…`), served at
 `https://aflink.us/.well-known/mcp-registry-auth`, and the workflow signs its
-login with the matching private key. Jekyll and the Pages upload skip
-dot-folders, so [`src/_config.yml`](../src/_config.yml) includes it and
-`build.yml` uploads hidden files; a test checks both. The private key is the
+login with the matching private key. The Pages upload skips
+dot-folders by default, so `build.yml` uploads hidden files; a test checks it. The private key is the
 `MCP_REGISTRY_KEY` secret of the `mcp-registry-publish` environment, limited
 to `master`, because it can publish anything under `us.aflink/*`. To rotate
 it, generate a new pair, replace the file and the secret, and let Pages

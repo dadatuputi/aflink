@@ -187,8 +187,8 @@ test('server.json matches the server it registers', () => {
 })
 
 // The Registry checks https://aflink.us/.well-known/mcp-registry-auth for the
-// public key that signs the publish; Jekyll and the Pages upload skip
-// dot-folders unless told, so the build has to carry it through.
+// public key that signs the publish; the Pages upload skips dot-folders
+// unless told, so the build has to carry it through.
 const proof = new URL('../src/.well-known/mcp-registry-auth', import.meta.url)
 
 test('the registry proof file is a well-formed MCP key record', { skip: fs.existsSync(proof) ? false : 'no key yet' }, () => {
@@ -199,11 +199,8 @@ test('the registry proof file is a well-formed MCP key record', { skip: fs.exist
 })
 
 test('the site build serves /.well-known/', () => {
-  const config = fs.readFileSync(new URL('../src/_config.yml', import.meta.url), 'utf8')
-  assert.match(config, /include:\s*\n\s*-\s*\.well-known/)
   const build = fs.readFileSync(new URL('../.github/workflows/build.yml', import.meta.url), 'utf8')
-  assert.equal((build.match(/include-hidden-files: true/g) || []).length, 2,
-    'both the docs artifact and the Pages artifact must keep hidden files')
+  assert.match(build, /uses: actions\/upload-pages-artifact@v\d+\n\s+with:\n(?:\s+path: .*\n)?\s+include-hidden-files: true/)
   const site = ['_site', 'docs'].map(d => new URL(`../${d}/`, import.meta.url)).find(u => fs.existsSync(u))
   if (site && fs.existsSync(proof)) {
     assert.equal(fs.readFileSync(new URL('.well-known/mcp-registry-auth', site), 'utf8'), fs.readFileSync(proof, 'utf8'))

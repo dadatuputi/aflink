@@ -32,6 +32,7 @@ jobs:
       uses: actions/checkout@v7
       with:
         ref: master   # the tip when this run starts, not when it was queued
+        fetch-depth: 0   # the build reads file dates from git log
 
     - name: Setup Node
       uses: actions/setup-node@v7
@@ -65,6 +66,8 @@ jobs:
           echo "VALIDATION_ERROR=the New Link URL is not a full web address; it must start with https:// or http://" >> $GITHUB_ENV
         elif (( ${#NEW_SUMMARY} > 90 )); then
           echo "VALIDATION_ERROR=the New Summary is ${#NEW_SUMMARY} characters; keep it to 90 or fewer" >> $GITHUB_ENV
+        elif node scripts/has-contact-info.js "$NEW_TITLE" "$NEW_SUMMARY"; then
+          echo "VALIDATION_ERROR=the text holds an email address or phone number; the site does not publish contact details" >> $GITHUB_ENV
         fi
 
     - name: Fail on validation error
@@ -237,10 +240,19 @@ jobs:
           echo 'COMMIT_EOF'
         } >> $GITHUB_ENV
 
+    - name: Build and test
+      # The deploy runs these tests too, so a change that fails them would hold
+      # up every later one. Links a sync brought in may still lack a summary.
+      env:
+        AFLINK_SYNC: '1'
+      run: npm ci && npm run dev:build && npm test
+
     - name: Commit New Changes
       id: commit
       uses: EndBug/add-and-commit@v10
       with:
+        pull: '--rebase --autostash'   # a merge may have landed while the tests ran
+        add: src/links
         message: ${{ env.COMMIT_MESSAGE }}
 
     - name: Trigger next workflow

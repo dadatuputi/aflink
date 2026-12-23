@@ -18,7 +18,7 @@ test('summaries are one line of at most 90 characters', () => {
     // A link marked .mil only before anyone described it has just the flag
     if (d.summary === undefined && typeof d.milOnly === 'boolean') continue
     assert.ok(typeof d.summary === 'string' && d.summary.trim(), `${id}: no summary`)
-    assert.ok(d.summary.length <= SUMMARY_MAX, `${id}: summary is ${d.summary.length} characters`)
+    assert.ok([...d.summary].length <= SUMMARY_MAX, `${id}: summary is ${[...d.summary].length} characters`)
     assert.ok(!/[\r\n]/.test(d.summary), `${id}: summary spans lines`)
     if (d.description !== undefined) assert.ok(typeof d.description === 'string' && d.description.trim(), `${id}: empty description`)
   }

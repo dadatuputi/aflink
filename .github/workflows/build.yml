@@ -30,10 +30,16 @@ env:
   DOCS_DIR: docs
 
 jobs:
-  # Build site with pug
-  pug:
-    name: Pug Build
+  # A failing build or test stops the job before anything is published
+  deploy:
+    name: Build, test and deploy
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
@@ -45,54 +51,44 @@ jobs:
           node-version: 24
       - name: Install Dependencies
         run: npm ci
-      - name: Build page with pug
+      - name: Build site
         env:
-          NODE_ENV: production
           DOCS_DIR: ${{ github.workspace }}/${{ env.DOCS_DIR }}
         run: npm run build
-      - name: Upload docs artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: docs
-          path: ${{ github.workspace }}/${{ env.DOCS_DIR }}
-          include-hidden-files: true   # .well-known/
-          
-  # Build site with jekyll
-  jekyll:
-    name: Jekyll Build
-    runs-on: ubuntu-latest
-    needs: pug
-    steps:
-      - name: Download docs artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: docs
-          path: ./${{ env.DOCS_DIR }}
+      - name: Run tests
+        env:
+          # A synced portal link may still lack a summary; only pull requests need one
+          AFLINK_SYNC: '1'
+        run: npm test
       - name: Setup Pages
         uses: actions/configure-pages@v6
-      - name: Build with Jekyll
-        uses: actions/jekyll-build-pages@v1
-        with:
-          source: ./${{ env.DOCS_DIR }}
-          destination: ./_site
-      - name: Upload artifact
+      - name: Upload site
         uses: actions/upload-pages-artifact@v5
         with:
+          path: ${{ env.DOCS_DIR }}
           include-hidden-files: true   # .well-known/
-
-  # Deploy site to GH Pages
-  deploy:
-    outputs:
-      page_url: ${{ steps.deployment.outputs.page_url }}
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: jekyll
-    steps:
+          # One name per attempt: a re-run would otherwise find two artifacts
+          name: github-pages-${{ github.run_attempt }}
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      - name: Report a failed deploy via Pushover
+        # GitHub emails nobody about a run that a bot started
+        if: failure() || cancelled()   # a job that times out is cancelled
+        env:
+          PUSHOVER_TOKEN: ${{ secrets.PUSHOVER_TOKEN }}
+          PUSHOVER_USER: ${{ secrets.PUSHOVER_KEY }}
+        run: |
+          curl -sf \
+            --form-string "token=$PUSHOVER_TOKEN" \
+            --form-string "user=$PUSHOVER_USER" \
+            --form-string "title=aflink: deploy failed" \
+            --form-string "message=The site was not updated. Later link changes wait until this is fixed." \
+            --form-string "url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --form-string "url_title=Open the failed run" \
+            https://api.pushover.net/1/messages.json
 
   # Tell each link request that its change is live. Bot commits carry their
   # request as an "Issue: #N" trailer (scripts/commit-message.sh); every such

@@ -103,6 +103,11 @@ const built = ['_site', 'docs'].map(d => path.resolve(process.cwd(), d)).find(d 
 test('the built site shows no .mil only marker left in a title', { skip: !built && 'site not built' }, () => {
   const data = JSON.parse(fs.readFileSync(path.join(built, 'links.json'), 'utf8'))
   const listed = data.links.flatMap(c => c.links.filter(l => !l.isDeleted)).concat(data.unofficial)
-  assert.deepEqual(listed.filter(l => milOnlyMarker(l.title).milOnly || /\.mil\/\.com/.test(l.title)).map(l => l.title), [])
+  assert.deepEqual(listed.filter(l => milOnlyMarker(l.title).milOnly || /[[(]\.mil\/\.com[\])]/.test(l.title)).map(l => l.title), [])
   assert.ok(listed.some(l => l.milOnly))
+})
+
+test('markers go wherever they sit, and however many there are', () => {
+  assert.deepEqual(milOnlyMarker('Guide (.mil/.com) for CAC'), { title: 'Guide for CAC', milOnly: false })
+  assert.deepEqual(milOnlyMarker('Guide - .mil only (.mil)'), { title: 'Guide', milOnly: true })
 })
