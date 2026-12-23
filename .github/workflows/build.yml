@@ -131,6 +131,11 @@ jobs:
               status: 'success',
               per_page: 20,
             });
+            // A rebuild of a commit that already went out has nothing to announce
+            if (data.workflow_runs.some(r => r.head_sha === head)) {
+              core.notice(`${head} was already deployed`);
+              return;
+            }
             const isAncestor = sha => {
               try { git('merge-base', '--is-ancestor', sha, head); return true; } catch { return false; }
             };

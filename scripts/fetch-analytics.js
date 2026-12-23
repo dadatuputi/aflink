@@ -83,7 +83,7 @@ async function runReport(token, body) {
             body: JSON.stringify(body),
         }
     );
-    if (!res.ok) throw new Error(`runReport failed: ${res.status} ${await res.text()}`);
+    if (!res.ok) throw Object.assign(new Error(`runReport failed: ${res.status} ${await res.text()}`), { status: res.status });
     return res.json();
 }
 
@@ -145,6 +145,9 @@ for (const days of RANGES) {
         }));
         console.log(`✅ link_click reports (${days}d): ${topLinks.length} links, ${categories.length} categories`);
     } catch (e) {
+        // 400 is an unregistered dimension; anything else would write zeros
+        // over good numbers
+        if (e.status !== 400) throw e;
         console.log(`⚠️  link_click reports unavailable for ${days}d (custom dimensions not registered yet?): ${e.message}`);
     }
 

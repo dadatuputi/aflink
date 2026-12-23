@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   check:
@@ -20,11 +21,18 @@ jobs:
 
       - name: Check staleness and notify via Pushover
         env:
+          GH_TOKEN: ${{ github.token }}
           # Pushover requires both: the application token and the user key
           PUSHOVER_TOKEN: ${{ secrets.PUSHOVER_TOKEN }}
           PUSHOVER_USER: ${{ secrets.PUSHOVER_KEY }}
         run: |
           LAST=$(git log -1 --format=%ct -- src/links/links_af.json)
+          # A sync that found nothing new commits nothing, so its run counts too
+          RUN=$(gh run list --workflow portal_sync.yml --status success --limit 1 --json createdAt --jq '.[0].createdAt // empty')
+          if [[ -n "$RUN" ]]; then
+            RAN=$(date -d "$RUN" +%s)
+            (( RAN <= LAST )) || LAST=$RAN
+          fi
           NOW=$(date +%s)
           AGE_DAYS=$(( (NOW - LAST) / 86400 ))
           # Repository variable PORTAL_STALE_SINCE overrides the 90-day default

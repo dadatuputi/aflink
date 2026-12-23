@@ -133,5 +133,8 @@ test('a link request always gets a verdict', () => {
   assert.ok(safe.includes('https://transparencyreport.google.com/safe-browsing/search?url=https%3A%2F%2Fa.com%2Fp%3Fq%3D1'))
   assert.ok(safe.includes('https://www.virustotal.com/gui/domain/a.com'))
   assert.match(verdict({ url: 'https://x.af.mil/', host: 'x.af.mil', findings: [], sources }), /official domain/)
+  for (const url of ['javascript:alert(1)', 'https://www.my.af.mil@example.com/login']) {
+    assert.match(verdict({ url, host: 'example.com', findings: [], sources }), /not a valid URL/)
+  }
   assert.match(verdict({ url: 'nope', host: '(unparseable URL)', findings: [], sources }), /not a valid URL/)
 })

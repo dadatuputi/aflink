@@ -32,7 +32,7 @@ permissions:
 # One submission at a time, so two pages sent back to back both land on the branch
 concurrency:
   group: portal-sync
-  cancel-in-progress: false
+  queue: max   # every waiting submission runs; by default a newer one cancels it
 
 env:
   BRANCH: portal-sync
@@ -85,8 +85,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # With no pull request open, what is left on the branch was discarded
-          OPEN=$(gh pr list --head "$BRANCH" --base master --state open --json number --jq length)
+          # With no pull request open, what is left on the branch was merged or
+          # discarded. A fork can use the same branch name, so only ours count.
+          OPEN=$(gh pr list --head "$BRANCH" --base master --state open --json isCrossRepository \
+            --jq 'map(select(.isCrossRepository | not)) | length')
           if [[ "$OPEN" != 0 ]]; then
             git fetch origin "$BRANCH"
             git checkout -B "$BRANCH" "origin/$BRANCH"
@@ -197,13 +199,19 @@ jobs:
           } > /tmp/comment.md
           cat /tmp/comment.md >> $GITHUB_STEP_SUMMARY
 
-          NUMBER=$(gh pr list --head "$BRANCH" --base master --state open --json number --jq '.[0].number')
+          NUMBER=$(gh pr list --head "$BRANCH" --base master --state open --json number,isCrossRepository \
+            --jq 'map(select(.isCrossRepository | not)) | .[0].number // empty')
           if [[ -z "$NUMBER" ]]; then
             {
               echo "Links submitted from the AF Portal through getlinks.js, merged by scripts/af-merge.js."
               echo "Each submission is a commit on this branch and a comment below with what it changed."
               echo "Merging publishes them; closing discards them."
             } > /tmp/body.md
-            gh pr create --base master --head "$BRANCH" --title "Portal sync" --body-file /tmp/body.md --assignee dadatuputi
+            NUMBER=$(gh pr create --base master --head "$BRANCH" --title "Portal sync" --body-file /tmp/body.md --assignee dadatuputi) || {
+              # Left behind, the next run would take the branch for a discarded one
+              git push origin --delete "$BRANCH"
+              echo "::error::Could not open the pull request; run getlinks.js again"
+              exit 1
+            }
           fi
-          gh pr comment "$BRANCH" --body-file /tmp/comment.md
+          gh pr comment "$NUMBER" --body-file /tmp/comment.md

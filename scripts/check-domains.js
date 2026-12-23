@@ -20,6 +20,7 @@
 import fs from 'fs';
 import dns from 'dns';
 import { fileURLToPath } from 'url';
+import { servedLinks } from './served-links.js';
 import { STRIKES, hostOf, deadSince } from './link-status.js';
 
 const RESOLVERS = [['1.1.1.1', '1.0.0.1'], ['8.8.8.8', '8.8.4.4']];
@@ -88,6 +89,9 @@ async function main(today) {
         return r;
     });
 
+    // A link fixed by an override no longer uses its old host
+    const served = new Set(servedLinks({ unofficial: true }).map(l => l.host.toLowerCase()));
+
     const counts = { ok: 0, nxdomain: 0, unknown: 0 };
     const newlyDead = [];
     for (const host of [...hosts].sort()) {
@@ -95,7 +99,7 @@ async function main(today) {
         counts[result]++;
         const before = health[host]?.strikes ?? 0;
         health[host] = nextHealth(health[host], result, today);
-        if (before < STRIKES && health[host].strikes >= STRIKES) newlyDead.push(host);
+        if (before < STRIKES && health[host].strikes >= STRIKES && served.has(host)) newlyDead.push(host);
     }
     // Forget hosts no link uses any more
     for (const host of Object.keys(health)) if (!hosts.has(host)) delete health[host];
@@ -104,7 +108,7 @@ async function main(today) {
     for (const d of Object.values(data)) {
         for (const link of linksOf(d)) {
             const since = deadSince(link, health);
-            if (since) dead.push({ title: link.title, host: hostOf(link), since });
+            if (since && served.has(hostOf(link))) dead.push({ title: link.title, host: hostOf(link), since });
         }
     }
     const sorted = Object.fromEntries(Object.keys(health).sort().map(h => [h, health[h]]));

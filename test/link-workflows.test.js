@@ -9,6 +9,7 @@ import { spawnSync } from 'node:child_process'
 import { gzipSync } from 'node:zlib'
 
 import { decodeSubmission } from '../scripts/decode-submission.js'
+import { issueField } from '../scripts/issue-fields.js'
 import { isWebUrl } from '../scripts/is-web-url.js'
 import { keepMilOnly } from '../scripts/keep-mil-only.js'
 
@@ -51,7 +52,7 @@ test('a failure before a pipe fails the step', () => {
 
 test('a request needs a full web address', () => {
   for (const url of ['https://www.example.mil/tool?x=1', 'http://example.mil']) assert.ok(isWebUrl(url), url)
-  for (const url of ['', 'www.example.mil/tool', 'javascript:alert(1)', '/gcss-af/page', 'https://', 'https://a b']) assert.ok(!isWebUrl(url), url)
+  for (const url of ['', 'www.example.mil/tool', 'javascript:alert(1)', '/gcss-af/page', 'https://', 'https://a b', 'https://www.my.af.mil@example.com/login']) assert.ok(!isWebUrl(url), url)
 })
 
 const pack = data => gzipSync(JSON.stringify(data)).toString('base64')
@@ -72,4 +73,10 @@ test('retitling a link keeps the .mil only mark its old title carried', () => {
   assert.deepEqual(descriptions.a, { summary: 'S', milOnly: true })
   assert.equal(keepMilOnly(links, descriptions, 'b'), false)
   assert.equal(keepMilOnly(links, descriptions, 'c'), false)
+})
+
+test('a field left blank reads as empty, not as the next header', () => {
+  const body = '### New Link Title\n\n### New Link URL\n\nhttps://example.mil'
+  assert.equal(issueField(body, 'New Link Title'), '')
+  assert.equal(issueField(body, 'New Link URL'), 'https://example.mil')
 })

@@ -56,6 +56,8 @@ jobs:
         # error back on the issue and fails the job
         if ! node scripts/is-web-url.js "$URL"; then
           echo "VALIDATION_ERROR=the Link URL is not a full web address; it must start with https:// or http://" >> $GITHUB_ENV
+        elif jq -en --arg u "${URL%/}" 'any(inputs[][]; (.link | rtrimstr("/")) == $u)' src/links/links_other.json src/links/links_unofficial.json > /dev/null; then
+          echo "VALIDATION_ERROR=that Link URL is already listed; use the edit form to change it" >> $GITHUB_ENV
         elif [[ -z "$SUMMARY" ]]; then
           echo "VALIDATION_ERROR=no Summary was provided; every link needs a one-line summary of 90 characters or fewer" >> $GITHUB_ENV
         elif (( ${#SUMMARY} > 90 )); then

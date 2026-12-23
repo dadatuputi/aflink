@@ -22,6 +22,7 @@
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { servedLinks, withHost } from './served-links.js';
+import { isWebUrl } from './is-web-url.js';
 
 const SB_THREATS = ['MALWARE', 'SOCIAL_ENGINEERING', 'UNWANTED_SOFTWARE', 'POTENTIALLY_HARMFUL_APPLICATION'];
 const VT_INTERVAL_MS = 15_500;
@@ -98,8 +99,8 @@ const reports = (url, host) => `Reports: [Google Safe Browsing](${googleReport(u
 // The comment posted on a link request: always says what was concluded
 export function verdict({ url, host, findings, sources }) {
     const code = `\`${url.replace(/`/g, '')}\``;
-    if (host === '(unparseable URL)')
-        return `⚠️ **Link check: not a valid URL.** ${code} could not be parsed, so it was not scanned.`;
+    if (!isWebUrl(url))
+        return `⚠️ **Link check: not a valid URL.** ${code} is not a plain http(s) web address, so do not approve it as it is.`;
     if (!inScope(host))
         return `✅ **Link check: official domain.** \`${host}\` is a .mil/.gov host, so no reputation scan is needed.`;
     if (findings.length)
