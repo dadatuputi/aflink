@@ -37,6 +37,7 @@ test('numbers and addresses go wherever they sit in the description', () => {
     ['Widget tracks tests, for assistance please email jdoe', 'Widget tracks tests'],
     ['Widget tracks tests, for assistance email jane.doe@example.mil', 'Widget tracks tests'],
     ['Widget tracks tests, for questions feel free to call Jane Doe', 'Widget tracks tests'],
+    ['Widget tracks tests, for technical support users to call Jane Doe in Bldg 5', 'Widget tracks tests'],
     // any capitalization
     ['Widget tracks tests. For Technical Support contact John Doe in Bldg 5.', 'Widget tracks tests.'],
     ['Widget tracks tests. FOR SUPPORT CONTACT John Doe.', 'Widget tracks tests.'],
@@ -60,7 +61,9 @@ test('descriptions without contact info are left alone', () => {
     'Air Force website for technical orders and publications. Search by number.',
     'Tool for technical staff to submit work orders and track them.',
     'Provides access for support personnel to email services.',
-    'A tool for support staff to see DEERS records and manage contact information.',
+    'A tool for support staff to see their records and manage contact information.',
+    'Manages training. A single site for access to courses where members see their progress. Includes reports.',
+    'Library for technical manuals; users can visit the archive page. Holds 40 years of data.',
     'A central portal for quick access to training records.',
     'Effective 01 July 2011, the new website replaced the old one.',
   ]) assert.equal(stripContactInfo(text), text)

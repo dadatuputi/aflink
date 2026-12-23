@@ -41,11 +41,13 @@ const LEAD = new RegExp(String.raw`(?:` + [
 // orders" and "for support staff to submit orders" are ordinary text.
 const FOR = String.raw`(?:support|problems|assistance|technical|customer service|access\b|\S+ access\b|questions|futher info|further info|more information (?:or issues|about \S+, please contact))`
 const FOR_LEAD = new RegExp(String.raw`\bfor ${FOR}`, 'gi')
-const CONTACT_VERB = /^[^.!?]{0,80}\b(?:contact|call|e-?mail|phone|submit|see|ask|visit|notify|message|write|reach out)\b/i
+const CONTACT_VERB = /^[^.!?]{0,80}\b(?:contact|call|e-?mail|phone|submit|notify|reach out)\b/i
+// Case matters here: a capital after the verb reads as a name or an office
+const VERB_AND_NAME = /^[^.!?]{0,80}\b(?:[Cc]ontact|[Cc]all|[Ee]-?mail|[Pp]hone|[Nn]otify|[Rr]each out to|[Ss]ee|[Aa]sk|[Vv]isit|[Mm]essage|[Ww]rite(?: to)?) [A-Z]/
 const FOR_PEOPLE = /^ (?:[\w-]+ )?(?:staff|personnel|teams?|users|members|airmen|technicians|specialists|managers|engineers) to\b/i
 const forLead = text => [...text.matchAll(FOR_LEAD)].find(m => {
   const rest = text.slice(m.index + m[0].length)
-  return m[0].startsWith('F') || (CONTACT_VERB.test(rest) && !FOR_PEOPLE.test(rest))
+  return m[0].startsWith('F') || VERB_AND_NAME.test(rest) || (CONTACT_VERB.test(rest) && !FOR_PEOPLE.test(rest))
 })
 
 // Sentence ends, including "end.Next" with no space
