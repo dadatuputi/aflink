@@ -41,11 +41,12 @@ const LEAD = new RegExp(String.raw`(?:` + [
 const FOR = String.raw`(?:support|problems|assistance|technical|customer service|access\b|\S+ access\b|questions|futher info|further info|more information (?:or issues|about \S+, please contact))`
 const FOR_LEAD = new RegExp(`for ${FOR}`, 'gi')
 const SAFE_FOR = /^for (?:technical (?:orders?|manuals?|publications?|documents?|documentation|data|training)|(?:quick|easy|fast|direct|online|central) access to)\b/
-const CONTACT_WORD = /\b(?:contact|call|e-?mail|phone|submit|see|ask|visit|notify|message|write|reach|send|forward|direct|get in touch|POCs?|help ?desk|manager|representative|[AS]rA|A1C|\w*Sgt|Lt|Capt|Maj|Col|Mrs?|Ms|Dr)\b/i
-const NAME = /\b[A-Z][a-z]+,? [A-Z][a-z]+/
+const CONTACT_WORD = /\b(?:contact|call|e-?mail|phone|submit|see|ask|visit|notify|message|write|reach|dial|speak|talk|text|stop by|go to|send|forward|direct|get in touch|POCs?|help ?desk|manager|representative|[AS]rA|A1C|\w*Sgt|Lt|Capt|Maj|Col|Mrs?|Ms|Dr)\b/i
+// A digit, or a capital that does not start a sentence
+const NAME_OR_NUMBER = /\d|(?<![.!?]\s*)\b[A-Z]/
 const forLead = text => [...text.matchAll(FOR_LEAD)].find(m => {
   const rest = text.slice(m.index + m[0].length)
-  return !SAFE_FOR.test(text.slice(m.index)) || CONTACT_WORD.test(rest) || NAME.test(rest) || hasContactInfo(rest)
+  return !SAFE_FOR.test(text.slice(m.index)) || CONTACT_WORD.test(rest) || NAME_OR_NUMBER.test(rest) || hasContactInfo(rest)
 })
 
 // Sentence ends, including "end.Next" with no space
