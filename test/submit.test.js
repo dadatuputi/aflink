@@ -153,6 +153,18 @@ test('the daily limit starts over the next day', async t => {
   assert.equal((await send(99)).status, 200)
 })
 
+test('a link that hides its real host behind a user name is refused', () => {
+  assert.throws(() => sanitize(payload({ A: [link('1', { link: 'https://www.my.af.mil@example.com/login' })] })), /Bad URL/)
+})
+
+test('a failed counter write does not report a started sync as failed', async () => {
+  const env = environment()
+  const put = env.LINKS.put
+  env.LINKS.put = async (key, ...rest) => { if (key.startsWith('submit:day')) throw new Error('KV 429'); return put(key, ...rest) }
+  assert.equal((await post(payload(), { env })).status, 200)
+  assert.equal(env.dispatches.length, 1)
+})
+
 test('a GitHub failure is reported, not swallowed', async () => {
   const env = environment({ github: 401 })
   const res = await post(payload(), { env })

@@ -214,7 +214,7 @@ The endpoint is public, so [`src/submit.js`](src/submit.js) is strict:
 - Only `title`, `link`, `contentId` and a few known fields are kept, each
   checked for shape and length; the whole payload is capped at 512 KB.
 - Per-address and daily rate limits, counted in the `LINKS` KV namespace; an
-  identical payload within a day is acknowledged but not re-sent.
+  identical payload within 15 minutes is acknowledged but not re-sent.
 - The packed payload is kept in KV for a day and served at
   `GET /submission/<id>`; the workflow receives only the id, because
   `workflow_dispatch` inputs are capped at 64 KB and the lists with their

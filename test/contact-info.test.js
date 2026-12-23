@@ -27,6 +27,10 @@ test('numbers and addresses go wherever they sit in the description', () => {
     ['Borrow eBooks at a library. Contact XYZ.ABC.library@example.mil for questions', 'Borrow eBooks at a library.'],
     // a lower-case lead that leads to a contact verb
     ['Widget tracks tests, for assistance call Jane Doe in Bldg 5', 'Widget tracks tests'],
+    // any capitalization
+    ['Widget tracks tests. For Technical Support contact John Doe in Bldg 5.', 'Widget tracks tests.'],
+    ['Widget tracks tests. FOR SUPPORT CONTACT John Doe.', 'Widget tracks tests.'],
+    ['Widget tracks tests, for assistance Contact Jane Doe', 'Widget tracks tests'],
     // a number with no lead phrase
     ['Widget supports HR. To reach the office, call DSN 555-0100 or Comm (555) 555-0100.', 'Widget supports HR.'],
     ['Call 1-800-555-HELP for help', ''],

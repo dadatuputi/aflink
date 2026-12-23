@@ -36,6 +36,9 @@ const DEFAULT_REPO = 'dadatuputi/aflink'
 const WORKFLOW = 'portal_sync.yml'
 const HOUR = 60 * 60
 const DAY = 24 * HOUR
+// Long enough to absorb a double run of getlinks.js, short enough to retry a
+// sync that failed
+const REPEAT_WINDOW = 15 * 60
 
 const json = (status, body, origin) => new Response(JSON.stringify(body), {
   status,
@@ -48,6 +51,16 @@ const cors = origin => ORIGINS.includes(origin) ? {
   'access-control-allow-headers': 'content-type',
   'vary': 'origin',
 } : {}
+
+// https://www.my.af.mil@example.com opens example.com; also true if unparseable
+const hasUserInfo = url => {
+  try {
+    const { username, password } = new URL(url)
+    return !!(username || password)
+  } catch {
+    return true
+  }
+}
 
 // The payload as the sync will see it: known fields only, every value checked.
 // getlinks.js sends every list at once as { pages: [{ source,
@@ -94,6 +107,7 @@ export function sanitize(body) {
       seen.add(contentId)
       if (typeof title !== 'string' || !title.trim() || title.length > LIMITS.title) throw new Error(`Bad title for ${contentId}`)
       if (typeof link !== 'string' || link.length > LIMITS.url || !(link.startsWith('/') || /^https?:\/\/[^\s]+$/.test(link))) throw new Error(`Bad URL for ${contentId}`)
+      if (!link.startsWith('/') && hasUserInfo(link)) throw new Error(`Bad URL for ${contentId}`)
       const clean = { title: title.replace(/\s+/g, ' ').trim(), link: link.trim(), contentId }
       if (item.type === 'application' || item.type === 'portalFavorite') clean.type = item.type
       if (typeof item.exitLinkReferrer === 'string' && item.exitLinkReferrer.length <= LIMITS.url) clean.exitLinkReferrer = item.exitLinkReferrer
@@ -197,7 +211,7 @@ export async function handleSubmit(request, env) {
   const repo = env.GITHUB_REPO || DEFAULT_REPO
   const pulls = `https://github.com/${repo}/pulls`
   if (await env.LINKS.get(`submit:hash:${hash}`)) {
-    return json(200, { ok: true, repeated: true, count, source, message: `Already received these exact lists today. Pull requests: ${pulls}` }, origin)
+    return json(200, { ok: true, repeated: true, count, source, message: `Already received these exact lists a few minutes ago. Pull requests: ${pulls}` }, origin)
   }
 
   // The packed payload stays here for the workflow to fetch back by id:
@@ -222,8 +236,12 @@ export async function handleSubmit(request, env) {
     console.error('dispatch failed', dispatch.status, await dispatch.text())
     return json(502, { ok: false, error: `Could not start the sync (GitHub answered ${dispatch.status}); use the Update AF Links issue form` }, origin)
   }
-  await env.LINKS.put(`submit:hash:${hash}`, '1', { expirationTtl: DAY })
-  await bump(env, ipKey, HOUR)
-  await bump(env, dayKey, DAY)
+  // The sync has started, so a failed write here must not report a failure
+  const writes = await Promise.allSettled([
+    env.LINKS.put(`submit:hash:${hash}`, '1', { expirationTtl: REPEAT_WINDOW }),
+    bump(env, ipKey, HOUR),
+    bump(env, dayKey, DAY),
+  ])
+  for (const w of writes) if (w.status === 'rejected') console.error('bookkeeping failed', w.reason)
   return json(200, { ok: true, count, source, message: `Received ${count} links from ${payload.pages.length} list(s). A pull request will appear within a few minutes: ${pulls}` }, origin)
 }

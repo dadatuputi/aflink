@@ -36,11 +36,14 @@ const LEAD = new RegExp(String.raw`(?:` + [
   String.raw`Submit questions`,
 ].join('|') + `)`, 'i')
 
-// "For support ..." starts boilerplate at the head of a sentence (some run on
-// with no period, so a capital F is enough) or when it leads to a contact verb;
-// "a site for technical orders" is ordinary text.
+// "For support ..." starts boilerplate when the F is a capital (some run on with
+// no period before it) or when it leads to a contact verb; "a site for
+// technical orders" is ordinary text.
 const FOR = String.raw`(?:support|problems|assistance|technical|customer service|access\b|\S+ access\b|questions|futher info|further info|more information (?:or issues|about \S+, please contact))`
-const FOR_LEAD = new RegExp(String.raw`\bFor ${FOR}|\b[Ff]or ${FOR}[^.!?]{0,80}\b(?:contact|call|e-?mail|phone|submit)\b`)
+const FOR_LEAD = new RegExp(String.raw`\bfor ${FOR}`, 'gi')
+const CONTACT_VERB = /^[^.!?]{0,80}\b(?:contact|call|e-?mail|phone|submit)\b/i
+const forLead = text => [...text.matchAll(FOR_LEAD)]
+  .find(m => m[0].startsWith('F') || CONTACT_VERB.test(text.slice(m.index + m[0].length)))
 
 // Sentence ends, including "end.Next" with no space
 const SENTENCE_END = /[.!?](?:\s+|(?=[A-Z][a-z]))/g
@@ -57,7 +60,7 @@ const sentenceStart = (text, i) => {
 export function stripContactInfo(text) {
   if (typeof text !== 'string') return text
   let out = text.replace(/\s+/g, ' ').trim()
-  const lead = [LEAD.exec(out), FOR_LEAD.exec(out)].filter(Boolean).sort((a, b) => a.index - b.index)[0]
+  const lead = [LEAD.exec(out), forLead(out)].filter(Boolean).sort((a, b) => a.index - b.index)[0]
   if (lead) {
     // Run-on text with no sentence break nearby: cut at the lead itself
     const start = sentenceStart(out, lead.index)
