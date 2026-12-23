@@ -85,3 +85,9 @@ test('the sync reminder looks for a step the portal sync has', () => {
   const [, step] = workflow('af_sync_reminder').match(/\.name == "([^"]+)"/)
   assert.ok(workflow('portal_sync').includes(`- name: ${step}\n`))
 })
+
+test('the deploy runs the tests on the site it is about to publish', () => {
+  const text = workflow('build')
+  const at = ['run: npm run build', 'run: npm test', 'actions/upload-pages-artifact@', 'actions/deploy-pages@'].map(s => text.indexOf(s))
+  assert.ok(at.every((n, i) => n > (at[i - 1] ?? 0)), `out of order: ${at}`)
+})
