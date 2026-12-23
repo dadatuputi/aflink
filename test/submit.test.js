@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 
 import worker from '../search_worker/src/index.js'
-import { sanitize, LIMITS, KNOWN_SOURCES } from '../search_worker/src/submit.js'
+import { sanitize, serialize, skippedNote, LIMITS, KNOWN_SOURCES } from '../search_worker/src/submit.js'
 import { offendingChanges } from '../scripts/af-guard.js'
 
 const SOURCE = 'index:manageApplications'
@@ -141,6 +141,43 @@ test('rate limits per address and per day, and ignores an exact repeat', async (
   assert.equal(repeat.status, 200)
   assert.equal((await repeat.json()).repeated, true)
   assert.equal(env.dispatches.length, before)
+})
+
+test('the daily limit starts over the next day', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-01-01T12:00:00Z') })
+  const env = environment()
+  const send = n => post(payload({ A: [link(String(100 + n))] }), { env, ip: `198.51.100.${n}` })
+  for (let i = 0; i < LIMITS.perDay; i++) assert.equal((await send(i)).status, 200)
+  assert.equal((await send(98)).status, 429)
+  t.mock.timers.setTime(Date.parse('2026-01-02T00:00:01Z'))
+  assert.equal((await send(99)).status, 200)
+})
+
+test('a link that hides its real host behind a user name is refused', () => {
+  assert.throws(() => sanitize(payload({ A: [link('1', { link: 'https://www.my.af.mil@example.com/login' })] })), /No links/)
+})
+
+test('one unusable link is left out and named, and the rest go through', () => {
+  const { pages, skipped } = sanitize(payload({
+    A: [link('1', { link: 'mailto:help@example.mil' }), link('2', { link: 'HTTPS://tool.example.mil' }), link('3', { title: ' ' })],
+    B: [link('4', { link: 'https://www.my.af.mil@example.com/login' })],
+  }))
+  assert.deepEqual(Object.keys(pages[0].links), ['A'])
+  assert.deepEqual(pages[0].links.A.map(l => l.link), ['HTTPS://tool.example.mil'])
+  assert.deepEqual(skipped, ['1', '3', '4'].map(n => link(n).contentId))
+  assert.match(skippedNote(skipped), /Left out 3 link\(s\)/)
+  assert.equal(skippedNote([]), '')
+  // The ids survive the trip to the workflow, which checks the payload again
+  const again = sanitize(JSON.parse(serialize({ pages })))
+  assert.deepEqual(again.skipped, skipped)
+})
+
+test('a failed counter write does not report a started sync as failed', async () => {
+  const env = environment()
+  const put = env.LINKS.put
+  env.LINKS.put = async (key, ...rest) => { if (key.startsWith('submit:day')) throw new Error('KV 429'); return put(key, ...rest) }
+  assert.equal((await post(payload(), { env })).status, 200)
+  assert.equal(env.dispatches.length, 1)
 })
 
 test('a GitHub failure is reported, not swallowed', async () => {

@@ -152,5 +152,10 @@ div#detail-modal.modal(tabindex=-1 style="display: none")
       .modal-body
         p.description.mb-0
       .modal-footer
+        //- For touch screens, where the row's own icons never show
+        .touch-actions.me-auto
+          a.btn.btn-outline-secondary.edit-link(href="" target="_blank" aria-label="Correct this link") 📝
+          |  
+          a.btn.btn-outline-secondary.delete-link(href="" target="_blank" aria-label="Delete this link") 🗑️
         button.btn.btn-outline-secondary(type="button" data-bs-dismiss="modal") Close
         a.btn.btn-request.open-link(href="") Open

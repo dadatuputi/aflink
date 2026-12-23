@@ -69,6 +69,14 @@ test('a hand-set milOnly overrules the title, either way', () => {
   assert.equal(published.unofficial[0].title, 'Guide')
 })
 
+test('an override that retitles a marked portal link keeps the mark', () => {
+  const data = files({})
+  data.overrides = [{ match: 'a', title: 'Renamed', timestamp: 1 }]
+  const [link] = assembleLinks(data, { today: '2026-11-10' }).links.PERSONNEL.filter(l => l.contentId === 'a')
+  assert.equal(link.title, 'Renamed')
+  assert.equal(link.milOnly, true)
+})
+
 test('"mil only" finds marked links, and only those, by the flag', () => {
   const words = parseQuery('mil only')
   assert.ok(matchLink({ title: 'LeaveWeb', url: 'https://leave.af.mil', category: 'FINANCE', milOnly: true }, words).matched)

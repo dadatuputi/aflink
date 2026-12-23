@@ -18,27 +18,28 @@ jobs:
       with:
         script: |
           const stateReason = context.payload.issue.state_reason;
-          const notPlanned = stateReason === 'not_planned';
+          // Only "completed" approves; "not planned" and "duplicate" do not
+          const approved = stateReason === 'completed';
           core.setOutput('state-reason', stateReason);
-          core.setOutput('is-not-planned', notPlanned);
+          core.setOutput('approved', approved);
 
-          if (notPlanned) {
-            core.notice('Issue closed as "Not Planned" - workflow will halt');
+          if (!approved) {
+            core.notice(`Issue closed as ${stateReason} - workflow will halt`);
 
             await github.rest.issues.createComment({
               issue_number: context.issue.number,
               owner: context.repo.owner,
               repo: context.repo.repo,
-              body: `🚫 **Action not taken** - This issue was closed as "not planned". No further action will be taken.`
+              body: `🚫 **Action not taken** - This issue was closed as "${String(stateReason).replace('_', ' ')}". No further action will be taken.`
             });
 
           } else {
-            core.notice(`Issue closed as ${stateReason || 'completed'} - workflow will continue`);
+            core.notice(`Issue closed as completed - workflow will continue`);
           }
 
     - name: Check authorization
       id: auth
-      if: steps.check.outputs.is-not-planned == 'false'
+      if: steps.check.outputs.approved == 'true'
       uses: actions/github-script@v9
       with:
         script: |

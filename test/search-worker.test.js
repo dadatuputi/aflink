@@ -170,9 +170,14 @@ test('the bundled links are the links the site publishes', { skip: built ? false
   const bundled = buildLinks({ today: site.metadata.generated.slice(0, 10) })
   const shape = data => ({
     links: data.links.map(c => ({ category: c.category, links: c.links.map(l =>
-      ({ title: l.title, link: l.link, summary: l.summary, description: l.description, isDeleted: !!l.isDeleted })) })),
-    unofficial: data.unofficial.map(l => ({ title: l.title, link: l.link, summary: l.summary, description: l.description })),
+      ({ title: l.title, link: l.link, summary: l.summary, description: l.description, isDeleted: !!l.isDeleted, milOnly: !!l.milOnly })) })),
+    unofficial: data.unofficial.map(l => ({ title: l.title, link: l.link, summary: l.summary, description: l.description, milOnly: !!l.milOnly })),
   })
   assert.deepEqual(shape(bundled), shape(site))
   assert.equal(bundled.metadata.numLinks, site.metadata.numLinks)
+})
+
+test('a query with no letters or digits suggests nothing', async () => {
+  const env = environment({ links: [{ category: 'A', links: [{ title: 'myPay', link: 'https://mypay.example.mil' }] }] })
+  assert.deepEqual(await suggest('???', env), [])
 })

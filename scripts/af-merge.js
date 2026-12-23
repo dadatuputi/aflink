@@ -41,7 +41,9 @@ const keepReferrer = (current, incoming) =>
 
 const sortByTitle = list => list.sort((a, b) => a.title.toLowerCase().localeCompare(b.title.toLowerCase()));
 
-export function applySource(current, source, incomingLinks, today) {
+// `skipped` are contentIds the page lists but whose new title or URL was
+// unusable: a link we have stays as it is.
+export function applySource(current, source, incomingLinks, today, skipped = []) {
     if (!source) throw new Error('Submission has no source; regenerate it with the current getlinks.js');
     // An index page (Applications A-Z) groups by functional area, so its
     // category wins; a quick-link page never moves an existing link.
@@ -54,7 +56,7 @@ export function applySource(current, source, incomingLinks, today) {
         }
     }
 
-    const seen = new Set();
+    const seen = new Set(skipped);
     for (const [group, items] of Object.entries(incomingLinks)) {
         const category = isIndex ? categoryName(group) : QUICK_LINKS_CATEGORY;
         for (let incoming of items) {
@@ -117,7 +119,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         const pages = Array.isArray(incoming.pages) ? incoming.pages : [incoming];
         merged = current;
         for (const page of pages) {
-            merged = applySource(merged, page.source, page.afpCategorizedLinksDto.links, today);
+            merged = applySource(merged, page.source, page.afpCategorizedLinksDto.links, today, page.skipped);
         }
     }
     process.stdout.write(JSON.stringify(merged, null, 2) + '\n');

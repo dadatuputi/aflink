@@ -55,7 +55,8 @@ $(document).ready(function () {
       });
     }
 
-    my_modal.show();
+    // A new tab or window leaves this page as it was
+    if (!event.ctrlKey && !event.metaKey && !event.shiftKey) my_modal.show();
   });
 
   // Coming back (Back button, bfcache restore) can hand us the page with the
@@ -76,6 +77,8 @@ $(document).ready(function () {
     $('#detail-modal .meta').text($(this).data('meta') || '');
     $('#detail-modal .description').text($(this).data('description') || $row.find('.summary-text').data('orig-text') || '');
     $('#detail-modal .open-link').attr({ href: $a.attr('href'), title: $a.attr('href') }).data('link-title', title);
+    $('#detail-modal .edit-link').attr('href', $row.find('.override-edit').attr('href'));
+    $('#detail-modal .delete-link').attr('href', $row.find('.override-delete').attr('href'));
     detail_modal.show();
   });
   $('#detail-modal .open-link').on('click', function () {
@@ -167,8 +170,13 @@ $(document).ready(function () {
 
   // Filter links based on search query
   $("#search-form").on(
-    "change keyup paste search",
+    "input change search keyup",
     function (event) {
+      // keyup is only for Enter; input covers typing, pasting and dictation
+      if (event.type === "keyup" && event.originalEvent.key !== "Enter") return;
+      // The browser's own change comes as the box loses focus; moving rows then
+      // would swallow the click that took it. Only .change() on load counts.
+      if (event.type === "change" && event.originalEvent) return;
       var value = $(this).val().toLowerCase();
 
       // Every whitespace-separated word must match; see search-match.js
@@ -265,8 +273,7 @@ $(document).ready(function () {
         event.type === "keyup" &&
         event.originalEvent.key === "Enter"
       ) {
-        var first = words.length ? (hits[0] && $(hits[0].row).find('a.main-link')[0])
-          : $("#link-list a.main-link")[0];
+        var first = words.length && hits[0] && $(hits[0].row).find('a.main-link')[0];
         if (first) {
           first.click();
         }

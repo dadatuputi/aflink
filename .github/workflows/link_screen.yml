@@ -53,13 +53,12 @@ jobs:
         if: steps.url.outputs.url != ''
         uses: actions/github-script@v9
         env:
-          OUTCOME: ${{ steps.scan.outcome }}
           SCAN_URL: ${{ steps.url.outputs.url }}
         with:
           script: |
             const fs = require('fs');
             const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            // Scan failed: point at the same report pages the script links, to check by hand
+            // No verdict: point at the same report pages the script links, to check by hand
             const failed = () => {
               const url = process.env.SCAN_URL;
               let host = '';
@@ -71,7 +70,7 @@ jobs:
               return '❔ **Link check: could not complete.** The reputation services did not answer, so this link has not been checked. ' +
                 'It will be scanned again when the request is approved.\n\nCheck manually: ' + reports.join(' · ');
             };
-            const body = process.env.OUTCOME === 'success'
+            const body = fs.existsSync('/tmp/reputation_verdict.md')
               ? fs.readFileSync('/tmp/reputation_verdict.md', 'utf8')
               : failed();
             await github.rest.issues.createComment({

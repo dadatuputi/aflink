@@ -17,8 +17,6 @@ export const hasContactInfo = text => EMAIL.test(text) || PHONE.test(text)
 const LEAD = new RegExp(String.raw`(?:` + [
   String.raw`To gain access to this (?:application|system)`,
   String.raw`To address any inquir`,
-  String.raw`For (?:support|problems|assistance|technical|customer service|access\b|\S+ access\b|questions|futher info|further info|more information about \S+, please contact)`,
-  String.raw`For more information or issues`,
   String.raw`Users? (?:requiring assistance|should contact)`,
   String.raw`please contact`,
   String.raw`Contact (?:the|your|us)\b`,
@@ -38,6 +36,19 @@ const LEAD = new RegExp(String.raw`(?:` + [
   String.raw`Submit questions`,
 ].join('|') + `)`, 'i')
 
+// "for support ..." starts boilerplate too, unless it is SAFE_FOR wording such
+// as "a site for technical orders" with nothing after it that could be a contact.
+const FOR = String.raw`(?:support|problems|assistance|technical|customer service|access\b|\S+ access\b|questions|futher info|further info|more information (?:or issues|about \S+, please contact))`
+const FOR_LEAD = new RegExp(`for ${FOR}`, 'gi')
+const SAFE_FOR = /^for (?:technical (?:orders?|manuals?|publications?|documents?|documentation|data|training)|(?:quick|easy|fast|direct|online|central) access to)\b/
+const CONTACT_WORD = /\b(?:contact|call|e-?mail|phone|submit|see|ask|visit|notify|message|write|reach|dial|speak|talk|text|stop by|go to|send|forward|direct|get in touch|POCs?|help ?desk|manager|representative|[AS]rA|A1C|\w*Sgt|Lt|Capt|Maj|Col|Mrs?|Ms|Dr)\b/i
+// A digit, or a capital that does not start a sentence
+const NAME_OR_NUMBER = /\d|(?<![.!?]\s*)\b[A-Z]/
+const forLead = text => [...text.matchAll(FOR_LEAD)].find(m => {
+  const rest = text.slice(m.index + m[0].length)
+  return !SAFE_FOR.test(text.slice(m.index)) || CONTACT_WORD.test(rest) || NAME_OR_NUMBER.test(rest) || hasContactInfo(rest)
+})
+
 // Sentence ends, including "end.Next" with no space
 const SENTENCE_END = /[.!?](?:\s+|(?=[A-Z][a-z]))/g
 
@@ -53,7 +64,7 @@ const sentenceStart = (text, i) => {
 export function stripContactInfo(text) {
   if (typeof text !== 'string') return text
   let out = text.replace(/\s+/g, ' ').trim()
-  const lead = LEAD.exec(out)
+  const lead = [LEAD.exec(out), forLead(out)].filter(Boolean).sort((a, b) => a.index - b.index)[0]
   if (lead) {
     // Run-on text with no sentence break nearby: cut at the lead itself
     const start = sentenceStart(out, lead.index)

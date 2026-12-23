@@ -422,7 +422,9 @@ ul {
   padding: 0.5rem;
   cursor: pointer;
   text-decoration: none;
+  /* Out of the way of taps on the row until shown */
   opacity: 0;
+  pointer-events: none;
   transition: opacity 0.2s ease;
   font-size: 0.9rem;
   color: var(--icon);
@@ -440,9 +442,29 @@ ul {
   right: 0.5rem;
 }
 
-/* Show correction link on hover of the container */
-.link-container:hover .override-link {
+/* Shown on hover of the row, or on keyboard focus. A touch screen has no
+   hover, only a :hover that sticks after a tap, so it is left out. */
+@media (hover: hover) {
+  .link-container:hover .override-link {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* The same two actions in the details dialog */
+.touch-actions {
+  display: none;
+}
+
+@media (hover: none) {
+  .touch-actions {
+    display: block;
+  }
+}
+
+.override-link:focus-visible {
   opacity: 1;
+  pointer-events: auto;
 }
 
 .override-link:hover {
@@ -484,8 +506,8 @@ ul {
 }
 
 /* Keep long titles clear of the edit and delete icons, on both sides so
-   the title stays centered */
-@media (min-width: 576px) {
+   the title stays centered. Touch screens never show the icons on the row. */
+@media (min-width: 576px), (hover: hover) {
   .link-main {
     padding-left: 4.75rem;
     padding-right: 4.75rem;

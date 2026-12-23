@@ -5,7 +5,7 @@
 // cached copy. The cache is only read when the network fails — offline users
 // get the last successfully loaded version.
 
-const CACHE = 'aflink-v3';
+const CACHE = 'aflink-v4';
 
 // The first page load is never service-worker-controlled, so the shell must
 // be cached at install time or offline fails until the second visit. The
@@ -41,20 +41,25 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
 
+  // Pages are stored without their query, so /?q=... updates the one homepage copy
+  const page = req.mode === 'navigate';
+  const key = page ? new URL(req.url).pathname : req;
+
   event.respondWith(
     fetch(req)
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(req, copy));
+          event.waitUntil(caches.open(CACHE).then((cache) => cache.put(key, copy)));
         }
         return res;
       })
       .catch(() =>
-        // Offline: serve the cached copy. For page navigations, ignore query
-        // strings (/?q=search) and fall back to the cached homepage.
-        caches.match(req, { ignoreSearch: req.mode === 'navigate' })
-          .then((hit) => hit || (req.mode === 'navigate' ? caches.match('/') : undefined))
+        // Offline: serve the cached copy, or the homepage for an uncached page
+        // (links here say /tutorial, which the server redirects to /tutorial/)
+        caches.match(key)
+          .then((hit) => hit || (page ? caches.match(key + '/') : undefined))
+          .then((hit) => hit || (page ? caches.match('/') : undefined))
           .then((hit) => hit || Response.error())
       )
   );

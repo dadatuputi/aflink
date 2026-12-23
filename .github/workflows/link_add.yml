@@ -17,6 +17,11 @@ concurrency:
   group: master-commits
   queue: max
 
+# bash with pipefail: a failure before a `| tee` fails the step
+defaults:
+  run:
+    shell: bash
+
 jobs:
   add_link:
     runs-on: ubuntu-latest
@@ -47,9 +52,13 @@ jobs:
         # Issues predating the Link Type dropdown have no such field: official
         [[ "$LINK_TYPE" == "Unofficial" ]] || echo "LINK_TYPE=Official" >> $GITHUB_ENV
 
-        # Every link shows a one-line summary; a later step comments the
+        # Every link needs a web address and shows a one-line summary; a later step comments the
         # error back on the issue and fails the job
-        if [[ -z "$SUMMARY" ]]; then
+        if ! node scripts/is-web-url.js "$URL"; then
+          echo "VALIDATION_ERROR=the Link URL is not a full web address; it must start with https:// or http://" >> $GITHUB_ENV
+        elif jq -en --arg u "${URL%/}" 'any(inputs[][]; (.link | rtrimstr("/")) == $u)' src/links/links_other.json src/links/links_unofficial.json > /dev/null; then
+          echo "VALIDATION_ERROR=that Link URL is already listed; use the edit form to change it" >> $GITHUB_ENV
+        elif [[ -z "$SUMMARY" ]]; then
           echo "VALIDATION_ERROR=no Summary was provided; every link needs a one-line summary of 90 characters or fewer" >> $GITHUB_ENV
         elif (( ${#SUMMARY} > 90 )); then
           echo "VALIDATION_ERROR=the Summary is ${#SUMMARY} characters; keep it to 90 or fewer" >> $GITHUB_ENV

@@ -19,6 +19,11 @@ concurrency:
   group: master-commits
   queue: max
 
+# bash with pipefail: a failure before a `| tee` fails the step
+defaults:
+  run:
+    shell: bash
+
 jobs:
   update_af_links:
     runs-on: ubuntu-latest
@@ -49,10 +54,13 @@ jobs:
     - name: Decode and merge new link list
       run: |
         [[ -n "$B64" ]] || { echo "Missing Compressed JSON"; exit 1; }
-        printf '%s' "$B64" | tr -d '[:space:]' | base64 -d | gzip -dc > /tmp/links_af_incoming.json
-        SOURCES=$(jq -r 'if .pages then ([.pages[].source] | join(",")) else (.source // "an unknown page") end' /tmp/links_af_incoming.json)
+        # Checked by the same rules as a direct submission, since this is
+        # public issue text the approver cannot read
+        printf '%s' "$B64" | node scripts/decode-submission.js > /tmp/links_af_incoming.json 2> /tmp/decode.txt || { cat /tmp/decode.txt; exit 1; }
+        cat /tmp/decode.txt
+        SOURCES=$(jq -r '[.pages[].source] | join(",")' /tmp/links_af_incoming.json)
         echo "SOURCES=$SOURCES" >> $GITHUB_ENV
-        echo "Decoded $(jq '[(if .pages then .pages[] else . end) | .afpCategorizedLinksDto.links[] | length] | add' /tmp/links_af_incoming.json) links from $SOURCES"
+        echo "Decoded $(jq '[.pages[].afpCategorizedLinksDto.links[] | length] | add' /tmp/links_af_incoming.json) links from $SOURCES"
         # One page speaks only for its own links; the merge keeps the rest and
         # deprecates links this page used to list (scripts/af-merge.js)
         cp src/links/links_af.json /tmp/links_af_old.json
@@ -75,9 +83,10 @@ jobs:
           echo 'COMMIT_EOF'
         } >> $GITHUB_ENV
         {
-          echo 'STATS<<STATS_EOF'
-          cat /tmp/stats.txt
-          echo 'STATS_EOF'
+          DELIMITER="STATS_$(node -p 'crypto.randomUUID()')"
+          echo "STATS<<$DELIMITER"
+          cat /tmp/stats.txt /tmp/decode.txt
+          echo "$DELIMITER"
         } >> $GITHUB_ENV
 
     - name: Trust check
@@ -146,7 +155,8 @@ jobs:
       with:
         script: |
           const fs = require('fs');
-          const guard = fs.existsSync('/tmp/guard.md') ? fs.readFileSync('/tmp/guard.md', 'utf8') : '';
+          const read = file => fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+          const guard = read('/tmp/guard.md') || read('/tmp/decode.txt');
           const run = context.serverUrl + '/' + context.repo.owner + '/' + context.repo.repo + '/actions/runs/' + context.runId;
           await github.rest.issues.createComment({
             issue_number: context.payload.client_payload.original_issue,

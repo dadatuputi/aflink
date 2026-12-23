@@ -13,7 +13,8 @@ export function issueField(body, label) {
     const lines = String(body || '').split(/\r?\n/);
     const i = lines.findIndex(l => l.startsWith(`### ${label}`));
     const value = i < 0 ? '' : (lines.slice(i + 1).find(l => l.trim()) || '').trim();
-    return value === '_No response_' ? '' : value;
+    // Straight into the next header: the field was left blank
+    return value === '_No response_' || value.startsWith('### ') ? '' : value;
 }
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {

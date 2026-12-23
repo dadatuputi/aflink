@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# bash with pipefail: a failure before a `| tee` fails the step
+defaults:
+  run:
+    shell: bash
+
 jobs:
   audit:
     runs-on: ubuntu-latest

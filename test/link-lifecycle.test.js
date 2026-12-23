@@ -39,6 +39,12 @@ test('a link no page lists is deprecated, not removed, and comes back cleanly', 
   assert.equal(byId(d, 'b').deprecatedSince, undefined)
 })
 
+test('a link the page lists with an unusable URL stays as it was', () => {
+  const before = applySource(file({}), APPS, { PERSONNEL: [L('a'), L('b')] }, '2026-01-01')
+  const d = applySource(before, APPS, { PERSONNEL: [L('a')] }, '2026-02-01', ['b', 'unknown'])
+  assert.deepEqual(d, before)
+})
+
 test('the merge never drops an unlisted link, however long ago the portal dropped it', () => {
   let d = applySource(file({}), APPS, { PERSONNEL: [L('a'), L('b')] }, '2026-01-01')
   d = applySource(d, APPS, { PERSONNEL: [L('a')] }, '2026-01-02')

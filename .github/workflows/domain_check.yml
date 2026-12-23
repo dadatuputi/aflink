@@ -17,6 +17,11 @@ concurrency:
   group: master-commits
   queue: max
 
+# bash with pipefail: a failure before a `| tee` fails the step
+defaults:
+  run:
+    shell: bash
+
 jobs:
   check:
     runs-on: ubuntu-latest

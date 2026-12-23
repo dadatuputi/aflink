@@ -36,6 +36,9 @@ const DEFAULT_REPO = 'dadatuputi/aflink'
 const WORKFLOW = 'portal_sync.yml'
 const HOUR = 60 * 60
 const DAY = 24 * HOUR
+// Long enough to absorb a double run of getlinks.js, short enough to retry a
+// sync that failed
+const REPEAT_WINDOW = 15 * 60
 
 const json = (status, body, origin) => new Response(JSON.stringify(body), {
   status,
@@ -49,17 +52,30 @@ const cors = origin => ORIGINS.includes(origin) ? {
   'vary': 'origin',
 } : {}
 
+// https://www.my.af.mil@example.com opens example.com; also true if unparseable
+const hasUserInfo = url => {
+  try {
+    const { username, password } = new URL(url)
+    return !!(username || password)
+  } catch {
+    return true
+  }
+}
+
 // The payload as the sync will see it: known fields only, every value checked.
 // getlinks.js sends every list at once as { pages: [{ source,
 // afpCategorizedLinksDto }] }; a single { source, afpCategorizedLinksDto } is
-// one page. Returns { pages: [{ source, links }] } or throws with a message
-// safe to send back.
+// one page. Returns { pages: [{ source, links, skipped }], skipped } or throws with a
+// message safe to send back. A link with an unusable title or URL is left out
+// and its contentId put in `skipped`, so it cannot hold back the rest and the
+// merge knows the page still lists it.
 export function sanitize(body) {
   if (!body || typeof body !== 'object') throw new Error('Expected a JSON object')
   const raw = Array.isArray(body.pages) ? body.pages : [body]
   if (raw.length === 0 || raw.length > KNOWN_SOURCES.length) throw new Error(`Expected 1 to ${KNOWN_SOURCES.length} pages`)
   const sources = new Set()
   const seen = new Set()
+  let skipped = []
   let count = 0
   const pages = raw.map(page => {
     if (!page || typeof page !== 'object') throw new Error('Bad page entry')
@@ -68,9 +84,12 @@ export function sanitize(body) {
     if (sources.has(source)) throw new Error(`Page ${source} sent twice`)
     sources.add(source)
     seen.clear()
-    return { source, links: sanitizeLinks(page, source) }
+    // Already left out by the worker, when this runs again in the workflow
+    const earlier = Array.isArray(page.skipped) ? page.skipped : []
+    skipped = earlier.slice(0, LIMITS.links).filter(id => typeof id === 'string' && CONTENT_ID.test(id))
+    return { source, links: sanitizeLinks(page, source), skipped }
   })
-  return { pages }
+  return { pages, skipped: pages.flatMap(p => p.skipped) }
 
   function sanitizeLinks(page, source) {
   const groups = page.afpCategorizedLinksDto?.links
@@ -81,20 +100,20 @@ export function sanitize(body) {
   const links = {}
   let pageCount = 0
   for (const name of names) {
-    if (typeof name !== 'string' || !name.trim() || name.length > LIMITS.title) throw new Error('Bad category name')
+    if (typeof name !== 'string' || !name.trim() || name.length > LIMITS.title || /[\r\n]/.test(name)) throw new Error('Bad category name')
     const items = groups[name]
     if (!Array.isArray(items)) throw new Error(`Category ${JSON.stringify(name)} is not a list`)
-    links[name] = items.map(item => {
-      pageCount++
+    links[name] = items.flatMap(item => {
       if (++count > LIMITS.links) throw new Error(`More than ${LIMITS.links} links`)
       if (!item || typeof item !== 'object') throw new Error('Bad link entry')
       const { contentId, title, link } = item
       if (typeof contentId !== 'string' || !CONTENT_ID.test(contentId)) throw new Error('Bad contentId')
       if (seen.has(contentId)) throw new Error(`Duplicate contentId ${contentId}`)
       seen.add(contentId)
-      if (typeof title !== 'string' || !title.trim() || title.length > LIMITS.title) throw new Error(`Bad title for ${contentId}`)
-      if (typeof link !== 'string' || link.length > LIMITS.url || !(link.startsWith('/') || /^https?:\/\/[^\s]+$/.test(link))) throw new Error(`Bad URL for ${contentId}`)
-      const clean = { title: title.trim(), link: link.trim(), contentId }
+      if (typeof title !== 'string' || !title.trim() || title.length > LIMITS.title) return skip(contentId)
+      if (typeof link !== 'string' || link.length > LIMITS.url || !(link.startsWith('/') || /^https?:\/\/[^\s]+$/i.test(link))) return skip(contentId)
+      if (!link.startsWith('/') && hasUserInfo(link)) return skip(contentId)
+      const clean = { title: title.replace(/\s+/g, ' ').trim(), link: link.trim(), contentId }
       if (item.type === 'application' || item.type === 'portalFavorite') clean.type = item.type
       if (typeof item.exitLinkReferrer === 'string' && item.exitLinkReferrer.length <= LIMITS.url) clean.exitLinkReferrer = item.exitLinkReferrer
       if (typeof item.url === 'boolean') clean.url = item.url
@@ -106,13 +125,28 @@ export function sanitize(body) {
         const description = stripContactInfo(item.description)
         if (description) clean.description = description
       }
-      return clean
+      pageCount++
+      return [clean]
     })
+    if (links[name].length === 0) delete links[name]
   }
   if (pageCount === 0) throw new Error(`No links for ${source}`)
   return links
   }
+
+  function skip(contentId) {
+    skipped.push(contentId)
+    return []
+  }
 }
+
+// " Left out ..." for the submitter, or '' when every link was kept
+export const skippedNote = skipped => skipped.length === 0 ? ''
+  : ` Left out ${skipped.length} link(s) with an unusable title or URL: ${skipped.slice(0, 5).join(', ')}${skipped.length > 5 ? ', ...' : ''}.`
+
+// sanitize()'s result in the shape the sync workflow and af-merge.js read
+export const serialize = ({ pages }) =>
+  JSON.stringify({ pages: pages.map(p => ({ source: p.source, skipped: p.skipped.length ? p.skipped : undefined, afpCategorizedLinksDto: { links: p.links } })) })
 
 async function sha256(text) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
@@ -141,7 +175,8 @@ export async function handleSubmission(request, env, id) {
 
 // KV counters: eventually consistent, which is fine for a nuisance limit.
 // Only a submission that starts a workflow run counts against them, so
-// rejected and repeated submissions cannot spend the budget.
+// rejected and repeated submissions cannot spend the budget. The hour or day is
+// part of the key, so each window starts from zero.
 const atLimit = async (env, key, limit) => (Number(await env.LINKS.get(key)) || 0) >= limit
 async function bump(env, key, ttl) {
   const n = Number(await env.LINKS.get(key)) || 0
@@ -175,22 +210,24 @@ export async function handleSubmit(request, env) {
     return json(400, { ok: false, error: e.message }, origin)
   }
 
-  const ipKey = `submit:ip:${await sha256(request.headers.get('cf-connecting-ip') || 'unknown')}`
+  const now = new Date().toISOString()
+  const ipKey = `submit:ip:${await sha256(request.headers.get('cf-connecting-ip') || 'unknown')}:${now.slice(0, 13)}`
+  const dayKey = `submit:day:${now.slice(0, 10)}`
   if (await atLimit(env, ipKey, LIMITS.perIpPerHour)) {
     return json(429, { ok: false, error: 'Too many submissions from this address; try again in an hour' }, origin)
   }
-  if (await atLimit(env, 'submit:day', LIMITS.perDay)) {
+  if (await atLimit(env, dayKey, LIMITS.perDay)) {
     return json(429, { ok: false, error: 'Daily submission limit reached; try again tomorrow' }, origin)
   }
 
-  const serialized = JSON.stringify({ pages: payload.pages.map(p => ({ source: p.source, afpCategorizedLinksDto: { links: p.links } })) })
+  const serialized = serialize(payload)
   const count = payload.pages.reduce((n, p) => n + Object.values(p.links).reduce((m, l) => m + l.length, 0), 0)
   const source = payload.pages.map(p => p.source).join(',')
   const hash = await sha256(serialized)
   const repo = env.GITHUB_REPO || DEFAULT_REPO
   const pulls = `https://github.com/${repo}/pulls`
   if (await env.LINKS.get(`submit:hash:${hash}`)) {
-    return json(200, { ok: true, repeated: true, count, source, message: `Already received these exact lists today. Pull requests: ${pulls}` }, origin)
+    return json(200, { ok: true, repeated: true, count, source, message: `Already received these exact lists a few minutes ago. Pull requests: ${pulls}` }, origin)
   }
 
   // The packed payload stays here for the workflow to fetch back by id:
@@ -215,8 +252,12 @@ export async function handleSubmit(request, env) {
     console.error('dispatch failed', dispatch.status, await dispatch.text())
     return json(502, { ok: false, error: `Could not start the sync (GitHub answered ${dispatch.status}); use the Update AF Links issue form` }, origin)
   }
-  await env.LINKS.put(`submit:hash:${hash}`, '1', { expirationTtl: DAY })
-  await bump(env, ipKey, HOUR)
-  await bump(env, 'submit:day', DAY)
-  return json(200, { ok: true, count, source, message: `Received ${count} links from ${payload.pages.length} list(s). A pull request will appear within a few minutes: ${pulls}` }, origin)
+  // The sync has started, so a failed write here must not report a failure
+  const writes = await Promise.allSettled([
+    env.LINKS.put(`submit:hash:${hash}`, '1', { expirationTtl: REPEAT_WINDOW }),
+    bump(env, ipKey, HOUR),
+    bump(env, dayKey, DAY),
+  ])
+  for (const w of writes) if (w.status === 'rejected') console.error('bookkeeping failed', w.reason)
+  return json(200, { ok: true, count, source, message: `Received ${count} links from ${payload.pages.length} list(s).${skippedNote(payload.skipped)} A pull request will appear within a few minutes: ${pulls}` }, origin)
 }

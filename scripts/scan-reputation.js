@@ -17,10 +17,12 @@
 //
 // Output: markdown report on stdout; writes a warning comment body to
 // /tmp/reputation_warning.md and appends findings=<n> to $GITHUB_OUTPUT when
-// set. Exits non-zero when a source errors, so a broken key is not silent.
+// set. A source or host that errors is reported and the rest still scanned;
+// the exit is then non-zero, so a broken key is not silent.
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { servedLinks, withHost } from './served-links.js';
+import { isWebUrl } from './is-web-url.js';
 
 const SB_THREATS = ['MALWARE', 'SOCIAL_ENGINEERING', 'UNWANTED_SOFTWARE', 'POTENTIALLY_HARMFUL_APPLICATION'];
 const VT_INTERVAL_MS = 15_500;
@@ -97,8 +99,8 @@ const reports = (url, host) => `Reports: [Google Safe Browsing](${googleReport(u
 // The comment posted on a link request: always says what was concluded
 export function verdict({ url, host, findings, sources }) {
     const code = `\`${url.replace(/`/g, '')}\``;
-    if (host === '(unparseable URL)')
-        return `⚠️ **Link check: not a valid URL.** ${code} could not be parsed, so it was not scanned.`;
+    if (!isWebUrl(url))
+        return `⚠️ **Link check: not a valid URL.** ${code} is not a plain http(s) web address, so do not approve it as it is.`;
     if (!inScope(host))
         return `✅ **Link check: official domain.** \`${host}\` is a .mil/.gov host, so no reputation scan is needed.`;
     if (findings.length)
@@ -115,23 +117,29 @@ const table = items =>
 async function googlePass(links) {
     const key = process.env.SAFE_BROWSING_KEY;
     if (!key) throw new Error('SAFE_BROWSING_KEY is not set');
-    return links.length ? sbFindings(links, await safeBrowsing(lookupUrls(links), key)) : [];
+    return { findings: links.length ? sbFindings(links, await safeBrowsing(lookupUrls(links), key)) : [], errors: [] };
 }
 
-async function virusTotalPass(links) {
+export async function virusTotalPass(links, { intervalMs = VT_INTERVAL_MS } = {}) {
     const key = process.env.VT_API_KEY;
     if (!key) return null;
-    const findings = [];
+    const findings = [], errors = [];
     const hosts = [...new Set(links.map(l => l.host))];
     for (const [i, host] of hosts.entries()) {
-        if (i) await sleep(VT_INTERVAL_MS);
-        const stats = await virusTotal(host, key);
+        if (i) await sleep(intervalMs);
+        let stats;
+        try {
+            stats = await virusTotal(host, key);
+        } catch (e) {
+            errors.push(e.message);
+            continue;
+        }
         if (vtFlagged(stats)) {
             for (const l of links.filter(x => x.host === host))
                 findings.push({ ...l, source: 'VirusTotal', verdict: `${stats.malicious} malicious, ${stats.suspicious} suspicious` });
         }
     }
-    return findings;
+    return { findings, errors };
 }
 
 const PASSES = { google: ['Safe Browsing', googlePass], virustotal: ['VirusTotal', virusTotalPass] };
@@ -147,16 +155,23 @@ async function main() {
     const links = (only ? [target] : served).filter(l => inScope(l.host));
     const hosts = new Set(links.map(l => l.host));
 
-    const findings = [];
+    const findings = [], errors = [];
     const ran = [];
     for (const [name, pass] of arg ? [PASSES[arg]] : Object.values(PASSES)) {
-        const found = await pass(links);
+        let found;
+        try {
+            found = await pass(links);
+        } catch (e) {
+            errors.push(e.message);
+            continue;
+        }
         if (found === null) {
             console.error(`${name}: skipped (no API key)`);
             continue;
         }
         ran.push(name);
-        findings.push(...found);
+        findings.push(...found.findings);
+        errors.push(...found.errors);
     }
 
     const sources = ran.join(' + ') || 'no sources';
@@ -174,10 +189,12 @@ async function main() {
             'If the link is bad, correct (📝) or remove (🗑️) it from the site.',
         ].join('\n'));
     } else {
-        console.log('Nothing flagged. ✅\n');
+        console.log(errors.length ? 'Nothing flagged in what was checked.\n' : 'Nothing flagged. ✅\n');
     }
+    if (errors.length) console.log(`### Not checked (${errors.length})\n\n${errors.map(e => `- ${e}`).join('\n')}\n`);
 
-    if (target) {
+    // An incomplete scan never gets a "safe" verdict
+    if (target && (findings.length || !errors.length)) {
         fs.writeFileSync('/tmp/reputation_verdict.md', verdict({ url: only, host: target.host, findings, sources }));
     }
 
@@ -185,6 +202,7 @@ async function main() {
         fs.appendFileSync(process.env.GITHUB_OUTPUT, `findings=${findings.length}\n`);
     }
     console.error(`findings: ${findings.length}`);
+    if (errors.length) throw new Error(errors.join('\n'));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

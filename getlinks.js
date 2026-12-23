@@ -68,7 +68,7 @@ const plainDescription = (html) => {
   const box = document.createElement('div');
   box.innerHTML = html || '';
   let text = box.textContent.replace(/\s+/g, ' ').trim();
-  text = text.replace(/\s*(To gain access to this application|To address any inquir|For (support|problems|assistance)|Users? (requiring assistance|should contact)|Contact (the|your)|Please contact|If you (do not have|need)|Hours of operation)[\s\S]*$/i, '').trim();
+  text = text.replace(/\s*(To gain access to this application|To address any inquir|Users? (requiring assistance|should contact)|Contact (the|your)|Please contact|If you (do not have|need)|Hours of operation)[\s\S]*$/i, '').trim();
   return text.slice(0, 2000);
 };
 
@@ -142,6 +142,16 @@ const getQuickLinks = async (page) => {
   const links = data?.afpCategorizedLinksDto?.links;
   if (!links) throw new Error('quick links feed returned no list');
   return links;
+};
+
+// GitHub refuses an issue body over 65,536 characters. A box too big for one
+// leaves the descriptions out; the sync then keeps the ones it already has.
+const ISSUE_BOX_LIMIT = 60000;
+const packForIssue = async (payload) => {
+  const packed = await compressAndEncode(JSON.stringify(payload));
+  if (packed.length <= ISSUE_BOX_LIMIT) return { packed, trimmed: false };
+  const withoutDescriptions = (key, value) => (key === 'description' ? undefined : value);
+  return { packed: await compressAndEncode(JSON.stringify(payload, withoutDescriptions)), trimmed: true };
 };
 
 const countLinks = (links) => Object.values(links).reduce((n, list) => n + list.length, 0);
@@ -224,7 +234,8 @@ const showCompressedDataModal = (data, collected, reason) => {
       modal('Links submitted', [...summaryLines(collected), result.message]);
     } catch (error) {
       console.warn('Direct submission failed, falling back to the issue form:', error.message);
-      showCompressedDataModal(await compressAndEncode(JSON.stringify(payload)), collected, `Direct submission failed: ${error.message}`);
+      const { packed, trimmed } = await packForIssue(payload);
+      showCompressedDataModal(packed, collected, `Direct submission failed: ${error.message}${trimmed ? '. Descriptions were left out to fit in an issue.' : ''}`);
     }
   } catch (error) {
     console.error('Error:', error);

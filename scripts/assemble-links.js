@@ -158,8 +158,10 @@ export function assembleLinks(files, { today, formatDay = d => d.toISOString().s
         const written = descriptions[link.contentId] || {}
         const marked = milOnlyMarker(link.title)
         const described = { ...link, title: marked.title }
-        // A hand-set milOnly (true or false) wins over the title's marker
-        const milOnly = typeof written.milOnly === 'boolean' ? written.milOnly : marked.milOnly
+        // A hand-set milOnly (true or false) wins over the marker in the title,
+        // or in the portal's title when an override replaced it
+        const milOnly = typeof written.milOnly === 'boolean' ? written.milOnly
+            : marked.milOnly || milOnlyMarker(link.originalTitle).milOnly
         if (milOnly) described.milOnly = true
         if (written.summary) described.summary = written.summary
         const description = link.description || written.description

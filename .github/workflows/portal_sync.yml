@@ -32,11 +32,16 @@ permissions:
 # One submission at a time, so two pages sent back to back both land on the branch
 concurrency:
   group: portal-sync
-  cancel-in-progress: false
+  queue: max   # every waiting submission runs; by default a newer one cancels it
 
 env:
   BRANCH: portal-sync
   WORKER: https://api.aflink.us
+
+# bash with pipefail: a failure before a `| tee` fails the step
+defaults:
+  run:
+    shell: bash
 
 jobs:
   sync:
@@ -68,28 +73,45 @@ jobs:
             PAYLOAD=$(curl -fsS "$WORKER/submission/$PAYLOAD_ID")
           fi
           [[ -n "$PAYLOAD" ]] || { echo "No payload"; exit 1; }
-          printf '%s' "$PAYLOAD" | base64 -d | gzip -dc > /tmp/incoming.json
+          printf '%s' "$PAYLOAD" | node scripts/decode-submission.js > /tmp/incoming.json
           # The sources the worker checked have to be the ones inside the payload
-          FOUND=$(jq -r 'if .pages then ([.pages[].source] | join(",")) else .source end' /tmp/incoming.json)
+          FOUND=$(jq -r '[.pages[].source] | join(",")' /tmp/incoming.json)
           [[ "$FOUND" == "$SOURCE" ]] || { echo "Source mismatch: $FOUND vs $SOURCE"; exit 1; }
-          echo "Decoded $(jq '[(if .pages then .pages[] else . end) | .afpCategorizedLinksDto.links[] | length] | add' /tmp/incoming.json) links from $SOURCE"
+          echo "Decoded $(jq '[.pages[].afpCategorizedLinksDto.links[] | length] | add' /tmp/incoming.json) links from $SOURCE"
 
       - name: Switch to the sync branch
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git fetch origin "$BRANCH" 2>/dev/null; then
+          # With no pull request open, start from master. A fork can use the same branch name, so only ours count.
+          OPEN=$(gh pr list --head "$BRANCH" --base master --state open --json isCrossRepository \
+            --jq 'map(select(.isCrossRepository | not)) | length')
+          if [[ "$OPEN" != 0 ]]; then
+            git fetch origin "$BRANCH"
             git checkout -B "$BRANCH" "origin/$BRANCH"
             # Earlier submissions wait on this branch; bring master's changes
-            # under them. A conflict means master changed the same links, so
-            # start over from master and say so in the PR.
+            # under them. A conflict means master changed the same lines, so
+            # start over from master, keep a copy and say so in the PR.
             if ! git merge --no-edit origin/master; then
               git merge --abort
               git checkout -B "$BRANCH" origin/master
-              echo "RESET_NOTE=Earlier submissions on this branch conflicted with master and were dropped; resubmit those pages." >> $GITHUB_ENV
+              OLD=$(git rev-parse "origin/$BRANCH")
+              echo "OLD=$OLD" >> $GITHUB_ENV
+              echo "RESET_NOTE=Earlier commits on this branch, hand edits included, conflicted with master and were dropped. The last one was $OLD, kept on a $BRANCH-backup branch if one could be made; resubmit those pages, and copy over any summaries." >> $GITHUB_ENV
             fi
           else
-            git checkout -b "$BRANCH" origin/master
+            git checkout -B "$BRANCH" origin/master
+            # A tip no pull request ended on was never reviewed: keep a copy
+            LEFT=$(git rev-parse -q --verify "origin/$BRANCH" || true)
+            if [[ -n "$LEFT" ]] && ! git merge-base --is-ancestor "$LEFT" origin/master; then
+              KNOWN=$(gh pr list --head "$BRANCH" --state all --limit 200 --json headRefOid --jq "map(select(.headRefOid == \"$LEFT\")) | length")
+              if [[ "$KNOWN" == 0 ]]; then
+                echo "OLD=$LEFT" >> $GITHUB_ENV
+                echo "RESET_NOTE=An earlier submission never got a pull request. Its commit was $LEFT, kept on a $BRANCH-backup branch if one could be made; resubmit those pages." >> $GITHUB_ENV
+              fi
+            fi
           fi
 
       - name: Merge links
@@ -122,10 +144,16 @@ jobs:
           node scripts/af-import-stats.js /tmp/links_af_old.json src/links/links_af.json | tee /tmp/stats.txt
           if git diff --quiet -- src/links/links_af.json; then
             echo "changed=false" >> $GITHUB_OUTPUT
+            if git diff --quiet origin/master -- src/links/links_af.json; then echo "current=true" >> $GITHUB_OUTPUT; fi
             echo "No change to links_af.json; nothing to sync." | tee -a $GITHUB_STEP_SUMMARY
           else
             echo "changed=true" >> $GITHUB_OUTPUT
           fi
+
+      # af_sync_reminder.yml looks for this step by name
+      - name: Master is up to date
+        if: steps.stats.outputs.current == 'true'
+        run: echo "The site already has everything in this submission."
 
       - name: Trust check
         if: steps.stats.outputs.changed == 'true'
@@ -163,6 +191,9 @@ jobs:
             Payload-Digest="$DIGEST" Payload-Id="$PAYLOAD_ID" \
             Run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /tmp/commit-msg.txt
           git commit -F /tmp/commit-msg.txt
+          if [[ -n "${OLD:-}" ]]; then
+            git push origin "$OLD:refs/heads/$BRANCH-backup-$GITHUB_RUN_ID" || echo "::warning::No backup branch for $OLD"
+          fi
           git push --force-with-lease origin "$BRANCH"
 
       - name: Open or update the pull request
@@ -187,13 +218,18 @@ jobs:
           } > /tmp/comment.md
           cat /tmp/comment.md >> $GITHUB_STEP_SUMMARY
 
-          NUMBER=$(gh pr list --head "$BRANCH" --base master --state open --json number --jq '.[0].number')
+          NUMBER=$(gh pr list --head "$BRANCH" --base master --state open --json number,isCrossRepository \
+            --jq 'map(select(.isCrossRepository | not)) | .[0].number // empty')
           if [[ -z "$NUMBER" ]]; then
             {
               echo "Links submitted from the AF Portal through getlinks.js, merged by scripts/af-merge.js."
               echo "Each submission is a commit on this branch and a comment below with what it changed."
               echo "Merging publishes them; closing discards them."
             } > /tmp/body.md
-            gh pr create --base master --head "$BRANCH" --title "Portal sync" --body-file /tmp/body.md --assignee dadatuputi
+            NUMBER=$(gh pr create --base master --head "$BRANCH" --title "Portal sync" --body-file /tmp/body.md) || {
+              echo "::error::Could not open the pull request; run getlinks.js again in 15 minutes"
+              exit 1
+            }
+            gh pr edit "$NUMBER" --add-assignee dadatuputi || echo "::warning::Could not assign the pull request"
           fi
-          gh pr comment "$BRANCH" --body-file /tmp/comment.md
+          gh pr comment "$NUMBER" --body-file /tmp/comment.md

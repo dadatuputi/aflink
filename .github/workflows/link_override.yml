@@ -17,6 +17,11 @@ concurrency:
   group: master-commits
   queue: max
 
+# bash with pipefail: a failure before a `| tee` fails the step
+defaults:
+  run:
+    shell: bash
+
 jobs:
   override_link:
     runs-on: ubuntu-latest
@@ -56,6 +61,8 @@ jobs:
         # any error back on the issue and fails the job.
         if [[ -z "$NEW_TITLE" && -z "$NEW_LINK" && -z "$NEW_SUMMARY" && -z "$SET_MIL_ONLY" ]]; then
           echo "VALIDATION_ERROR=nothing to change: fill in a New Link Title, New Link URL or New Summary, or answer Only Opens on a .mil Network?" >> $GITHUB_ENV
+        elif [[ -n "$NEW_LINK" ]] && ! node scripts/is-web-url.js "$NEW_LINK"; then
+          echo "VALIDATION_ERROR=the New Link URL is not a full web address; it must start with https:// or http://" >> $GITHUB_ENV
         elif (( ${#NEW_SUMMARY} > 90 )); then
           echo "VALIDATION_ERROR=the New Summary is ${#NEW_SUMMARY} characters; keep it to 90 or fewer" >> $GITHUB_ENV
         fi
@@ -124,6 +131,9 @@ jobs:
     - name: "Case: Editing a link in place (OTHER or UNOFFICIAL)"
       if: env.ACTION == 'edit_direct' && (env.NEW_TITLE != '' || env.NEW_LINK != '')
       run: |
+        # The site hides a ".mil only" marker in a title, so a new title comes
+        # without it; keep the mark as a flag
+        [[ -z "$NEW_TITLE" ]] || node scripts/keep-mil-only.js "$LINK_ID"
         scripts/jq-in-place.sh "$TARGET_FILE" --arg id "$LINK_ID" \
            --arg NEW_TITLE "$NEW_TITLE" \
            --arg NEW_LINK "$NEW_LINK" \

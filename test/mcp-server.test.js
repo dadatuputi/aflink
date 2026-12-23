@@ -261,3 +261,8 @@ test('the AI catalog lists the server card', () => {
     assert.deepEqual(JSON.parse(fs.readFileSync(new URL('.well-known/ai-catalog.json', site))), catalog)
   }
 })
+
+test('null params are answered, not thrown', async () => {
+  const { result } = await rpc('initialize', null)
+  assert.equal(result.serverInfo.name, SERVER_NAME)
+})
