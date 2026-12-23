@@ -67,12 +67,16 @@ jobs:
         with:
           path: ${{ env.DOCS_DIR }}
           include-hidden-files: true   # .well-known/
+          # One name per attempt: a re-run would otherwise find two artifacts
+          name: github-pages-${{ github.run_attempt }}
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
       - name: Report a failed deploy via Pushover
         # GitHub emails nobody about a run that a bot started
-        if: failure()
+        if: failure() || cancelled()   # a job that times out is cancelled
         env:
           PUSHOVER_TOKEN: ${{ secrets.PUSHOVER_TOKEN }}
           PUSHOVER_USER: ${{ secrets.PUSHOVER_KEY }}

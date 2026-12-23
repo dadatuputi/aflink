@@ -91,3 +91,11 @@ test('the deploy runs the tests on the site it is about to publish', () => {
   const at = ['run: npm run build', 'run: npm test', 'actions/upload-pages-artifact@', 'actions/deploy-pages@'].map(s => text.indexOf(s))
   assert.ok(at.every((n, i) => n > (at[i - 1] ?? 0)), `out of order: ${at}`)
 })
+
+for (const name of ['link_add', 'link_override', 'link_delete', 'link_update_af']) {
+  test(`${name} runs the tests before it commits`, () => {
+    const text = workflow(name)
+    const at = text.search(/npm run dev:build && npm test/)
+    assert.ok(at > 0 && at < text.indexOf('uses: EndBug/add-and-commit@'))
+  })
+}
