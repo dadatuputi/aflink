@@ -36,16 +36,16 @@ const LEAD = new RegExp(String.raw`(?:` + [
   String.raw`Submit questions`,
 ].join('|') + `)`, 'i')
 
-// "for support ..." starts boilerplate too. The one exception is ordinary text
-// such as "a site for technical orders": lower case, a plain word next, and
-// nothing after it that could be a contact. In doubt, it is cut.
+// "for support ..." starts boilerplate too, unless it is SAFE_FOR wording such
+// as "a site for technical orders" with nothing after it that could be a contact.
 const FOR = String.raw`(?:support|problems|assistance|technical|customer service|access\b|\S+ access\b|questions|futher info|further info|more information (?:or issues|about \S+, please contact))`
 const FOR_LEAD = new RegExp(`for ${FOR}`, 'gi')
+const SAFE_FOR = /^for (?:technical (?:orders?|manuals?|publications?|documents?|documentation|data|training)|(?:quick|easy|fast|direct|online|central) access to)\b/
 const CONTACT_WORD = /\b(?:contact|call|e-?mail|phone|submit|see|ask|visit|notify|message|write|reach|send|forward|direct|get in touch|POCs?|help ?desk|manager|representative|[AS]rA|A1C|\w*Sgt|Lt|Capt|Maj|Col|Mrs?|Ms|Dr)\b/i
 const NAME = /\b[A-Z][a-z]+,? [A-Z][a-z]+/
 const forLead = text => [...text.matchAll(FOR_LEAD)].find(m => {
   const rest = text.slice(m.index + m[0].length)
-  return m[0].startsWith('F') || !/^ [a-z]/.test(rest) || CONTACT_WORD.test(rest) || NAME.test(rest) || hasContactInfo(rest)
+  return !SAFE_FOR.test(text.slice(m.index)) || CONTACT_WORD.test(rest) || NAME.test(rest) || hasContactInfo(rest)
 })
 
 // Sentence ends, including "end.Next" with no space

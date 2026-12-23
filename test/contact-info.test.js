@@ -44,6 +44,8 @@ test('numbers and addresses go wherever they sit in the description', () => {
     ['Widget tracks tests, for technical support the POC is MSgt Jane Doe', 'Widget tracks tests'],
     ['Widget tracks tests; for access to widget.example.mil contact Jane Doe', 'Widget tracks tests'],
     ['Widget tracks tests, for assistance see 1st Lt Jane Doe', 'Widget tracks tests'],
+    ['Widget tracks tests, for support dial 5-0100', 'Widget tracks tests'],
+    ['Widget tracks tests, for assistance speak with Doe in Bldg 5', 'Widget tracks tests'],
     // two paragraphs joined without a space
     ['Widget tracks testsFor questions contact Jane Doe in Bldg 5', 'Widget tracks tests'],
     // any capitalization
