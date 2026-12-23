@@ -71,3 +71,5 @@ table of which changes need what; `npm test` checks both ends, including the
   page), `Payload-Digest`, `Payload-Id`, `Run`. Build the message with
   `scripts/commit-message.sh` (or `sync-commit-message.sh` for portal syncs)
   and read it back with `git log --format='%(trailers:key=Content-Id,valueonly)'`.
+
+@AGENTS.md
