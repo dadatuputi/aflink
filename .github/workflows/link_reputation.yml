@@ -22,6 +22,7 @@ jobs:
   scan:
     name: Scan (${{ matrix.source }})
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     strategy:
       # In order, one at a time: Google alerts first and the passes never race
       # to open the alert issue. One failing must not cancel the other.

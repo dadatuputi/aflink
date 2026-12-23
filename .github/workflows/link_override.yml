@@ -7,13 +7,26 @@ on:
   repository_dispatch:
     types: [link_override]
 
+permissions:
+  contents: write   # commit to master and dispatch the build
+  issues: write
+
+# One commit to master at a time, in order. `queue: max` keeps every waiting
+# run; by default a newer one would cancel it.
+concurrency:
+  group: master-commits
+  queue: max
+
 jobs:
   override_link:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
 
     - name: Checkout Repository
       uses: actions/checkout@v7
+      with:
+        ref: master   # the tip when this run starts, not when it was queued
 
     - name: Setup Node
       uses: actions/setup-node@v7
@@ -46,18 +59,6 @@ jobs:
         elif (( ${#NEW_SUMMARY} > 90 )); then
           echo "VALIDATION_ERROR=the New Summary is ${#NEW_SUMMARY} characters; keep it to 90 or fewer" >> $GITHUB_ENV
         fi
-
-    - name: Install jq & sponge
-      run: |
-        # Skip installing package docs (makes the man-db trigger much faster)
-        sudo tee /etc/dpkg/dpkg.cfg.d/01_nodoc > /dev/null << 'EOF'
-        path-exclude /usr/share/doc/*
-        path-exclude /usr/share/man/*
-        path-exclude /usr/share/info/*
-        EOF
-
-        sudo apt-get update
-        sudo apt-get install --yes jq moreutils uuid-runtime
 
     - name: Fail on validation error
       if: env.VALIDATION_ERROR != ''
@@ -106,44 +107,38 @@ jobs:
     - name: "Case: New summary (any link)"
       if: env.NEW_SUMMARY != ''
       run: |
-        set -o pipefail
         # Summaries live in links_descriptions.json for every kind of link,
         # keyed by contentId, so this is the same edit whichever file the link is in
-        jq --arg ID "$LINK_ID" --arg S "$NEW_SUMMARY" \
-          '.descriptions[$ID] = ((.descriptions[$ID] // {}) + {summary: $S})' \
-          src/links/links_descriptions.json | sponge src/links/links_descriptions.json
+        scripts/jq-in-place.sh src/links/links_descriptions.json --arg ID "$LINK_ID" --arg S "$NEW_SUMMARY" \
+          '.descriptions[$ID] = ((.descriptions[$ID] // {}) + {summary: $S})'
         echo "✅ Summary updated for LINK_ID '$LINK_ID'"
 
     - name: "Case: .mil only (any link)"
       if: env.SET_MIL_ONLY != ''
       run: |
-        set -o pipefail
         # Set either way, so "No" also overrides a .mil only marker in the title
-        jq --arg ID "$LINK_ID" --argjson M "$SET_MIL_ONLY" \
-          '.descriptions[$ID] = ((.descriptions[$ID] // {}) + {milOnly: $M})' \
-          src/links/links_descriptions.json | sponge src/links/links_descriptions.json
+        scripts/jq-in-place.sh src/links/links_descriptions.json --arg ID "$LINK_ID" --argjson M "$SET_MIL_ONLY" \
+          '.descriptions[$ID] = ((.descriptions[$ID] // {}) + {milOnly: $M})'
         echo "✅ milOnly set to $SET_MIL_ONLY for LINK_ID '$LINK_ID'"
 
     - name: "Case: Editing a link in place (OTHER or UNOFFICIAL)"
       if: env.ACTION == 'edit_direct' && (env.NEW_TITLE != '' || env.NEW_LINK != '')
       run: |
-        set -o pipefail
-        jq -r --arg id "$LINK_ID" \
+        scripts/jq-in-place.sh "$TARGET_FILE" --arg id "$LINK_ID" \
            --arg NEW_TITLE "$NEW_TITLE" \
            --arg NEW_LINK "$NEW_LINK" \
            --arg KEY "$TARGET_KEY" \
            '.[$KEY] |= map( if .contentId == $id then
                (if $NEW_TITLE != "" then .title = $NEW_TITLE else . end) |
                (if $NEW_LINK != "" then .link = $NEW_LINK else . end)
-             else . end )' "$TARGET_FILE" | sponge "$TARGET_FILE"
+             else . end )'
 
         echo "✅ Updated $TARGET_FILE for LINK_ID '$LINK_ID'"
 
     - name: "Case: Overriding an AF Portal link in links_af.json via links_override.json"
       if: env.ACTION == 'override' && (env.NEW_TITLE != '' || env.NEW_LINK != '')
       run: |
-        set -o pipefail
-        OVERRIDE_ID=$(uuidgen)
+        OVERRIDE_ID=$(node -p 'crypto.randomUUID()')
 
         # Build override entry, only including title/link if provided
         OVERRIDE_ENTRY=$(jq -n \
@@ -162,7 +157,7 @@ jobs:
         )
 
         # Append to links_override.json
-        jq --argjson ENTRY "$OVERRIDE_ENTRY" '. += [$ENTRY]' src/links/links_override.json | sponge src/links/links_override.json
+        scripts/jq-in-place.sh src/links/links_override.json --argjson ENTRY "$OVERRIDE_ENTRY" '. += [$ENTRY]'
 
         echo "✅ Override added to links_override.json"
 
@@ -275,4 +270,17 @@ jobs:
                e.NEW_SUMMARY && '- New Summary: ' + e.NEW_SUMMARY,
                e.SET_MIL_ONLY && '- .mil only: ' + (e.SET_MIL_ONLY === 'true' ? 'Yes' : 'No'),
               ].filter(Boolean).join('\n')
+          })
+
+    - name: Add failure comment
+      if: failure() && env.VALIDATION_ERROR == ''
+      uses: actions/github-script@v9
+      with:
+        script: |
+          const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+          await github.rest.issues.createComment({
+            issue_number: context.payload.client_payload.original_issue,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: '❌ **The link was not updated.**\n\nRun: ' + run
           })

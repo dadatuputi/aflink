@@ -7,13 +7,26 @@ on:
   repository_dispatch:
     types: [link_add]
 
+permissions:
+  contents: write   # commit to master and dispatch the build
+  issues: write
+
+# One commit to master at a time, in order. `queue: max` keeps every waiting
+# run; by default a newer one would cancel it.
+concurrency:
+  group: master-commits
+  queue: max
+
 jobs:
   add_link:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
 
     - name: Checkout Repository
       uses: actions/checkout@v7
+      with:
+        ref: master   # the tip when this run starts, not when it was queued
 
     - name: Setup Node
       uses: actions/setup-node@v7
@@ -42,18 +55,6 @@ jobs:
           echo "VALIDATION_ERROR=the Summary is ${#SUMMARY} characters; keep it to 90 or fewer" >> $GITHUB_ENV
         fi
 
-    - name: Install jq & sponge
-      run: |
-        # Skip installing package docs (makes the man-db trigger much faster)
-        sudo tee /etc/dpkg/dpkg.cfg.d/01_nodoc > /dev/null << 'EOF'
-        path-exclude /usr/share/doc/*
-        path-exclude /usr/share/man/*
-        path-exclude /usr/share/info/*
-        EOF
-
-        sudo apt-get update
-        sudo apt-get install --yes jq moreutils uuid-runtime
-
     - name: Fail on validation error
       if: env.VALIDATION_ERROR != ''
       uses: actions/github-script@v9
@@ -72,7 +73,7 @@ jobs:
 
     - name: Add link to end of list with an auto-generated contentId
       run: |
-        UUID=$(uuidgen)
+        UUID=$(node -p 'crypto.randomUUID()')
         echo "CONTENT_ID=$UUID" >> $GITHUB_ENV
         if [[ "$LINK_TYPE" == "Unofficial" ]]; then
           TARGET=src/links/links_unofficial.json
@@ -81,13 +82,13 @@ jobs:
           TARGET=src/links/links_other.json
           KEY=OTHER
         fi
-        jq -r --arg TITLE "$TITLE" --arg URL "$URL" --arg CONTENTID "$UUID" --arg KEY "$KEY" '.[$KEY] += [{"title": $TITLE, "link": $URL, "contentId": $CONTENTID}]' "$TARGET" | sponge "$TARGET"
+        scripts/jq-in-place.sh "$TARGET" --arg TITLE "$TITLE" --arg URL "$URL" --arg CONTENTID "$UUID" --arg KEY "$KEY" \
+          '.[$KEY] += [{"title": $TITLE, "link": $URL, "contentId": $CONTENTID}]'
         cat "$TARGET"
         # The summary and description live beside the link, keyed by its contentId
         [[ "$MIL_ONLY" == Yes* ]] && M=true || M=false
-        jq --arg ID "$UUID" --arg S "$SUMMARY" --arg D "$DESCRIPTION" --argjson M "$M" \
-          '.descriptions[$ID] = ({summary: $S} + (if $D != "" then {description: $D} else {} end) + (if $M then {milOnly: true} else {} end))' \
-          src/links/links_descriptions.json | sponge src/links/links_descriptions.json
+        scripts/jq-in-place.sh src/links/links_descriptions.json --arg ID "$UUID" --arg S "$SUMMARY" --arg D "$DESCRIPTION" --argjson M "$M" \
+          '.descriptions[$ID] = ({summary: $S} + (if $D != "" then {description: $D} else {} end) + (if $M then {milOnly: true} else {} end))'
 
     - name: Trust check
       id: trust
@@ -172,4 +173,17 @@ jobs:
             owner: context.repo.owner,
             repo: context.repo.repo,
             body: '✅ **Link added successfully!**\n\nThe link has been added. We\'re deploying it to the site now, and will comment here again once it\'s live.'
+          })
+
+    - name: Add failure comment
+      if: failure() && env.VALIDATION_ERROR == ''
+      uses: actions/github-script@v9
+      with:
+        script: |
+          const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+          await github.rest.issues.createComment({
+            issue_number: context.payload.client_payload.original_issue,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: '❌ **The link was not added.**\n\nRun: ' + run
           })

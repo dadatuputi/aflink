@@ -15,6 +15,7 @@ permissions:
 jobs:
   screen:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     # Edits only matter when the body (and so maybe the URL) changed
     if: >-
       (contains(github.event.issue.labels.*.name, 'add link') ||

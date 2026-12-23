@@ -9,14 +9,26 @@ on:
   repository_dispatch:
     types: [link_update_af]
 
+permissions:
+  contents: write   # commit to master and dispatch the build
+  issues: write
+
+# One commit to master at a time, in order. `queue: max` keeps every waiting
+# run; by default a newer one would cancel it.
+concurrency:
+  group: master-commits
+  queue: max
+
 jobs:
   update_af_links:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
 
     - name: Checkout Repository
       uses: actions/checkout@v7
       with:
+        ref: master   # the tip when this run starts, not when it was queued
         fetch-depth: 0   # the build reads file dates from git log
 
     - name: Setup Node

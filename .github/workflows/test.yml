@@ -22,10 +22,19 @@ on:
   pull_request:
   workflow_dispatch:
 
+# A newer push to a pull request replaces its older run
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
 jobs:
   test:
     name: Search parity tests
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
@@ -37,6 +46,8 @@ jobs:
           node-version: 24
       - name: Install Dependencies
         run: npm ci
+      - name: TEMP image check
+        run: cat /etc/os-release | head -2; jq --version; git --version; command -v uuidgen sponge || true
       - name: Build site
         # Produces _site/links.json, which the worker tests read as the real
         # contract between updater.js and the worker
@@ -47,6 +58,7 @@ jobs:
   browsers:
     name: getlinks.js in Chromium and Firefox
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
@@ -61,8 +73,17 @@ jobs:
       - name: Build site
         # test-browser/layout.test.js checks the built page's layout
         run: npm run dev:build
+      - name: Find Playwright version
+        id: playwright
+        run: echo "version=$(node -p 'require("playwright/package.json").version')" >> $GITHUB_OUTPUT
+      - name: Cache browsers
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - name: Install browsers
-        run: npx playwright install --with-deps chromium firefox
+        # The runner image already has the system libraries they need
+        run: npx playwright install chromium firefox
       - name: Run browser tests
         # getlinks.test.js: test-browser/mock-portal.js stands in for the AF
         # Portal; the real one needs a CAC, so this proves the script, not the

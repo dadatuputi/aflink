@@ -7,13 +7,26 @@ on:
   repository_dispatch:
     types: [link_delete]
 
+permissions:
+  contents: write   # commit to master and dispatch the build
+  issues: write
+
+# One commit to master at a time, in order. `queue: max` keeps every waiting
+# run; by default a newer one would cancel it.
+concurrency:
+  group: master-commits
+  queue: max
+
 jobs:
   delete_link:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
 
     - name: Checkout Repository
       uses: actions/checkout@v7
+      with:
+        ref: master   # the tip when this run starts, not when it was queued
 
     - name: Setup Node
       uses: actions/setup-node@v7
@@ -33,18 +46,6 @@ jobs:
           echo "Error: LINK_ID not found in issue body"
           exit 1
         fi
-
-    - name: Install jq & sponge
-      run: |
-        # Skip installing package docs (makes the man-db trigger much faster)
-        sudo tee /etc/dpkg/dpkg.cfg.d/01_nodoc > /dev/null << 'EOF'
-        path-exclude /usr/share/doc/*
-        path-exclude /usr/share/man/*
-        path-exclude /usr/share/info/*
-        EOF
-
-        sudo apt-get update
-        sudo apt-get install --yes jq moreutils
 
     - name: Search link lists for Link ID
       run: |
@@ -79,7 +80,7 @@ jobs:
       run: |
         BEFORE_COUNT=$(jq --arg KEY "$TARGET_KEY" '.[$KEY] | length' "$TARGET_FILE")
 
-        jq -r --arg LINK_ID "$LINK_ID" --arg KEY "$TARGET_KEY" '.[$KEY] |= map(select(.contentId != $LINK_ID))' "$TARGET_FILE" | sponge "$TARGET_FILE"
+        scripts/jq-in-place.sh "$TARGET_FILE" --arg LINK_ID "$LINK_ID" --arg KEY "$TARGET_KEY" '.[$KEY] |= map(select(.contentId != $LINK_ID))'
 
         AFTER_COUNT=$(jq --arg KEY "$TARGET_KEY" '.[$KEY] | length' "$TARGET_FILE")
 
@@ -91,18 +92,17 @@ jobs:
         fi
 
         # Its summary and description go with it
-        jq --arg ID "$LINK_ID" 'del(.descriptions[$ID])' src/links/links_descriptions.json | sponge src/links/links_descriptions.json
+        scripts/jq-in-place.sh src/links/links_descriptions.json --arg ID "$LINK_ID" 'del(.descriptions[$ID])'
 
         cat "$TARGET_FILE"
 
     - name: Add override entry for links_af.json
       if: env.ACTION == 'override'
       run: |
-        set -o pipefail
-        OVERRIDE_ID=$(uuidgen)
+        OVERRIDE_ID=$(node -p 'crypto.randomUUID()')
 
         # Create override entry with title and link set to null to hide the AF Portal link
-        jq --arg LINK_ID "$LINK_ID" \
+        scripts/jq-in-place.sh src/links/links_override.json --arg LINK_ID "$LINK_ID" \
            --arg OVERRIDE_ID "$OVERRIDE_ID" \
            '. += [{
              "id": $OVERRIDE_ID,
@@ -111,23 +111,9 @@ jobs:
              "title": null,
              "link": null,
              "timestamp": now
-           }]' src/links/links_override.json | sponge src/links/links_override.json
+           }]'
 
         echo "✅ Added override entry for LINK_ID '$LINK_ID' (override id: $OVERRIDE_ID)"
-
-    - name: Add failure comment
-      if: failure()
-      uses: actions/github-script@v9
-      env:
-        LINK_ID: ${{ env.LINK_ID }}
-      with:
-        script: |
-          await github.rest.issues.createComment({
-            issue_number: context.payload.client_payload.original_issue,
-            owner: context.repo.owner,
-            repo: context.repo.repo,
-            body: '❌ Failed to remove link with Content ID `' + process.env.LINK_ID + '` - it may not exist in the list.'
-          })
 
     - name: Compose commit message
       env:
@@ -174,4 +160,17 @@ jobs:
             owner: context.repo.owner,
             repo: context.repo.repo,
             body: '✅ **Link deleted successfully!**\n\nThe link has been deleted. We\'re deploying it to the site now, and will comment here again once it\'s live.'
+          })
+
+    - name: Add failure comment
+      if: failure()
+      uses: actions/github-script@v9
+      with:
+        script: |
+          const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+          await github.rest.issues.createComment({
+            issue_number: context.payload.client_payload.original_issue,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: '❌ **The link was not deleted.**\n\nRun: ' + run
           })
