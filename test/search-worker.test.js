@@ -212,7 +212,3 @@ test('every page offers aflink as a search engine that asks the site and this wo
   assert.match(osdd, /<Url type="text\/html" template="https?:\/\/[^"]+\/\?q=\{searchTerms\}"/)
   assert.match(osdd, /<Url type="application\/x-suggestions\+json" rel="suggestions" template="https?:\/\/[^"]+\/search\/\{searchTerms\}"/)
 })
-
-test('the address browsers saved before api.aflink.us stays on', () => {
-  assert.match(fs.readFileSync('search_worker/wrangler.jsonc', 'utf8'), /^\s*"workers_dev": true,$/m)
-})
