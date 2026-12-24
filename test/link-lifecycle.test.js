@@ -6,7 +6,8 @@ import assert from 'node:assert/strict'
 
 import { applySource, LEGACY_SOURCE, QUICK_LINKS_CATEGORY } from '../scripts/af-merge.js'
 import { linkStatus, RETIRE_DAYS, STRIKES } from '../scripts/link-status.js'
-import { combine, nextHealth } from '../scripts/check-domains.js'
+import { combine, nextHealth, returnedIssue } from '../scripts/check-domains.js'
+import { runScript } from './workflow-script.js'
 
 const file = links => ({ afpCategorizedLinksDto: { links } })
 const all = data => Object.values(data.afpCategorizedLinksDto.links).flat()
@@ -132,4 +133,33 @@ test('strikes need a domain that once resolved, and any success resets them', ()
   h = nextHealth(h, 'ok', '2026-02-05')
   assert.equal(h.strikes, 0)
   assert.equal(h.failingSince, undefined)
+})
+
+test('a dead domain anyone can register stays dead when it comes back', () => {
+  const dead = { seen: true, strikes: STRIKES, failingSince: '2026-01-01' }
+  let h = nextHealth(dead, 'ok', '2026-03-01', 'tool.example.com')
+  assert.deepEqual(h, { ...dead, returned: '2026-03-01', lastResult: 'ok', lastChecked: '2026-03-01' })
+  const link = L('x', { link: 'https://tool.example.com/' })
+  assert.ok(linkStatus(link, '2026-03-02', { 'tool.example.com': h }).dead)
+  // Announced once, on the day it came back, and again only after it went again
+  h = nextHealth(h, 'ok', '2026-03-08', 'tool.example.com')
+  assert.equal(h.returned, '2026-03-01')
+  h = nextHealth(h, 'nxdomain', '2026-03-15', 'tool.example.com')
+  assert.equal(h.returned, undefined)
+  assert.equal(nextHealth(h, 'ok', '2026-03-22', 'tool.example.com').returned, '2026-03-22')
+  // With its entry deleted, as the issue says, the domain starts afresh
+  assert.equal(linkStatus(link, '2026-03-09', { 'tool.example.com': nextHealth(undefined, 'ok', '2026-03-09', 'tool.example.com') }).dead, false)
+
+  for (const host of ['tool.example.mil', 'tool.example.gov']) {
+    assert.equal(nextHealth(dead, 'ok', '2026-03-01', host).strikes, 0, host)
+  }
+  assert.equal(nextHealth({ ...dead, strikes: STRIKES - 1 }, 'ok', '2026-03-01', 'tool.example.com').strikes, 0)
+})
+
+test('dead and returned domains each open an issue', async () => {
+  const body = returnedIssue(['tool.example.com'])
+  assert.match(body, /- `tool\.example\.com`\n[\s\S]*link_health\.json/)
+  const open = async files => (await runScript('domain_check', 'Open an issue when a domain newly dies or comes back', { files })).calls.map(([, a]) => a.title)
+  assert.deepEqual(await open({ '/tmp/returned_domains.md': body }), ['Dead domains that came back: check who owns them now'])
+  assert.equal((await open({ '/tmp/dead_domains.md': 'x', '/tmp/returned_domains.md': body })).length, 2)
 })
