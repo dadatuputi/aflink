@@ -15,7 +15,9 @@
     // (/search/), portal submissions (/submit) and MCP (/mcp). Attached once in
     // the dashboard (adding a custom domain needs zone permission the Workers
     // Builds token does not have); listed here so deploys keep it.
-    "workers_dev": false,
+    // Browsers that added aflink before November 2026 ask the workers.dev
+    // address for suggestions, and Firefox never moves to a new one: keep it on
+    "workers_dev": true,
     "preview_urls": false,
     "routes": [
       { "pattern": "api.aflink.us", "custom_domain": true }
