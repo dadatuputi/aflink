@@ -105,6 +105,55 @@ onPage('the theme and range buttons say which one is on', { path: '/analytics/' 
   assert.deepEqual(await pressed('#range-presets'), ['90 days'])
 })
 
+// What the page looks like, and what the browser and the buttons are told
+const theme = page => page.evaluate(() => ({
+  canvas: getComputedStyle(document.querySelector('#list')).backgroundColor,
+  bars: document.getElementById('theme-color').content,
+  scheme: getComputedStyle(document.documentElement).colorScheme,
+  pressed: document.querySelector('#theme-toggle [aria-pressed=true]').dataset.themeChoice,
+}))
+const LIGHT = { canvas: 'rgb(238, 241, 247)', bars: '#00308F', scheme: 'light' }
+const DARK = { canvas: 'rgb(13, 20, 36)', bars: '#091021', scheme: 'dark' }
+const blockStorage = page => page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get () { throw new Error('blocked') } }))
+
+for (const blocked of [false, true]) {
+  onPage(`the theme follows the system until one is chosen${blocked ? ', with storage blocked' : ', and the choice is kept'}`, { path: null, viewport: DESKTOP, colorScheme: 'dark' }, async (page, site) => {
+    if (blocked) await blockStorage(page)
+    // The page hears of a change of the system's theme at its next frame
+    const system = async colorScheme => {
+      await page.emulateMedia({ colorScheme })
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    }
+    const choose = choice => page.locator(`[data-theme-choice=${choice}]`).click()
+    await page.goto(site.url)
+    assert.deepEqual(await theme(page), { ...DARK, pressed: 'auto' })
+    await system('light')
+    assert.deepEqual(await theme(page), { ...LIGHT, pressed: 'auto' })
+    await choose('dark')
+    assert.deepEqual(await theme(page), { ...DARK, pressed: 'dark' })
+    await page.reload()
+    assert.deepEqual(await theme(page), blocked ? { ...LIGHT, pressed: 'auto' } : { ...DARK, pressed: 'dark' })
+    await choose('light')
+    await system('dark')
+    assert.deepEqual(await theme(page), { ...LIGHT, pressed: 'light' })
+    await choose('auto')
+    assert.deepEqual(await theme(page), { ...DARK, pressed: 'auto' })
+    await page.reload()
+    assert.deepEqual(await theme(page), { ...DARK, pressed: 'auto' })
+  })
+}
+
+onPage('without JavaScript every page is readable, in the light theme', { path: null, colorScheme: 'dark', javaScriptEnabled: false }, async (page, site) => {
+  for (const path of PAGES) {
+    await page.goto(site.url + path)
+    assert.ok(await page.locator('main h1').count(), path)
+    assert.equal(await page.locator('#theme-toggle').isVisible(), false)
+    assert.equal(await page.locator('main .bg-sage').first().evaluate(e => getComputedStyle(e).backgroundColor), LIGHT.canvas, path)
+  }
+  await page.goto(site.url)
+  assert.ok(await page.locator('#link-list .main-link').first().isVisible())
+})
+
 onPage('the request and open buttons show keyboard focus', {}, async page => {
   const outline = () => page.evaluate(() => {
     const s = getComputedStyle(document.activeElement)

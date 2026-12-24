@@ -15,7 +15,6 @@ const PRECACHE = [
   '/',
   '/static/usaf.svg',
   '/static/github.svg',
-  '/favicon.svg',
   '/manifest.json',
   '/icon-192.png',
   '/icon-512.png',
