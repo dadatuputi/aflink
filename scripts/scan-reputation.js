@@ -5,8 +5,8 @@
 // asks whether it is known-bad right now.
 //
 // Two passes, chosen with --source (default: both, in this order):
-//   google      Google Safe Browsing v4 Lookup (SAFE_BROWSING_KEY). One
-//               request covers every URL, so it reports in seconds.
+//   google      Google Safe Browsing v5 (SAFE_BROWSING_KEY). A few requests
+//               cover every URL, so it reports in seconds.
 //   virustotal  VirusTotal domain report per host (VT_API_KEY; skipped when
 //               unset). Free tier is 4/min and 500/day, so lookups are spaced
 //               out and a 429 waits a minute and retries.
@@ -24,7 +24,8 @@ import { fileURLToPath } from 'url';
 import { servedLinks, withHost } from './served-links.js';
 import { isWebUrl } from './is-web-url.js';
 
-const SB_THREATS = ['MALWARE', 'SOCIAL_ENGINEERING', 'UNWANTED_SOFTWARE', 'POTENTIALLY_HARMFUL_APPLICATION'];
+// The API takes 50; fewer keeps the request line short
+const SB_BATCH = 20;
 const VT_INTERVAL_MS = 15_500;
 const VT_RETRY_MS = 61_000;
 // A lone engine flagging a domain is routine noise; two agreeing is a signal
@@ -32,27 +33,20 @@ export const VT_THRESHOLD = 2;
 
 export const inScope = host => host !== '(unparseable URL)' && !/\.(mil|gov)$/.test(host);
 
-// Each link's own URL plus its host root, so a host-wide listing is caught too
-export function lookupUrls(links) {
-    return [...new Set(links.flatMap(l => [l.url, `https://${l.host}/`]))];
-}
-
+// https://developers.google.com/safe-browsing/reference/rest/v5/urls/search
+// The service also checks each URL's parent paths and domains
 export async function safeBrowsing(urls, key) {
-    const res = await fetch(`https://safebrowsing.googleapis.com/v4/threatMatches:find?key=${key}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            client: { clientId: 'aflink', clientVersion: '1.0' },
-            threatInfo: {
-                threatTypes: SB_THREATS,
-                platformTypes: ['ANY_PLATFORM'],
-                threatEntryTypes: ['URL'],
-                threatEntries: urls.map(url => ({ url })),
-            },
-        }),
-    });
-    if (!res.ok) throw new Error(`Safe Browsing: HTTP ${res.status} ${await res.text()}`);
-    return (await res.json()).matches ?? [];
+    const unique = [...new Set(urls)];
+    const threats = [];
+    for (let i = 0; i < unique.length; i += SB_BATCH) {
+        const query = new URLSearchParams([['alt', 'json'], ...unique.slice(i, i + SB_BATCH).map(url => ['urls', url])]);
+        const res = await fetch(`https://safebrowsing.googleapis.com/v5/urls:search?${query}`, {
+            headers: { 'x-goog-api-key': key },
+        });
+        if (!res.ok) throw new Error(`Safe Browsing: HTTP ${res.status} ${await res.text()}`);
+        threats.push(...((await res.json()).threats ?? []));
+    }
+    return threats;
 }
 
 export async function virusTotal(host, key, { retryMs = VT_RETRY_MS } = {}) {
@@ -76,13 +70,20 @@ function vtFetch(host, key) {
     });
 }
 
-// Safe Browsing matches → one finding per affected link (a host-root match
-// marks every link on that host)
-export function sbFindings(links, matches) {
+// Safe Browsing threats → one finding per affected link. A threat may name the
+// link itself or a parent path or domain of it; one that fits no link is
+// reported as it came, never dropped.
+export function sbFindings(links, threats) {
     const findings = [];
-    for (const l of links) {
-        const hit = matches.find(m => m.threat.url === l.url || m.threat.url === `https://${l.host}/`);
-        if (hit) findings.push({ ...l, source: 'Safe Browsing', verdict: hit.threatType });
+    for (const threat of threats) {
+        const { hostname, pathname, search } = new URL(/^https?:/i.test(threat.url) ? threat.url : `http://${threat.url}`);
+        const hit = links.filter(l => {
+            const { hostname: host, pathname: path, search: query } = new URL(l.url);
+            return (host === hostname || host.endsWith(`.${hostname}`)) && (path + query).startsWith(pathname + search);
+        });
+        if (!hit.length) hit.push({ title: threat.url, url: threat.url, host: hostname });
+        const verdict = threat.threatTypes?.join(', ') || 'listed';
+        findings.push(...hit.filter(l => !findings.some(f => f.url === l.url)).map(l => ({ ...l, source: 'Safe Browsing', verdict })));
     }
     return findings;
 }
@@ -117,7 +118,7 @@ const table = items =>
 async function googlePass(links) {
     const key = process.env.SAFE_BROWSING_KEY;
     if (!key) throw new Error('SAFE_BROWSING_KEY is not set');
-    return { findings: links.length ? sbFindings(links, await safeBrowsing(lookupUrls(links), key)) : [], errors: [] };
+    return { findings: links.length ? sbFindings(links, await safeBrowsing(links.map(l => l.url), key)) : [], errors: [] };
 }
 
 export async function virusTotalPass(links, { intervalMs = VT_INTERVAL_MS } = {}) {

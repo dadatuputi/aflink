@@ -254,7 +254,7 @@ test('the registry proof file is a well-formed MCP key record', { skip: fs.exist
 
 test('the site build serves /.well-known/', () => {
   const build = fs.readFileSync(new URL('../.github/workflows/build.yml', import.meta.url), 'utf8')
-  assert.match(build, /uses: actions\/upload-pages-artifact@v\d+\n\s+with:\n(?:\s+path: .*\n)?\s+include-hidden-files: true/)
+  assert.match(build, /uses: actions\/upload-pages-artifact@.+\n\s+with:\n(?:\s+path: .*\n)?\s+include-hidden-files: true/)
   const site = ['_site', 'docs'].map(d => new URL(`../${d}/`, import.meta.url)).find(u => fs.existsSync(u))
   if (site && fs.existsSync(proof)) {
     assert.equal(fs.readFileSync(new URL('.well-known/mcp-registry-auth', site), 'utf8'), fs.readFileSync(proof, 'utf8'))

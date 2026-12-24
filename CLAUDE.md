@@ -3,7 +3,7 @@
 Static mirror of the USAF portal quick links, built with pug + node
 (`updater.js`) and published to GitHub Pages by `.github/workflows/build.yml`.
 Link data lives in `src/links/*.json` and is edited by the issue-driven
-workflows in `.github/workflows/`, not by hand.
+workflow (`link_request.yml`, which runs `scripts/link-request.js`), not by hand.
 
 ## Layout
 

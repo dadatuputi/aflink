@@ -1,0 +1,24 @@
+# One pull request a week per ecosystem, for everything that has an update
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      npm:
+        patterns: ['*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+  - package-ecosystem: pip
+    directory: /scripts/tutorial-screenshots
+    schedule:
+      interval: weekly
+    groups:
+      pip:
+        patterns: ['*']

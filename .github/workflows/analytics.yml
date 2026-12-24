@@ -24,12 +24,13 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.ref }}   # the tip when this run starts, not when it was queued
+          persist-credentials: false   # only the commit step gets the token
 
       - name: Setup Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
 
@@ -40,14 +41,13 @@ jobs:
         run: node scripts/fetch-analytics.js
 
       - name: Commit analytics.json
-        uses: EndBug/add-and-commit@v10
-        with:
-          add: src/analytics.json
-          message: 'Update analytics data'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/commit-and-push.sh <(echo 'Update analytics data') src/analytics.json
 
       - name: Trigger site build
         if: github.ref == 'refs/heads/master'
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             await github.rest.repos.createDispatchEvent({

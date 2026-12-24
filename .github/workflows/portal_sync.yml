@@ -4,8 +4,13 @@ name: Portal Sync
 # getlinks.js on an AF Portal page. Merges that page's links into
 # links_af.json on the portal-sync branch and opens or updates one pull
 # request for review; nothing reaches master without a merge. The Update AF
-# Links issue form (link_update_af.yml) remains as the manual route.
+# Links issue form comes here too, through link_request.yml.
 on:
+  workflow_call:
+    inputs:
+      payload:
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       payload_id:
@@ -17,8 +22,9 @@ on:
         required: false
         default: ''
       source:
-        description: Portal page(s) the links came from, comma-separated (index:... or quicklinks:...)
-        required: true
+        description: Portal page(s) the links came from, comma-separated (index:... or quicklinks:...); checked against the payload if given
+        required: false
+        default: ''
       digest:
         description: Short hash of the payload, for the commit's Payload-Digest trailer
         required: false
@@ -49,12 +55,13 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0   # the build reads file dates from git log
 
       - name: Setup Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
 
@@ -65,7 +72,7 @@ jobs:
         env:
           PAYLOAD: ${{ inputs.payload }}
           PAYLOAD_ID: ${{ inputs.payload_id }}
-          SOURCE: ${{ inputs.source }}
+          EXPECTED: ${{ inputs.source }}
         run: |
           # The worker keeps the packed payload; dispatch inputs are too small for it
           if [[ -n "$PAYLOAD_ID" ]]; then
@@ -75,8 +82,9 @@ jobs:
           [[ -n "$PAYLOAD" ]] || { echo "No payload"; exit 1; }
           printf '%s' "$PAYLOAD" | node scripts/decode-submission.js > /tmp/incoming.json
           # The sources the worker checked have to be the ones inside the payload
-          FOUND=$(jq -r '[.pages[].source] | join(",")' /tmp/incoming.json)
-          [[ "$FOUND" == "$SOURCE" ]] || { echo "Source mismatch: $FOUND vs $SOURCE"; exit 1; }
+          SOURCE=$(jq -r '[.pages[].source] | join(",")' /tmp/incoming.json)
+          [[ -z "$EXPECTED" || "$SOURCE" == "$EXPECTED" ]] || { echo "Source mismatch: $SOURCE vs $EXPECTED"; exit 1; }
+          echo "SOURCE=$SOURCE" >> $GITHUB_ENV
           echo "Decoded $(jq '[.pages[].afpCategorizedLinksDto.links[] | length] | add' /tmp/incoming.json) links from $SOURCE"
 
       - name: Switch to the sync branch
@@ -131,14 +139,14 @@ jobs:
 
       - name: Open an issue for a rejected submission
         if: failure() && steps.guard.outcome == 'failure'
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const fs = require('fs');
             await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              title: `Rejected portal sync from ${{ toJSON(inputs.source) }}`,
+              title: `Rejected portal sync from ${process.env.SOURCE}`,
               body: fs.readFileSync('/tmp/guard.md', 'utf8') + `\n\nRun: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
               labels: ['workflow'],
               assignees: ['dadatuputi'],
@@ -187,7 +195,7 @@ jobs:
       - name: Commit and push
         if: steps.stats.outputs.changed == 'true'
         env:
-          SOURCE: ${{ inputs.source }}
+          GH_TOKEN: ${{ github.token }}
           DIGEST: ${{ inputs.digest }}
           PAYLOAD_ID: ${{ inputs.payload_id }}
         run: |
@@ -197,6 +205,7 @@ jobs:
             Payload-Digest="$DIGEST" Payload-Id="$PAYLOAD_ID" \
             Run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /tmp/commit-msg.txt
           git commit -F /tmp/commit-msg.txt
+          gh auth setup-git
           if [[ -n "${OLD:-}" ]]; then
             git push origin "$OLD:refs/heads/$BRANCH-backup-$GITHUB_RUN_ID" || echo "::warning::No backup branch for $OLD"
           fi
@@ -206,7 +215,6 @@ jobs:
         if: steps.stats.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE: ${{ inputs.source }}
         run: |
           {
             echo "### Submission from \`$SOURCE\`"

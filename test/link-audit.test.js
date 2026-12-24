@@ -9,7 +9,7 @@ import os from 'node:os'
 import path from 'node:path'
 
 import { servedLinks } from '../scripts/served-links.js'
-import { inScope, lookupUrls, sbFindings, vtFlagged, safeBrowsing, virusTotal, virusTotalPass, verdict } from '../scripts/scan-reputation.js'
+import { inScope, sbFindings, vtFlagged, safeBrowsing, virusTotal, virusTotalPass, verdict } from '../scripts/scan-reputation.js'
 
 function fixture() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aflink-links-'))
@@ -59,23 +59,19 @@ test('reputation scan covers everything outside .mil/.gov, .edu included', () =>
   assert.ok(!inScope('(unparseable URL)'))
 })
 
-test('lookups include each host root once', () => {
-  const urls = lookupUrls([
-    { url: 'https://a.com/x', host: 'a.com' },
-    { url: 'https://a.com/y', host: 'a.com' },
-  ])
-  assert.deepEqual(urls, ['https://a.com/x', 'https://a.com/', 'https://a.com/y'])
-})
-
-test('a host-root Safe Browsing match flags every link on that host', () => {
+test('a Safe Browsing threat flags every link it covers, or stands alone', () => {
   const links = [
-    { title: 'X', url: 'https://a.com/x', host: 'a.com' },
+    { title: 'X', url: 'https://www.a.com/x/1?q=2', host: 'www.a.com' },
     { title: 'Y', url: 'https://a.com/y', host: 'a.com' },
-    { title: 'Z', url: 'https://b.com/', host: 'b.com' },
+    { title: 'Z', url: 'https://nota.com/', host: 'nota.com' },
   ]
-  const found = sbFindings(links, [{ threatType: 'MALWARE', threat: { url: 'https://a.com/' } }])
-  assert.deepEqual(found.map(f => f.title), ['X', 'Y'])
-  assert.equal(found[0].verdict, 'MALWARE')
+  const flagged = url => sbFindings(links, [{ url, threatTypes: ['MALWARE'] }]).map(f => f.title)
+  for (const url of ['a.com/', 'https://a.com/', 'http://a.com']) assert.deepEqual(flagged(url), ['X', 'Y'], url)
+  assert.deepEqual(flagged('www.a.com/x/'), ['X'])
+  assert.deepEqual(flagged('https://www.a.com/x/1?q=2'), ['X'])
+  assert.deepEqual(flagged('https://elsewhere.com/'), ['https://elsewhere.com/'])
+  const twice = sbFindings(links, [{ url: 'a.com/', threatTypes: ['MALWARE', 'SOCIAL_ENGINEERING'] }, { url: 'a.com/y', threatTypes: ['MALWARE'] }])
+  assert.deepEqual(twice.map(f => f.verdict), ['MALWARE, SOCIAL_ENGINEERING', 'MALWARE, SOCIAL_ENGINEERING'])
 })
 
 test('VirusTotal needs two engines to agree', () => {
@@ -92,14 +88,18 @@ test('API clients send the documented request shapes', async () => {
     if (url.includes('safebrowsing')) return new Response('{}')
     return new Response(JSON.stringify({ data: { attributes: { last_analysis_stats: { malicious: 2, suspicious: 0 } } } }))
   }
-  assert.deepEqual(await safeBrowsing(['https://a.com/'], 'K'), [])
-  const sb = JSON.parse(calls[0].opts.body)
-  assert.match(calls[0].url, /\/v4\/threatMatches:find\?key=K$/)
-  assert.deepEqual(sb.threatInfo.threatEntries, [{ url: 'https://a.com/' }])
+  const urls = Array.from({ length: 21 }, (_, i) => `https://a.com/${i}?x=1&y=2`)
+  assert.deepEqual(await safeBrowsing([...urls, urls[0]], 'K'), [])
+  const sent = calls.splice(0).map(c => ({ ...c, url: new URL(c.url) }))
+  assert.equal(sent.length, 2)
+  assert.equal(sent[0].url.pathname, '/v5/urls:search')
+  assert.equal(sent[0].url.searchParams.get('alt'), 'json')
+  assert.deepEqual(sent.flatMap(c => c.url.searchParams.getAll('urls')), urls)
+  assert.equal(sent[0].opts.headers['x-goog-api-key'], 'K')
 
   assert.deepEqual(await virusTotal('a.com', 'V'), { malicious: 2, suspicious: 0 })
-  assert.equal(calls[1].url, 'https://www.virustotal.com/api/v3/domains/a.com')
-  assert.equal(calls[1].opts.headers['x-apikey'], 'V')
+  assert.equal(calls[0].url, 'https://www.virustotal.com/api/v3/domains/a.com')
+  assert.equal(calls[0].opts.headers['x-apikey'], 'V')
 })
 
 test('VirusTotal rate limiting waits and retries once', async () => {

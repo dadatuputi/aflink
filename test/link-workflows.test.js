@@ -1,46 +1,73 @@
-// The workflows that commit to master share one queue, and edit the link
-// files through scripts/jq-in-place.sh.
+// The workflows that commit to master share one queue, hold no more access than
+// they need, and act on a link request only once it is approved and checked.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { spawnSync } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import { gzipSync } from 'node:zlib'
 
 import { decodeSubmission } from '../scripts/decode-submission.js'
 import { issueField } from '../scripts/issue-fields.js'
 import { isWebUrl } from '../scripts/is-web-url.js'
-import { keepMilOnly } from '../scripts/keep-mil-only.js'
 
 const workflow = name => fs.readFileSync(`.github/workflows/${name}.yml`, 'utf8')
 
-for (const name of ['link_add', 'link_override', 'link_delete', 'link_update_af', 'analytics', 'domain_check']) {
-  test(`${name} waits its turn to commit and starts from the tip of master`, () => {
-    const text = workflow(name)
-    assert.match(text, /^concurrency:\n {2}group: master-commits\n {2}queue: max$/m)
-    assert.match(text, /uses: actions\/checkout@v\d+\n\s+with:\n\s+ref: /)
-  })
-}
+const all = fs.readdirSync('.github/workflows').filter(f => f.endsWith('.yml'))
 
-const edit = (file, ...args) => spawnSync('scripts/jq-in-place.sh', [file, ...args], { encoding: 'utf8' })
-
-test('jq-in-place.sh edits a file, and leaves it alone when jq fails', t => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jq-in-place-'))
-  t.after(() => fs.rmSync(dir, { recursive: true }))
-  const file = path.join(dir, 'links.json')
-  fs.writeFileSync(file, '{"OTHER": []}')
-
-  assert.equal(edit(file, '--arg', 'T', 'A "quoted" title', '.OTHER += [{title: $T}]').status, 0)
-  assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), { OTHER: [{ title: 'A "quoted" title' }] })
-
-  const before = fs.readFileSync(file, 'utf8')
-  assert.notEqual(edit(file, '.OTHER | nonsense').status, 0)
-  assert.equal(fs.readFileSync(file, 'utf8'), before)
+test('every workflow that commits to master waits its turn', () => {
+  const committing = all.filter(f => /commit-and-push\.sh/.test(workflow(f.slice(0, -4))))
+  assert.ok(committing.length >= 4)
+  for (const file of committing) {
+    const text = workflow(file.slice(0, -4))
+    assert.match(text, /concurrency:\n +group: master-commits\n +queue: max\n/, file)
+    assert.match(text, /uses: actions\/checkout@\S+ # v\S+\n +with:\n +ref: /, file)
+  }
 })
 
-test('only an issue closed as completed approves its request', () => {
-  assert.match(workflow('issue_closure'), /const approved = stateReason === 'completed'/)
+test('every workflow says what its token may do, and pins its actions to a commit', () => {
+  for (const file of all) {
+    const text = workflow(file.slice(0, -4))
+    assert.match(text, /^permissions:/m, file)
+    for (const [, use] of text.matchAll(/uses: (\S+)/g)) {
+      if (!use.startsWith('./')) assert.match(use, /@[0-9a-f]{40}$/, `${file}: ${use}`)
+    }
+  }
+})
+
+test('a link request is approved, scanned and tested before it is committed', () => {
+  const text = workflow('link_request')
+  assert.match(text, /if \(reason !== 'completed'\) return refuse/)
+  assert.match(text, /\['admin', 'write'\]\.includes\(data\.permission\)/)
+  const at = ['getCollaboratorPermissionLevel', 'scripts/link-request.js "$REQUEST"', 'node scripts/scan-reputation.js', 'name: Stop on a flagged link', 'npm run dev:build && npm test', 'scripts/commit-and-push.sh'].map(s => text.indexOf(s))
+  assert.ok(at.every((n, i) => n > (at[i - 1] ?? 0)), `out of order: ${at}`)
+})
+
+test('commit-and-push.sh commits on master only', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'commit-and-push-'))
+  t.after(() => fs.rmSync(dir, { recursive: true }))
+  const git = (...args) => execFileSync('git', ['-C', `${dir}/work`, '-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { encoding: 'utf8' }).trim()
+  fs.mkdirSync(`${dir}/bin`)
+  fs.writeFileSync(`${dir}/bin/gh`, '#!/bin/sh\n', { mode: 0o755 })   // stands in for `gh auth setup-git`
+  execFileSync('git', ['init', '-q', '--bare', '-b', 'master', `${dir}/remote.git`])
+  execFileSync('git', ['init', '-q', '-b', 'master', `${dir}/work`])
+  git('remote', 'add', 'origin', `${dir}/remote.git`)
+  fs.writeFileSync(`${dir}/message`, 'Bot data\n')
+  const commit = value => {
+    fs.writeFileSync(`${dir}/work/data.json`, value)
+    execFileSync(path.resolve('scripts/commit-and-push.sh'), [`${dir}/message`, 'data.json'], { cwd: `${dir}/work`, env: { ...process.env, PATH: `${dir}/bin:${process.env.PATH}` }, stdio: 'pipe' })
+    return git('ls-remote', 'origin', 'master').split('\t')[0]
+  }
+  git('commit', '-q', '--allow-empty', '-m', 'start')
+  git('push', '-q', 'origin', 'master')
+  const pushed = commit('1')
+  assert.equal(pushed, git('rev-parse', 'HEAD'))
+  assert.equal(git('log', '-1', '--format=%an'), 'github-actions[bot]')
+
+  git('checkout', '-q', '-b', 'feature')
+  git('commit', '-q', '--allow-empty', '-m', 'unreviewed')
+  assert.equal(commit('2'), pushed)
 })
 
 test('a failure before a pipe fails the step', () => {
@@ -66,15 +93,6 @@ test('an issue-form submission is checked like a direct one', () => {
   assert.throws(() => decodeSubmission(pack({ pad: ' '.repeat(9 * 1024 * 1024) })))
 })
 
-test('retitling a link keeps the .mil only mark its old title carried', () => {
-  const links = [{ contentId: 'a', title: 'Foo (.mil only)' }, { contentId: 'b', title: 'Bar' }, { contentId: 'c', title: 'Baz [.mil only]' }]
-  const descriptions = { a: { summary: 'S' }, c: { milOnly: false } }
-  assert.equal(keepMilOnly(links, descriptions, 'a'), true)
-  assert.deepEqual(descriptions.a, { summary: 'S', milOnly: true })
-  assert.equal(keepMilOnly(links, descriptions, 'b'), false)
-  assert.equal(keepMilOnly(links, descriptions, 'c'), false)
-})
-
 test('a field left blank reads as empty, not as the next header', () => {
   const body = '### New Link Title\n\n### New Link URL\n\nhttps://example.mil'
   assert.equal(issueField(body, 'New Link Title'), '')
@@ -91,11 +109,3 @@ test('the deploy runs the tests on the site it is about to publish', () => {
   const at = ['run: npm run build', 'run: npm test', 'actions/upload-pages-artifact@', 'actions/deploy-pages@'].map(s => text.indexOf(s))
   assert.ok(at.every((n, i) => n > (at[i - 1] ?? 0)), `out of order: ${at}`)
 })
-
-for (const name of ['link_add', 'link_override', 'link_delete', 'link_update_af']) {
-  test(`${name} runs the tests before it commits`, () => {
-    const text = workflow(name)
-    const at = text.search(/npm run dev:build && npm test/)
-    assert.ok(at > 0 && at < text.indexOf('uses: EndBug/add-and-commit@'))
-  })
-}

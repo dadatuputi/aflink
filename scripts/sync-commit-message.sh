@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Print the commit message for an AF Portal sync (portal_sync.yml,
-# link_update_af.yml): the counts from af-import-stats.js in the subject, and
-# one Portal-Source trailer per page, then any further trailers given.
+# Print the commit message for an AF Portal sync (portal_sync.yml):
+# the counts from af-import-stats.js in the subject, and one Portal-Source trailer per page, then any further trailers given.
 #
 #   sync-commit-message.sh STATS_FILE SOURCES [Key=value ...]
 #
