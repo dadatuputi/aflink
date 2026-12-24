@@ -2,8 +2,8 @@
 // Usage: node scripts/af-import-stats.js <old.json> <new.json>
 import fs from 'fs';
 
-// Output is interpolated into a JS template literal in the workflow's issue
-// comment; backticks or ${ in link titles would break out of it
+// The output goes in a code block in the pull request, which a backtick in a
+// link title could close
 const say = s => console.log(s.replace(/[`$]/g, "'"));
 
 const flatten = file => {

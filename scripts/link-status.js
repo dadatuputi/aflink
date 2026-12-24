@@ -1,9 +1,9 @@
 // Lifecycle of a link the portal no longer lists, or whose domain is gone.
 //   deprecatedSince — the sync found no portal page that lists it any more
 //                     (stored on the link by scripts/af-merge.js). The link
-//                     stays, looking like any other, with an (i) saying when
-//                     the portal dropped it: many such links still work and
-//                     are still wanted. It leaves only when its domain dies
+//                     stays, looking like any other; its details dialog says
+//                     when the portal dropped it. Many such links still work
+//                     and are still wanted. It leaves only when its domain dies
 //                     or someone asks for its removal.
 //   dead since      — its domain stopped existing in public DNS for STRIKES
 //                     weekly runs (link_health.json, scripts/check-domains.js).

@@ -7,8 +7,8 @@
 // A-Z, the quick-link category pages) lists its own subset, and getlinks.js
 // submits one page at a time. So a submission only speaks for its own page.
 // Every link records the pages that list it in `sources`; a link no page lists
-// any more is kept and stamped `deprecatedSince`, which the page shows as an
-// (i) note (see scripts/link-status.js). `--retire` is for a page the portal
+// any more is kept and stamped `deprecatedSince`, which its details dialog
+// shows (see scripts/link-status.js). `--retire` is for a page the portal
 // has removed: its links lose that source as if it were submitted empty.
 import fs from 'fs';
 import { fileURLToPath } from 'url';
