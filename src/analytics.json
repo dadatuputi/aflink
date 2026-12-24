@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-24T16:28:06.687Z",
+  "generated": "2026-12-24T21:34:53.545Z",
   "daily": [
     {
       "date": "20251224",
@@ -1828,15 +1828,15 @@
     },
     {
       "date": "20261224",
-      "users": 20,
-      "pageviews": 29
+      "users": 66,
+      "pageviews": 92
     }
   ],
   "ranges": {
     "30": {
       "totals": {
-        "users": 57919,
-        "pageviews": 266460,
+        "users": 57965,
+        "pageviews": 266523,
         "linkClicks": 30668
       },
       "topLinks": [
@@ -2091,8 +2091,8 @@
     },
     "90": {
       "totals": {
-        "users": 213622,
-        "pageviews": 927360,
+        "users": 213668,
+        "pageviews": 927423,
         "linkClicks": 104837
       },
       "topLinks": [
@@ -2347,8 +2347,8 @@
     },
     "365": {
       "totals": {
-        "users": 1012605,
-        "pageviews": 4425021,
+        "users": 1012651,
+        "pageviews": 4425084,
         "linkClicks": 175942
       },
       "topLinks": [
