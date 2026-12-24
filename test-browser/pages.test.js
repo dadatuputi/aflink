@@ -150,6 +150,31 @@ onPage('every tutorial screenshot is described', { path: '/tutorial/' }, async p
   assert.deepEqual(alts.filter(alt => alt.length < 20), [])
 })
 
+for (const colorScheme of ['light', 'dark']) {
+  onPage(`${colorScheme}: the tutorial loads its own theme's screenshots, without moving the page`, { path: null, colorScheme, serviceWorkers: 'block' }, async (page, site) => {
+    const requested = []
+    page.on('request', r => { if (r.url().includes('/img/')) requested.push(new URL(r.url()).pathname) })
+    // Until the images arrive, only their width and height hold their place
+    let release
+    const held = new Promise(resolve => { release = resolve })
+    await page.route('**/img/*', async route => { await held; await route.continue() })
+    await page.goto(site.url + '/tutorial/', { waitUntil: 'domcontentloaded' })
+    const height = () => page.evaluate(() => document.documentElement.scrollHeight)
+    const before = await height()
+    release()
+    const shown = page.locator('main img:visible')
+    assert.equal(await shown.count(), 6)
+    for (const img of await shown.all()) {
+      await img.scrollIntoViewIfNeeded()
+      await img.evaluate(i => i.decode())
+      assert.ok(await img.evaluate(i => i.naturalWidth === Number(i.getAttribute('width')) && i.naturalHeight === Number(i.getAttribute('height'))))
+    }
+    assert.equal(await height(), before)
+    assert.equal(requested.length, 6)
+    assert.deepEqual(requested.filter(url => url.endsWith('-dark.png') !== (colorScheme === 'dark')), [])
+  })
+}
+
 onPage('Open in the details dialog reports the row\'s category', {}, async page => {
   await page.evaluate(() => {
     window.sent = []

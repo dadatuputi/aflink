@@ -978,11 +978,8 @@ section[id] {
   color: var(--band-sage-ink);
 }
 
-/* Themed images (the tutorial screenshots): the build inlines a light and a
-   dark copy (see the base64me filter's `themed` option in updater.js) and
-   these rules show the one matching the theme, on the same OS-preference and
-   explicit-override terms as the rest of the page. !important because the
-   images also carry Bootstrap's .d-block, which is !important itself. */
+/* The tutorial screenshots come in a light and a dark copy; show the one that
+   matches the theme. !important because Bootstrap's .d-block is too. */
 .theme-img-dark {
   display: none !important;
 }
