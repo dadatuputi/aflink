@@ -6,8 +6,7 @@
 //
 // The list is assembled by scripts/assemble-links.js, the same code updater.js
 // uses for the site, and written in the links.json shape the worker reads, cut
-// down to the fields it uses. It needs no npm install: Workers Builds runs
-// `cd search_worker && npx wrangler deploy` on a fresh checkout.
+// down to the fields it uses. It needs no installed packages.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'

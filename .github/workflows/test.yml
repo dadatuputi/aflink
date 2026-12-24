@@ -52,6 +52,9 @@ jobs:
         run: npm run dev:build
       - name: Run tests
         run: npm test
+      - name: Check the search worker bundles
+        # What Workers Builds deploys, short of the upload
+        run: npm run check -w search_worker
 
   browsers:
     name: getlinks.js in Chromium and Firefox

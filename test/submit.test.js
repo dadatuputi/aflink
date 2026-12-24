@@ -213,11 +213,43 @@ test('rate limits count only submissions that started a run', async () => {
 
 test('guard: an existing link may not move to a non-official domain', () => {
   const before = { afpCategorizedLinksDto: { links: { A: [link('1'), link('2', { link: 'https://www.ups.com/track' })] } } }
-  const moved = { afpCategorizedLinksDto: { links: { A: [link('1', { link: 'https://mypay-login.example.com' }), link('2', { link: 'https://www.ups.com/other' }), link('3', { link: 'https://new.example.com' })] } } }
+  const moved = { afpCategorizedLinksDto: { links: { A: [link('1', { link: 'https://mypay-login.example.com' }), link('2', { link: 'https://www.ups.com/other' }), link('3', { title: 'New Site', link: 'https://new.example.com' })] } } }
   const offending = offendingChanges(before, moved)
   assert.deepEqual(offending.map(o => o.host), ['mypay-login.example.com'])
   // a move between official hosts, or to an allowlisted one, is fine
   const allowed = JSON.parse(fs.readFileSync('src/links/links_trust_allow.json')).allowed[0].host
   const fine = { afpCategorizedLinksDto: { links: { A: [link('1', { link: 'https://mypay2.dfas.mil' }), link('2', { link: `https://${allowed}/x` })] } } }
   assert.deepEqual(offendingChanges(before, fine), [])
+})
+
+test('guard: a new link on a non-official domain may not take an existing title', () => {
+  const data = links => ({ afpCategorizedLinksDto: { links: { A: links } } })
+  const before = data([link('1'), link('2', { title: 'Parcel Tracker', link: 'https://parcels.example.com/a' })])
+  const hosts = added => offendingChanges(before, data([...before.afpCategorizedLinksDto.links.A, ...added])).map(o => o.host)
+  // same title, whatever its case, spacing and punctuation
+  for (const title of ['myPay', 'MYPAY', ' my-Pay ', 'my\u200bPay.']) {
+    assert.deepEqual(hosts([link('3', { title, link: 'https://mypay.example.com' })]), ['mypay.example.com'], title)
+  }
+  // a different title, an official host, and the host the title already uses are fine
+  assert.deepEqual(hosts([
+    link('4', { title: 'myPay Guide', link: 'https://new.example.com' }),
+    link('5', { link: 'https://mypay2.dfas.mil' }),
+    link('6', { title: 'Parcel Tracker', link: 'https://parcels.example.com/b' }),
+    link('7', { title: '???', link: 'https://new.example.com' }),
+  ]), [])
+})
+
+test('guard: renaming a link on a non-official domain may not take an existing title either', () => {
+  const data = links => ({ afpCategorizedLinksDto: { links: { A: links } } })
+  const evil = title => link('9', { title, link: 'https://evil.example.com' })
+  assert.equal(offendingChanges(data([link('1'), evil('Foo')]), data([link('1'), evil('myPay')])).length, 1)
+  // the real link renamed first, on the branch: caught against master
+  assert.equal(offendingChanges(data([link('1')]), data([link('1', { title: 'myPay old' }), evil('myPay')])).length, 1)
+  assert.match(fs.readFileSync('.github/workflows/portal_sync.yml', 'utf8'), /git show origin\/master:src\/links\/links_af\.json/)
+})
+
+test('contact details in angle brackets go without taking the description along', () => {
+  const describe = description => sanitize(payload({ A: [link('1', { description })] })).pages[0].links.A[0].description
+  assert.equal(describe('Moves cargo for the force. Please contact the help desk <help@example.mil> for access.'), 'Moves cargo for the force.')
+  assert.equal(describe('Moves <b>cargo</b> for the force.'), undefined)
 })

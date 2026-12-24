@@ -10,7 +10,8 @@
 # the us.aflink/* namespace. The private key is the MCP_REGISTRY_KEY secret of
 # the mcp-registry-publish environment; restrict that environment to master,
 # since the key can publish any us.aflink/* server. Publishing a version already in the
-# Registry fails, so bump "version" in server.json (and SERVER_VERSION in
+# Registry fails, so bump "version" in server.json (and in
+# src/.well-known/ai-catalog.json, and SERVER_VERSION in
 # search_worker/src/mcp.js) for each new listing.
 name: Publish MCP server
 
@@ -40,6 +41,9 @@ jobs:
         with:
           node-version: 24
 
+      - name: Install Dependencies
+        run: npm ci
+
       - name: Test the MCP endpoint and server.json
         run: |
           node search_worker/build-links.js
@@ -54,11 +58,14 @@ jobs:
           reply="$(curl --fail --silent --show-error -X POST "$url" \
             -H 'content-type: application/json' \
             -H 'accept: application/json, text/event-stream' \
-            -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"aflink-publish-check","version":"1"}}}')"
+            -H 'mcp-protocol-version: 2026-07-28' \
+            -H 'mcp-method: server/discover' \
+            -d '{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"aflink-publish-check","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}}')"
+          info="$(echo "$reply" | jq '.result._meta["io.modelcontextprotocol/serverInfo"]')"
           echo "$reply" | jq .
-          [ "$(echo "$reply" | jq -r '.result.serverInfo.name')" = "$name" ] \
+          [ "$(echo "$info" | jq -r '.name')" = "$name" ] \
             || { echo "::error::$url does not answer as $name; wait for the worker build to deploy first"; exit 1; }
-          [ "$(echo "$reply" | jq -r '.result.serverInfo.version')" = "$version" ] \
+          [ "$(echo "$info" | jq -r '.version')" = "$version" ] \
             || { echo "::error::$url is not serving version $version; wait for the worker build to deploy first"; exit 1; }
 
       - name: Check aflink.us serves the public key

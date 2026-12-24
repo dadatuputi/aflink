@@ -93,7 +93,8 @@ test('the worker carries milOnly into search results', async () => {
     headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'search_links', arguments: { query: 'mil only' } } }),
   }), {})
-  const { result } = await res.json()
+  // An event stream with one message
+  const { result } = JSON.parse((await res.text()).match(/^data: (.*)$/m)[1])
   assert.deepEqual(result.structuredContent.results.map(r => [r.title, r.milOnly]), [['LeaveWeb Direct Link', true]])
   assert.match(result.content[0].text, /\.mil network only/)
 })

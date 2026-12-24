@@ -121,9 +121,9 @@ export function sanitize(body) {
       if (typeof item.lastModified === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.lastModified)) clean.lastModified = item.lastModified
       // Plain text only: the page renders it as text, but keep markup out of the data
       // and no contact info
-      if (typeof item.description === 'string' && item.description.trim() && item.description.length <= LIMITS.description && !/[<>]/.test(item.description)) {
+      if (typeof item.description === 'string' && item.description.trim() && item.description.length <= LIMITS.description) {
         const description = stripContactInfo(item.description)
-        if (description) clean.description = description
+        if (description && !/[<>]/.test(description)) clean.description = description
       }
       pageCount++
       return [clean]

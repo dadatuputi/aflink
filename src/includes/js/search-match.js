@@ -90,12 +90,26 @@
   // matched the summary or description, which is when the page shows a
   // snippet. score ranks matches, higher first (see RANK).
   function matchLink(link, words) {
-    var title = normalize(link.title);
-    var url = normalize(String(link.url == null ? "" : link.url).replace(/^https?:\/\//, "")).norm;
-    var cat = normalize(link.category).norm;
-    var mil = link.milOnly ? MIL_TAG : null;
-    var text = normalize(String(link.summary == null ? "" : link.summary) + " " +
-      String(link.description == null ? "" : link.description));
+    return matchPrepared(prepareLink(link), words);
+  }
+
+  // The normalized text of a link, for matchPrepared. Prepare a link once to
+  // match it against many queries.
+  function prepareLink(link) {
+    return {
+      title: normalize(link.title),
+      url: normalize(String(link.url == null ? "" : link.url).replace(/^https?:\/\//, "")).norm,
+      cat: normalize(link.category).norm,
+      mil: link.milOnly ? MIL_TAG : null,
+      text: normalize(String(link.summary == null ? "" : link.summary) + " " +
+        String(link.description == null ? "" : link.description))
+    };
+  }
+
+  // matchLink for a link from prepareLink
+  function matchPrepared(prepared, words) {
+    var title = prepared.title, url = prepared.url, cat = prepared.cat;
+    var mil = prepared.mil, text = prepared.text;
     var ranges = [];
     var inText = false;
     var score = 0;
@@ -224,6 +238,8 @@
     normalize: normalize,
     parseQuery: parseQuery,
     matchLink: matchLink,
+    prepareLink: prepareLink,
+    matchPrepared: matchPrepared,
     matchRanges: matchRanges,
     RANK: RANK,
     snippet: snippet,

@@ -12,14 +12,16 @@
 // See search_worker/README.md before changing either.
 import '../../src/includes/js/search-match.js'
 import { handleSubmit, handleSubmission } from './submit.js'
-import { handleMcp, handleServerCard } from './mcp.js'
+import { createMcp } from './mcp.js'
 // Written by build-links.js before every deploy (wrangler's build command)
 import bundledLinks from './links.generated.js'
 
-const { parseQuery, matchLink, UNOFFICIAL_CATEGORY } = globalThis.AflinkSearch
+const { parseQuery, prepareLink, matchPrepared, UNOFFICIAL_CATEGORY } = globalThis.AflinkSearch
 
 // Browsers show around ten suggestions; the rest is payload nobody reads.
 const MAX_SUGGESTIONS = 20
+// A longer term gets no suggestions
+const MAX_TERM_LENGTH = 200
 // Zero-width space separating the title from the category in a suggestion
 const HIDDEN_SPACE = '​'
 
@@ -43,21 +45,23 @@ function to_entries(linksData) {
 
 // The page also searches each link's summary and description, so a
 // suggestion can come from them too; both ride along from links.json, as
-// does milOnly, which the page searches as "mil only"
+// does milOnly, which the page searches as "mil only". `prepared` is the text
+// matching reads, normalized once here rather than on every request.
 function entry(link, cat) {
-  return { title: link.title, link: link.link, cat, summary: link.summary || '', description: link.description || '', milOnly: !!link.milOnly }
+  const { title, link: url, summary = '', description = '' } = link
+  const milOnly = !!link.milOnly
+  return { title, link: url, cat, summary, milOnly, prepared: prepareLink({ title, url, category: cat, summary, description, milOnly }) }
 }
-
 
 // Same matching and order as the page: best score first, ties in page order
 function search(links, term, max = MAX_SUGGESTIONS) {
   const words = parseQuery(term)
-  // matchLink matches everything on no words, as an empty search box should
+  // matchPrepared matches everything on no words, as an empty search box should
   if (!words.length) return []
   const hits = []
 
   links.forEach((link, i) => {
-    const { matched, score } = matchLink({ title: link.title, url: link.link, category: link.cat, summary: link.summary, description: link.description, milOnly: link.milOnly }, words)
+    const { matched, score } = matchPrepared(link.prepared, words)
     if (matched) hits.push({ link, score, i })
   })
 
@@ -65,7 +69,7 @@ function search(links, term, max = MAX_SUGGESTIONS) {
   return hits.slice(0, max).map(h => h.link)
 }
 
-async function handleRequest(request, env, links) {
+async function handleRequest(request, env, { links, handleMcp }) {
   try {
     const { pathname } = new URL(request.url);
 
@@ -79,10 +83,7 @@ async function handleRequest(request, env, links) {
 
     // Public, read-only MCP server over the same links and matching; see mcp.js
     if (pathname === "/mcp") {
-      return await handleMcp(request, env, { search, links });
-    }
-    if (pathname === "/mcp/server-card") {
-      return handleServerCard(request);
+      return await handleMcp(request);
     }
 
     if (pathname.startsWith("/search")) {
@@ -95,17 +96,16 @@ async function handleRequest(request, env, links) {
       }
       let term;
       try {
-        term = decodeURIComponent(raw).toLowerCase();
+        term = decodeURIComponent(raw);
       } catch (e) {
         return new Response("Malformed search term", { status: 400 });
       }
 
-      const results = search(links, term)
-
-      console.log('responding with results for ' + term)
+      const results = term.length > MAX_TERM_LENGTH ? [] : search(links, term)
 
       // Compose suggestions with a hidden space for the page javascript to parse
       let suggestions = results.map(result => `${result.title}${HIDDEN_SPACE} {${result.cat}}`)
+      // The term goes back exactly as sent: Chrome drops a response whose echo differs
       return new Response(JSON.stringify([term, suggestions]), {
         status: 200,
         headers: {
@@ -118,7 +118,7 @@ async function handleRequest(request, env, links) {
       });
     }
   } catch(e) {
-    console.log(e)
+    console.error(e)
     return new Response("Internal error", { status: 500 })
   }
 }
@@ -126,9 +126,10 @@ async function handleRequest(request, env, links) {
 // A worker over a given links.json-shaped list; tests build their own
 export function createWorker(linksData) {
   const links = to_entries(linksData)
+  const handleMcp = createMcp({ search, links })
   return {
     async fetch(request, env) {
-      return handleRequest(request, env, links);
+      return handleRequest(request, env, { links, handleMcp });
     },
   };
 }
