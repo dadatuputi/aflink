@@ -91,9 +91,6 @@ html.bg-spice-brown(lang='en')
       em Anonymized aggregates from Google Analytics, refreshed nightly.
 
   script(data-ours=ours)
-    if isDev
-      include includes/js/analytics.js
-    else
-      include:uglify-js includes/js/analytics.js
+    include includes/js/analytics.js
 
   include includes/foot.pug

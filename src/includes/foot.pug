@@ -1,13 +1,7 @@
 script(data-ours=ours)
-  if isDev
-    include js/menu.js
-  else
-    include:uglify-js js/menu.js
+  include js/menu.js
 script(data-ours=ours)
-  if isDev
-    include js/theme-toggle.js
-  else
-    include:uglify-js js/theme-toggle.js
+  include js/theme-toggle.js
 //- PWA: offline support via network-first service worker (see src/sw.js)
 script(data-ours=ours).
   if ('serviceWorker' in navigator) {

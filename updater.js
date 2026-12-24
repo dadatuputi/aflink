@@ -190,7 +190,6 @@ const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '
             sync_tooltip,
             hasAnalytics: !!analytics,
             announcements,
-            isDev: environment !== 'production'
         })
         fs.writeFileSync(path.resolve(outputDir, "index.html"), addCsp(pageHome))
         console.log("Wrote homepage")
@@ -205,8 +204,7 @@ const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '
         const pageTutorial = pug.renderFile(path.resolve(srcDir, "tutorial.pug"), {
             ...options,
             imageSize,
-            isDev: environment !== 'production'
-         })
+        })
         const tutorialDir = path.resolve(outputDir, "tutorial")
         fs.mkdirSync(tutorialDir, { recursive: true });
         fs.writeFileSync(path.resolve(tutorialDir, "index.html"), addCsp(pageTutorial))
@@ -219,7 +217,6 @@ const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '
             ...options,
             overrideEvents: [...overrideEvents].sort((a, b) => b.timestamp - a.timestamp), // newest first
             override_date,
-            isDev: environment !== 'production'
         })
         const overridesDir = path.resolve(outputDir, "overrides")
         fs.mkdirSync(overridesDir, { recursive: true });
@@ -233,7 +230,6 @@ const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '
                 analytics,
                 analytics_date: formatDate(new Date(analytics.generated)),
                 analytics_utc: new Date(analytics.generated).toISOString().replace('T', ' ').slice(0, 16) + ' UTC',
-                isDev: environment !== 'production'
             })
             const analyticsDir = path.resolve(outputDir, "analytics")
             fs.mkdirSync(analyticsDir, { recursive: true });
