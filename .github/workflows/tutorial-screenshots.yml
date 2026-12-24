@@ -28,8 +28,7 @@ on:
         default: https://aflink.us
 
 permissions:
-  contents: write
-  actions: write   # to start the site build: pushes made here don't trigger it
+  contents: read
 
 concurrency:
   group: tutorial-screenshots-${{ github.ref }}
@@ -42,10 +41,13 @@ jobs:
   capture:
     runs-on: windows-latest
     timeout-minutes: 30
+    outputs:
+      captured: ${{ steps.plan.outputs.gif == 'true' || steps.plan.outputs.only != 'none' }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0   # to find when each image was last rendered
+          persist-credentials: false
       - name: Plan
         id: plan
         shell: bash
@@ -73,7 +75,7 @@ jobs:
           echo "gif=$gif screenshots=$only"
           echo "gif=$gif" >> "$GITHUB_OUTPUT"
           echo "only=$only" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         if: steps.plan.outputs.gif == 'true' || steps.plan.outputs.only != 'none'
         with:
           python-version: "3.13"
@@ -100,23 +102,45 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Upload debug output
         if: always() && hashFiles('tutorial-debug/**') != ''
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tutorial-debug
           path: tutorial-debug
-      - name: Commit screenshots
-        shell: bash
+      - name: Upload the images
+        if: steps.plan.outputs.gif == 'true' || steps.plan.outputs.only != 'none'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: images
+          include-hidden-files: true   # .github/demo.gif
+          path: |
+            src/includes/img
+            .github/demo.gif
+            scripts/tutorial-screenshots/browsers.json
+
+  # The capture runs browsers and Python packages, so it never holds a token
+  # that can write; this job only commits what it made
+  commit:
+    needs: capture
+    if: needs.capture.outputs.captured == 'true' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write   # commit to master and start the deploy
+    concurrency:
+      group: master-commits
+      queue: max
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: images
+      - name: Commit the images and start the deploy
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/includes/img .github/demo.gif
-          [ -f scripts/tutorial-screenshots/browsers.json ] && git add scripts/tutorial-screenshots/browsers.json
-          git diff --cached --quiet && { echo "No changes"; exit 0; }
-          git commit -m "Update tutorial screenshots"
-          git pull --rebase origin "${{ github.ref_name }}"
-          git push
-          if [ "${{ github.ref_name }}" = "${{ github.event.repository.default_branch }}" ]; then
-            gh workflow run build.yml --ref "${{ github.ref_name }}"
-          fi
+          before=$(git rev-parse HEAD)
+          scripts/commit-and-push.sh <(echo 'Update tutorial screenshots') src/includes/img .github/demo.gif scripts/tutorial-screenshots/browsers.json
+          [[ "$(git rev-parse HEAD)" == "$before" ]] || gh api "repos/$GITHUB_REPOSITORY/dispatches" -f event_type=build

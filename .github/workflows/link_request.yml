@@ -1,0 +1,216 @@
+name: Link Request
+
+# An issue form request is approved by closing its issue as completed. This
+# checks who closed it, applies the request to src/links/, tests the result,
+# commits it to master and starts the deploy. Issue text never reaches a shell
+# or a script template: scripts read it from the environment.
+on:
+  issues:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  authorize:
+    name: Check the approval
+    if: contains(github.event.issue.labels.*.name, 'workflow')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write   # say why a request was not acted on
+    outputs:
+      request: ${{ steps.check.outputs.request }}
+    steps:
+      - name: Check who closed the issue, and how
+        id: check
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const issue = { ...context.repo, issue_number: context.issue.number };
+            const { state_reason: reason, labels } = context.payload.issue;
+            const user = context.payload.sender.login;
+            const refuse = why => github.rest.issues.createComment({ ...issue, body: `🚫 **Action not taken.** ${why}` });
+
+            // Only "completed" approves; "not planned" and "duplicate" do not
+            if (reason !== 'completed') return refuse(`This issue was closed as "${String(reason).replace('_', ' ')}".`);
+
+            const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ ...context.repo, username: user });
+            if (!['admin', 'write'].includes(data.permission)) {
+              return refuse(`@${user} closed this issue, but only a maintainer can approve a link request. To go ahead, a maintainer reopens the issue and closes it again.`);
+            }
+
+            // One request per issue: the first label that names one wins
+            const requests = { 'add link': 'add', 'override link': 'override', 'update af links': 'sync', 'delete link': 'delete' };
+            const names = labels.map(l => l.name);
+            const label = Object.keys(requests).find(l => names.includes(l));
+            if (label) core.setOutput('request', requests[label]);
+            else core.notice('No link request label on this issue');
+
+  apply:
+    name: Apply the request
+    needs: authorize
+    if: contains(fromJSON('["add", "override", "delete"]'), needs.authorize.outputs.request)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write   # commit to master and start the deploy
+      issues: write
+    # One commit to master at a time, in order. `queue: max` keeps every
+    # waiting run; by default a newer one would cancel it.
+    concurrency:
+      group: master-commits
+      queue: max
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master   # the tip when this job starts, not when the issue closed
+          fetch-depth: 0   # the build reads file dates from git log
+          persist-credentials: false   # only the commit step gets the token
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Apply the request to src/links
+        id: request
+        env:
+          BODY: ${{ github.event.issue.body }}
+          ISSUE: ${{ github.event.issue.number }}
+          REQUEST: ${{ needs.authorize.outputs.request }}
+        run: node scripts/link-request.js "$REQUEST"
+
+      - name: Trust check
+        if: steps.request.outputs.url != ''
+        run: node scripts/check-trust.js
+
+      - name: Reputation scan
+        id: reputation
+        if: steps.request.outputs.url != ''
+        # A scan outage does not block the request; the weekly run retries
+        continue-on-error: true
+        env:
+          SAFE_BROWSING_KEY: ${{ secrets.SAFE_BROWSING_KEY }}
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+          SCAN_URL: ${{ steps.request.outputs.url }}
+        run: node scripts/scan-reputation.js
+
+      - name: Stop on a flagged link
+        id: flagged
+        if: fromJSON(steps.reputation.outputs.findings || '0') > 0
+        run: exit 1
+
+      - name: Build and test
+        # The deploy runs these tests too, so a change that fails them would
+        # hold up every later one. Links a sync brought in may lack a summary.
+        env:
+          AFLINK_SYNC: '1'
+        run: npm ci && npm run dev:build && npm test
+
+      - name: Commit to master
+        id: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/commit-and-push.sh /tmp/commit-msg.txt src/links
+
+      - name: Start the deploy
+        # A push made with the workflow token does not start one
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/dispatches" -f event_type=build
+
+      - name: Report on the issue
+        if: always()
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          SUCCEEDED: ${{ job.status == 'success' }}
+          COMMITTED: ${{ steps.commit.outcome == 'success' }}
+          FLAGGED: ${{ steps.flagged.outcome == 'failure' }}
+          UNSCANNED: ${{ steps.reputation.outcome == 'failure' }}
+        with:
+          script: |
+            const fs = require('fs');
+            const read = file => fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+            const is = name => process.env[name] === 'true';
+            const issue = { ...context.repo, issue_number: context.issue.number };
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const request = JSON.parse(read('/tmp/request.json') || '{}');
+            const retry = 'Nothing was saved, so this issue is open again.';
+
+            let body;
+            if (is('SUCCEEDED')) {
+              body = `✅ **${request.done}.** We're deploying it to the site now, and will comment here again once it's live.`;
+              if (request.details) body += '\n\n' + request.details.map(d => `- ${d}`).join('\n');
+              if (is('UNSCANNED')) body += '\n\n⚠️ The reputation scan did not finish, so check this link by hand. The weekly scan tries again.';
+            } else if (is('COMMITTED')) {
+              body = `⚠️ **The change is saved, but a later step failed.** It goes live with the next deploy. Please don't submit it again.\n\nRun: ${run}`;
+            } else if (request.error) {
+              body = `❌ **Not done:** ${request.error}.\n\n${retry} Edit it to fix this, then a maintainer closes it again.`;
+            } else if (is('FLAGGED')) {
+              body = `${read('/tmp/reputation_verdict.md')}\n\n❌ **Not done.** ${retry} If the flag is a false positive, a maintainer can make this change in a pull request.`;
+            } else {
+              body = `❌ **Not done:** a step failed. ${retry}\n\nRun: ${run}`;
+            }
+            const trust = read('/tmp/trust_warning.md');
+            if (trust) body += `\n\n${trust}`;
+
+            await github.rest.issues.createComment({ ...issue, body });
+            if (!is('COMMITTED')) await github.rest.issues.update({ ...issue, state: 'open' });
+
+  # The box getlinks.js shows when it cannot submit directly takes the same
+  # route as a direct submission: one pull request to review
+  read_sync:
+    name: Read the pasted portal links
+    needs: authorize
+    if: needs.authorize.outputs.request == 'sync'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      payload: ${{ steps.box.outputs.payload }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read the box
+        id: box
+        env:
+          BODY: ${{ github.event.issue.body }}
+        run: node scripts/issue-fields.js payload="Compressed JSON"
+
+  sync:
+    name: Sync
+    needs: read_sync
+    uses: ./.github/workflows/portal_sync.yml
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    with:
+      payload: ${{ needs.read_sync.outputs.payload }}
+
+  report_sync:
+    name: Report the sync
+    needs: [read_sync, sync]
+    if: always() && needs.read_sync.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Comment on the issue
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          SUCCEEDED: ${{ needs.sync.result == 'success' }}
+        with:
+          script: |
+            const issue = { ...context.repo, issue_number: context.issue.number };
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const ok = process.env.SUCCEEDED === 'true';
+            await github.rest.issues.createComment({ ...issue, body: (ok
+              ? '✅ **Portal links read.** Any changes are in the [Portal sync pull request](' + `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/pulls` + '), and go live when it is merged.'
+              : '❌ **The sync did not finish.** Nothing reached the site, and this issue is open again. The run says why.') + `\n\nRun: ${run}` });
+            if (!ok) await github.rest.issues.update({ ...issue, state: 'open' });

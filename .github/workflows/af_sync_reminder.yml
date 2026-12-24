@@ -15,8 +15,9 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0   # full history so the file's last commit date is real
 
       - name: Check staleness and notify via Pushover
@@ -53,7 +54,7 @@ jobs:
             --form-string "token=$PUSHOVER_TOKEN" \
             --form-string "user=$PUSHOVER_USER" \
             --form-string "title=aflink: AF Portal sync overdue" \
-            --form-string "message=Links last synced $AGE_DAYS days ago ($LAST_SYNC), past the $THRESHOLD-day threshold. Re-sync: open each page listed in the Update AF Links issue form → getlinks.js in console → paste into one issue per page and close it." \
+            --form-string "message=Links last synced $AGE_DAYS days ago ($LAST_SYNC), past the $THRESHOLD-day threshold. Re-sync: run getlinks.js on the portal's Applications A-Z page; the Update AF Links issue form has the steps." \
             --form-string "url=https://github.com/dadatuputi/aflink/issues/new?template=04_link_update_af.yaml" \
             --form-string "url_title=Open Update AF Links issue" \
             https://api.pushover.net/1/messages.json

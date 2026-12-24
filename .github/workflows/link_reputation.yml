@@ -2,7 +2,7 @@ name: Link Reputation Scan
 
 # Weekly malware/phishing check of every served link outside .mil/.gov,
 # unofficial links included (scripts/scan-reputation.js). Submissions are
-# scanned inline by link_add and link_override; this catches sites that go
+# scanned by link_request.yml; this catches sites that go
 # bad after they were added. A hit opens a `reputation-alert` issue, or
 # comments on the one already open.
 #
@@ -37,8 +37,9 @@ jobs:
         source: [google, virustotal]
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
-
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Reputation scan
         id: scan
         env:
@@ -50,7 +51,7 @@ jobs:
       - name: Open or update alert issue
         # A scan that errors on one host still reports what it found on the others
         if: ${{ !cancelled() && fromJSON(steps.scan.outputs.findings || '0') > 0 }}
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const fs = require('fs');

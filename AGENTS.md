@@ -1,5 +1,9 @@
 # Notes for coding agents
 
+Read the charter first: https://github.com/dadatuputi/tools/blob/main/charter/CHARTER.md
+
+Every pull request body carries one line naming the principles it follows, such as `Charter: C1, C2, ZT4 (reason)`.
+
 ## Names
 
 Commit subjects and pull request titles follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/):
