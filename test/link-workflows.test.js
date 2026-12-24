@@ -11,6 +11,7 @@ import { gzipSync } from 'node:zlib'
 import { decodeSubmission } from '../scripts/decode-submission.js'
 import { issueField } from '../scripts/issue-fields.js'
 import { isWebUrl } from '../scripts/is-web-url.js'
+import { stepBlock } from './workflow-script.js'
 
 const workflow = name => fs.readFileSync(`.github/workflows/${name}.yml`, 'utf8')
 
@@ -44,19 +45,21 @@ test('a link request is approved, scanned and tested before it is committed', ()
   assert.ok(at.every((n, i) => n > (at[i - 1] ?? 0)), `out of order: ${at}`)
 })
 
-test('commit-and-push.sh commits on master only', t => {
+test('commit-and-push.sh commits on master only, then starts the deploy', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'commit-and-push-'))
   t.after(() => fs.rmSync(dir, { recursive: true }))
   const git = (...args) => execFileSync('git', ['-C', `${dir}/work`, '-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { encoding: 'utf8' }).trim()
   fs.mkdirSync(`${dir}/bin`)
-  fs.writeFileSync(`${dir}/bin/gh`, '#!/bin/sh\n', { mode: 0o755 })   // stands in for `gh auth setup-git`
+  // Stands in for gh: notes its arguments, and fails a dispatch if told to
+  fs.writeFileSync(`${dir}/bin/gh`, `#!/bin/sh\necho "$*" >> ${dir}/gh\ncase "$1" in api) exit \${DISPATCH_STATUS:-0};; esac\n`, { mode: 0o755 })
   execFileSync('git', ['init', '-q', '--bare', '-b', 'master', `${dir}/remote.git`])
   execFileSync('git', ['init', '-q', '-b', 'master', `${dir}/work`])
   git('remote', 'add', 'origin', `${dir}/remote.git`)
   fs.writeFileSync(`${dir}/message`, 'Bot data\n')
-  const commit = value => {
+  const commit = (value, env = {}) => {
     fs.writeFileSync(`${dir}/work/data.json`, value)
-    execFileSync(path.resolve('scripts/commit-and-push.sh'), [`${dir}/message`, 'data.json'], { cwd: `${dir}/work`, env: { ...process.env, PATH: `${dir}/bin:${process.env.PATH}` }, stdio: 'pipe' })
+    for (const file of ['gh', 'output']) fs.writeFileSync(`${dir}/${file}`, '')
+    execFileSync(path.resolve('scripts/commit-and-push.sh'), [`${dir}/message`, 'data.json'], { cwd: `${dir}/work`, env: { ...process.env, PATH: `${dir}/bin:${process.env.PATH}`, GITHUB_REPOSITORY: 'o/r', GITHUB_OUTPUT: `${dir}/output`, ...env }, stdio: 'pipe' })
     return git('ls-remote', 'origin', 'master').split('\t')[0]
   }
   git('commit', '-q', '--allow-empty', '-m', 'start')
@@ -64,10 +67,73 @@ test('commit-and-push.sh commits on master only', t => {
   const pushed = commit('1')
   assert.equal(pushed, git('rev-parse', 'HEAD'))
   assert.equal(git('log', '-1', '--format=%an'), 'github-actions[bot]')
+  const read = file => fs.readFileSync(`${dir}/${file}`, 'utf8')
+  assert.equal(read('gh'), 'auth setup-git\napi repos/o/r/dispatches -f event_type=build\n')
+  assert.equal(read('output'), 'committed=true\n')
+  assert.equal(commit('1'), pushed)
+  assert.equal(read('gh') + read('output'), '', 'nothing changed, so nothing to deploy')
+
+  // A push that went through counts, whatever happens to the deploy
+  assert.throws(() => commit('1b', { DISPATCH_STATUS: '1' }))
+  assert.equal(read('output'), 'committed=true\n')
+  const saved = git('rev-parse', 'HEAD')
+  assert.equal(git('ls-remote', 'origin', 'master').split('\t')[0], saved)
 
   git('checkout', '-q', '-b', 'feature')
   git('commit', '-q', '--allow-empty', '-m', 'unreviewed')
-  assert.equal(commit('2'), pushed)
+  assert.equal(commit('2'), saved)
+  assert.equal(read('gh') + read('output'), '')
+})
+
+test('only commit-and-push.sh starts the deploy', () => {
+  for (const file of all) assert.doesNotMatch(workflow(file.slice(0, -4)), /createDispatchEvent|\/dispatches/, file)
+})
+
+// Runs a step's shell block with stand-ins for the programs in `bin`
+function runStep(t, name, step, { bin = {}, env = {}, cwd } = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'step-'))
+  t.after(() => fs.rmSync(dir, { recursive: true }))
+  for (const [program, script] of Object.entries(bin)) fs.writeFileSync(`${dir}/${program}`, `#!/bin/bash\n${script}\n`, { mode: 0o755 })
+  return execFileSync('bash', ['-eo', 'pipefail', '-c', stepBlock(name, step, 'run')], {
+    cwd, encoding: 'utf8', env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, GITHUB_REPOSITORY: 'o/r', GITHUB_SERVER_URL: 'https://github.com', ...env },
+  })
+}
+
+test('the last worker deploy that finished decides whether an alert goes out', t => {
+  // One commit per word, newest first, each with that conclusion
+  const alert = conclusions => runStep(t, 'worker_deploy_check', 'Find the last deploy and report a failed one via Pushover', {
+    env: { CHECK: 'Workers Builds: aflink-autocomplete', PUSHOVER_TOKEN: 'T', PUSHOVER_USER: 'U' },
+    bin: {
+      curl: 'printf "ALERT %s " "$@"',
+      gh: `while [[ "$1" != *repos/* ]]; do shift; done
+        if [[ "$1" == *"/commits?"* ]]; then printf '%s\\n' ${conclusions.map((c, i) => `${i}-${c}`).join(' ')}; exit; fi
+        [[ "$*" == *"check_name=Workers Builds: aflink-autocomplete"* ]] || exit 1
+        sha=\${1%/check-runs}; c=\${sha##*-}
+        [[ $c == none ]] && json='{"check_runs":[]}' || json='{"check_runs":[{"conclusion":"'$c'"}]}'
+        jq -r "\${@: -1}" <<< "$json"`,
+    },
+  })
+  assert.doesNotMatch(alert(['none', 'skipped', 'success', 'failure']), /ALERT/)
+  assert.match(alert(['none', 'skipped', 'failure', 'success']), /ALERT[\s\S]*Last deploy check: failure\.[\s\S]*commit\/2-failure\/checks/)
+  assert.match(alert(['timed_out']), /ALERT/)
+  assert.match(alert(['none']), /Last deploy check: missing\.[\s\S]*commits\/master/)
+})
+
+test('the screenshots job takes only the files it expects out of the artifact', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'images-'))
+  t.after(() => fs.rmSync(dir, { recursive: true }))
+  const write = (file, text) => { fs.mkdirSync(path.dirname(`${dir}/${file}`), { recursive: true }); fs.writeFileSync(`${dir}/${file}`, text) }
+  const files = ['src/includes/img/a.png', '.github/demo.gif', 'scripts/tutorial-screenshots/browsers.json']
+  for (const file of [...files, 'src/includes/img/b.png', 'scripts/commit-and-push.sh']) write(`repo/${file}`, 'old')
+  for (const file of [...files, 'src/includes/img/new.png', 'scripts/commit-and-push.sh', '.git/hooks/pre-commit']) write(`images/${file}`, 'new')
+  fs.symlinkSync('/etc/hostname', `${dir}/images/src/includes/img/b.png`)
+  execFileSync('git', ['init', '-q', `${dir}/repo`])
+  execFileSync('git', ['-C', `${dir}/repo`, 'add', '.'])
+  runStep(t, 'tutorial-screenshots', 'Copy in the images', { cwd: `${dir}/repo`, env: { RUNNER_TEMP: dir } })
+  const changed = execFileSync('git', ['-C', `${dir}/repo`, 'status', '--porcelain'], { encoding: 'utf8' }).split('\n').filter(l => /^.M|^\?/.test(l)).map(l => l.slice(3))
+  assert.deepEqual(changed.sort(), [...files].sort())
+  assert.ok(!fs.existsSync(`${dir}/repo/.git/hooks/pre-commit`))
+  assert.match(workflow('tutorial-screenshots'), /name: images\n +path: \$\{\{ runner\.temp \}\}\/images\n/)
 })
 
 test('a failure before a pipe fails the step', () => {

@@ -127,24 +127,18 @@ jobs:
           AFLINK_SYNC: '1'
         run: npm ci && npm run dev:build && npm test
 
-      - name: Commit to master
+      - name: Commit to master and start the deploy
         id: commit
         env:
           GH_TOKEN: ${{ github.token }}
         run: scripts/commit-and-push.sh /tmp/commit-msg.txt src/links
-
-      - name: Start the deploy
-        # A push made with the workflow token does not start one
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api "repos/$GITHUB_REPOSITORY/dispatches" -f event_type=build
 
       - name: Report on the issue
         if: always()
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           SUCCEEDED: ${{ job.status == 'success' }}
-          COMMITTED: ${{ steps.commit.outcome == 'success' }}
+          COMMITTED: ${{ steps.commit.outputs.committed == 'true' }}
           FLAGGED: ${{ steps.flagged.outcome == 'failure' }}
           UNSEEN: ${{ steps.request.outputs.unseen }}
           UNSCANNED: ${{ steps.reputation.outcome == 'failure' }}
@@ -160,11 +154,11 @@ jobs:
             const what = request.summary ? `\n\n${request.summary}` : '';
 
             let body;
-            if (is('SUCCEEDED')) {
+            if (is('SUCCEEDED') && is('COMMITTED')) {
               body = `✅ **${request.done}.** We're deploying it to the site now, and will comment here again once it's live.${what}`;
               if (is('UNSCANNED')) body += `\n\n${read('/tmp/reputation_verdict.md')}`;
             } else if (is('COMMITTED')) {
-              body = `⚠️ **The change is saved, but a later step failed.** It goes live with the next deploy. Please don't submit it again.${what}\n\nRun: ${run}`;
+              body = `⚠️ **The change is saved, but a later step failed.** It goes live with the next deploy, daily at the latest. Please don't submit it again.${what}\n\nRun: ${run}`;
             } else if (process.env.UNSEEN === 'true') {
               body = `❌ **Not done:** ${request.error}. ${retry}${what}\n\nA new check follows. Read it, then a maintainer closes the issue again.`;
             } else if (request.error) {

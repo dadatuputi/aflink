@@ -61,6 +61,7 @@ test('every result names the link, and the issue reopens only if nothing was sav
   assert.match(unseen.body, /Not done:\*\* not checked[\s\S]*`T`[\s\S]*new check follows/)
   const flagged = await report({ FLAGGED: 'true' }, { '/tmp/request.json': request, '/tmp/reputation_verdict.md': 'UNSAFE' })
   assert.match(flagged.body, /UNSAFE[\s\S]*`T`/)
+  assert.match((await report({ SUCCEEDED: 'true' }, { '/tmp/request.json': request })).body, /Not done/)
   const failed = await report({}, {})
   assert.match(failed.body, /a step failed/)
   for (const r of [unseen, flagged, failed]) assert.equal(r.reopened, true)

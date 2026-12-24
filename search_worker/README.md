@@ -54,6 +54,9 @@ workspace), then `cd search_worker && npx wrangler deploy`. Wrangler first runs 
 deployed worker carries exactly the links the commit lists: nothing is
 fetched at request time and nothing is cached.
 
+`worker_deploy_check.yml` looks at the last deploy once a day and sends a
+Pushover alert while it is a failed one.
+
 That only works if a link-only change triggers a build, so the watch paths
 (Workers & Pages → aflink-autocomplete → Settings → Build) must cover
 everything the worker is built from:
