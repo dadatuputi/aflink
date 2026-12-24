@@ -108,13 +108,13 @@ onPage('each range button says it is on and shows its own numbers', { path: '/an
     const days = Number(await button.getAttribute('data-range'))
     const { totals, topLinks, categories } = ranges[days]
     assert.equal(await shown.count(), 1)
-    assert.deepEqual(await shown.locator('.num').allTextContents(), [totals.users, totals.pageviews, totals.linkClicks].map(n => n.toLocaleString('en-US')))
+    assert.deepEqual(await shown.locator('.num').allTextContents(), [totals.uniqueUsers, totals.pageviews, totals.linkClicks].map(n => n?.toLocaleString('en-US') ?? '–'))
     assert.equal(await shown.locator('.rank .r').count(), Math.min(topLinks.length, 10) + categories.length)
     const visits = daily.slice(-days)
     const columns = await shown.locator('.trend i').evaluateAll(all => all.map(i => Number(i.title.match(/: ([\d,]+)/)[1].replace(/,/g, ''))))
-    assert.equal(columns.length, days > 120 ? Math.ceil(visits.length / 7) : visits.length)
-    assert.equal(columns.reduce((a, b) => a + b), visits.reduce((sum, d) => sum + d.users, 0))
-    assert.match(await shown.locator('.trend i.hi').getAttribute('title'), /busiest/)
+    const weeks = visits.filter((d, i) => i >= 6 && (visits.length - 1 - i) % 7 === 0 && d.weekUsers != null)
+    assert.deepEqual(columns, days > 120 ? weeks.map(d => d.weekUsers) : visits.map(d => d.users))
+    if (columns.length) assert.match(await shown.locator('.trend i.hi').getAttribute('title'), /busiest/)
   }
 })
 

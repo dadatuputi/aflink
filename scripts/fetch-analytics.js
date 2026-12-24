@@ -5,10 +5,14 @@
 //   GA4_PROPERTY_ID  - numeric GA4 property id
 //
 // Output shape:
-//   daily:  365 days of {date, users, pageviews} for the trend chart
+//   daily:  365 days of {date, users, weekUsers, pageviews} for the trend
+//           chart; weekUsers counts the 7 days ending on that date
 //   ranges: per preset (30/90/365 days) totals, top links, and category
 //           breakdown from link_click events, counting only links the site
 //           has or had (scripts/link-history.js, from the full git history)
+//
+// Visitor counts can't be added up: someone who comes on ten days is in ten
+// daily counts. Each period shown gets its own count from GA4.
 import fs from 'fs';
 import { countClicks, linkNames, linkVersions } from './link-history.js';
 
@@ -70,7 +74,7 @@ const linkClickFilter = {
 const dailyReport = await runReport({
     dateRanges: [{ startDate: '365daysAgo', endDate: 'today' }],
     dimensions: [{ name: 'date' }],
-    metrics: [{ name: 'activeUsers' }, { name: 'screenPageViews' }],
+    metrics: [{ name: 'activeUsers' }, { name: 'active7DayUsers' }, { name: 'screenPageViews' }],
     orderBys: [{ dimension: { dimensionName: 'date' } }],
     limit: 400,
 });
@@ -79,14 +83,16 @@ console.log(`✅ daily report: ${dailyReport.rows?.length ?? 0} rows`);
 const daily = (dailyReport.rows ?? []).map(r => ({
     date: r.dimensionValues[0].value,
     users: Number(r.metricValues[0].value),
-    pageviews: Number(r.metricValues[1].value),
+    weekUsers: Number(r.metricValues[1].value),
+    pageviews: Number(r.metricValues[2].value),
 }));
 
 // Per-preset link_click reports. Tolerate missing custom dimensions so the
 // pull works before they are registered / collecting.
 const ranges = {};
 for (const days of RANGES) {
-    const dateRanges = [{ startDate: `${days}daysAgo`, endDate: 'today' }];
+    const dateRanges = [{ startDate: `${days - 1}daysAgo`, endDate: 'today' }];   // today is one of the days
+    const visitors = await runReport({ dateRanges, metrics: [{ name: 'activeUsers' }] });
     let clicks = { topLinks: [], categories: [] };
     try {
         const links = await runReport({
@@ -113,7 +119,7 @@ for (const days of RANGES) {
     const window = daily.slice(-days);
     ranges[days] = {
         totals: {
-            users: window.reduce((s, d) => s + d.users, 0),
+            uniqueUsers: Number(visitors.rows?.[0]?.metricValues[0].value ?? 0),
             pageviews: window.reduce((s, d) => s + d.pageviews, 0),
             linkClicks: clicks.categories.reduce((s, c) => s + c.clicks, 0),
         },
@@ -125,4 +131,4 @@ for (const days of RANGES) {
 const analytics = { generated: new Date().toISOString(), daily, ranges };
 fs.writeFileSync('src/analytics.json', JSON.stringify(analytics, null, 2) + '\n');
 console.log(`✅ wrote src/analytics.json — ${daily.length} daily rows, ` +
-    RANGES.map(d => `${d}d: ${ranges[d].totals.users} users`).join(', '));
+    RANGES.map(d => `${d}d: ${ranges[d].totals.uniqueUsers} unique users`).join(', '));
