@@ -34,6 +34,8 @@ workflow (`link_request.yml`, which runs `scripts/link-request.js`), not by hand
   `test-browser/` — `npm run test:browser` (Playwright, Chromium and
   Firefox): `getlinks.js` against a mock portal, and layout, accessibility
   and behavior checks on the built `_site/` (not screenshots)
+- `test-live/` — `npm run test:live`: search and suggestions on the live site,
+  behind Cloudflare; `live_check.yml` runs it after each deploy and daily
 - `scripts/tutorial-screenshots/` — re-captures the browser screenshots in
   `src/tutorial.pug` (`src/includes/img/`, light and `-dark`) and the README's
   `.github/demo.gif` on a Windows runner; run the "Tutorial Screenshots"
