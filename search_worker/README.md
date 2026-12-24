@@ -170,11 +170,8 @@ rebuild before publishing.
 **The custom domain.** `api.aflink.us` was attached once in the dashboard:
 adding a domain needs zone permission the Workers Builds token does not have,
 while a deploy that leaves an existing domain as it is needs none.
-`wrangler.jsonc` lists it so deploys keep it, and sets `workers_dev: true`,
-because a config with routes otherwise turns the workers.dev URL off. The site
-and `getlinks.js` now use `api.aflink.us`; the workers.dev URL stays on only
-for a month while traffic moves over, and is to be turned off
-(`workers_dev: false`) after 2026-12-07.
+`wrangler.jsonc` lists it so deploys keep it. It is the worker's only address:
+the workers.dev and preview URLs are off.
 
 For a new listing, bump `version` in `server.json` and `SERVER_VERSION` in
 `src/mcp.js` together (a test checks they agree, and that the server card
@@ -194,6 +191,12 @@ its suggestions at `localhost:8787`, so the two can be exercised together.
 `npm run dev` bundles the links from your working copy of `src/links/`, so a
 local edit shows up when the worker restarts. `npm test` in the repo root
 bundles them too (its `pretest` step).
+
+## Logs
+
+Workers Logs keeps the worker's own error messages. Invocation logs are off and
+the worker never logs a search term, because `/search/<term>` carries it in the
+URL.
 
 ## Portal link submissions (`POST /submit`)
 
@@ -220,7 +223,8 @@ The endpoint is public, so [`src/submit.js`](src/submit.js) is strict:
   `workflow_dispatch` inputs are capped at 64 KB and the lists with their
   descriptions are larger.
 - On the workflow side, `scripts/af-guard.js` fails the run (and opens an
-  issue) if a submission would move an existing link to a non-official domain.
+  issue) if a submission would move an existing link to a non-official domain,
+  or add a new link there under an existing link's title.
 
 It needs one secret, set with `wrangler secret put GITHUB_DISPATCH_TOKEN`: a
 fine-grained GitHub token for the aflink repository only, with **Actions:

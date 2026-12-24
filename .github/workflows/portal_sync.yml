@@ -121,7 +121,13 @@ jobs:
 
       - name: Guard existing links
         id: guard
-        run: node scripts/af-guard.js /tmp/links_af_old.json src/links/links_af.json | tee /tmp/guard.md
+        run: |
+          # Against the branch and against master, so two submissions cannot do
+          # together what one may not
+          git show origin/master:src/links/links_af.json > /tmp/links_af_master.json
+          for OLD_LINKS in /tmp/links_af_old.json /tmp/links_af_master.json; do
+            node scripts/af-guard.js "$OLD_LINKS" src/links/links_af.json || exit 1
+          done | tee /tmp/guard.md
 
       - name: Open an issue for a rejected submission
         if: failure() && steps.guard.outcome == 'failure'

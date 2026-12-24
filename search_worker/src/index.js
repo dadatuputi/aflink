@@ -95,17 +95,16 @@ async function handleRequest(request, env, links) {
       }
       let term;
       try {
-        term = decodeURIComponent(raw).toLowerCase();
+        term = decodeURIComponent(raw);
       } catch (e) {
         return new Response("Malformed search term", { status: 400 });
       }
 
       const results = search(links, term)
 
-      console.log('responding with results for ' + term)
-
       // Compose suggestions with a hidden space for the page javascript to parse
       let suggestions = results.map(result => `${result.title}${HIDDEN_SPACE} {${result.cat}}`)
+      // The term goes back exactly as sent: Chrome drops a response whose echo differs
       return new Response(JSON.stringify([term, suggestions]), {
         status: 200,
         headers: {
@@ -118,7 +117,7 @@ async function handleRequest(request, env, links) {
       });
     }
   } catch(e) {
-    console.log(e)
+    console.error(e)
     return new Response("Internal error", { status: 500 })
   }
 }

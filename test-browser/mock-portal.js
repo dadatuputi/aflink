@@ -25,7 +25,7 @@ const CATEGORY_SITE = {
 const link = (id, title, url) => ({ title, link: url, type: 'application', contentId: id, url: true, renderedAsFile: false })
 const APPS = [
   { displayTitle: 'myPay', link: 'https://mypay.dfas.mil', id: 'c' + '1'.repeat(32), functionalArea: 'Financial Management', isUrl: true, abstract: '<p>Pay statements.</p><p>To gain access to this application, call someone.</p>', lastModTime: { time: 1767225600000 } },
-  { displayTitle: 'LOGMOD - Logistics Module', link: 'https://logmod.cce.af.mil', id: 'c' + '2'.repeat(32), functionalArea: 'Logistics Readiness', isUrl: true, abstract: 'Moves cargo.' },
+  { displayTitle: 'LOGMOD - Logistics Module', link: 'https://logmod.cce.af.mil', id: 'c' + '2'.repeat(32), functionalArea: 'Logistics Readiness', isUrl: true, abstract: 'Moves cargo. Jane Sample runs the help line; please contact her at 555-0100.' },
 ]
 const FEEDS = {
   [SITES.home]: { 'Top 10 Searches': [link('c' + '3'.repeat(32), 'DTS', 'https://dts.mil')] },

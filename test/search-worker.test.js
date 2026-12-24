@@ -37,7 +37,7 @@ async function suggest(term, env = environment()) {
   const res = await env.worker.fetch(new Request('https://worker.dev/search/' + encodeURIComponent(term)), env)
   assert.equal(res.status, 200)
   const [echoed, suggestions] = await res.json()
-  assert.equal(echoed, term.toLowerCase())
+  assert.equal(echoed, term)
   // "<title>​ {CATEGORY}" — the page parses both halves back out
   return suggestions.map(s => {
     const m = s.match(/^(.*)​ \{(.*)\}$/)
@@ -120,6 +120,19 @@ test('tolerates a links.json from a build that predates unofficial links', async
   const env = environment({ links: LINKS_JSON.links })
   assert.deepEqual((await suggest('militarycac', env)).map(s => s.title), [])
   assert.deepEqual((await suggest('weather', env)).map(s => s.title), ['AFW-WEBS (Air Force Weather-Web Services)'])
+})
+
+test('echoes a mixed-case term as sent and matches it in any case', async () => {
+  // suggest() checks the echo
+  const titles = async term => (await suggest(term)).map(s => s.title)
+  assert.deepEqual(await titles('MilSuite'), ['milSuite'])
+  assert.deepEqual(await titles('Air FORCE Weather'), ['AFW-WEBS (Air Force Weather-Web Services)'])
+})
+
+test('never logs the search term', async t => {
+  const calls = ['log', 'info', 'warn', 'error', 'debug'].map(m => t.mock.method(console, m, () => {}))
+  await suggest('weather')
+  assert.equal(calls.reduce((n, c) => n + c.mock.callCount(), 0), 0)
 })
 
 test('a request without a search term is a 400, anything else a 404', async () => {

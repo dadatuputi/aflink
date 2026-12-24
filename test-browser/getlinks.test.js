@@ -8,9 +8,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { gunzipSync } from 'node:zlib'
 import { chromium, firefox } from 'playwright'
 
 import { startMockPortal } from './mock-portal.js'
+import { sanitize } from '../search_worker/src/submit.js'
 
 const SCRIPT = fs.readFileSync('getlinks.js', 'utf8')
 const SUBMIT_URL = SCRIPT.match(/const SUBMIT_URL = '([^']+)'/)[1]
@@ -43,9 +45,13 @@ for (const [name, type] of [['chromium', chromium], ['firefox', firefox]]) {
       ])
       assert.equal(submissions.length, 1)
       assert.deepEqual(submissions[0].pages.map(p => p.source.split(':')[0]), ['index', 'quicklinks', 'quicklinks', 'quicklinks'])
-      // the portal's description rides along as plain text, boilerplate dropped
+      // the portal's description rides along whole, as plain text; the worker
+      // then drops every sentence that names a contact
       const mypay = submissions[0].pages[0].afpCategorizedLinksDto.links['FINANCIAL MANAGEMENT'][0]
-      assert.equal(mypay.description, 'Pay statements.')
+      assert.equal(mypay.description, 'Pay statements.To gain access to this application, call someone.')
+      const { links } = sanitize(submissions[0]).pages[0]
+      assert.equal(links['FINANCIAL MANAGEMENT'][0].description, 'Pay statements.')
+      assert.equal(links['LOGISTICS READINESS'][0].description, 'Moves cargo.')
       assert.equal(mypay.lastModified, '2026-01-01')
 
       // Each section was entered through its landing page in a real tab
@@ -61,23 +67,24 @@ for (const [name, type] of [['chromium', chromium], ['firefox', firefox]]) {
   })
 }
 
-test('chromium: a fallback box too big for an issue leaves the descriptions out', async () => {
+test('chromium: the fallback box for a public issue holds no descriptions', async () => {
   const portal = await startMockPortal()
   const browser = await chromium.launch()
   try {
     const page = await browser.newPage()
     await page.goto(`${portal.url}/gcss-af/USAF/ep/manageApplications.do`)
     const pack = SCRIPT.slice(SCRIPT.indexOf('const compressAndEncode'), SCRIPT.indexOf('// Return the JSON array')) +
-      SCRIPT.slice(SCRIPT.indexOf('const ISSUE_BOX_LIMIT'), SCRIPT.indexOf('const countLinks'))
+      SCRIPT.slice(SCRIPT.indexOf('const packForIssue'), SCRIPT.indexOf('const countLinks'))
     const run = size => page.evaluate(`(async () => { ${pack}
       const noise = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16)).join('');
-      const { packed, trimmed } = await packForIssue({ links: Array.from({ length: ${size} }, () => ({ title: 'x', description: noise(1000) })) });
-      return { length: packed.length, trimmed };
+      return packForIssue({ links: Array.from({ length: ${size} }, () => ({ title: 'x', description: noise(1000) })) });
     })()`)
-    assert.equal((await run(2)).trimmed, false)
-    const big = await run(200)
-    assert.equal(big.trimmed, true)
-    assert.ok(big.length < 60000)
+    for (const size of [2, 200]) {
+      const box = await run(size)
+      assert.ok(box.length < 60000)
+      const { links } = JSON.parse(gunzipSync(Buffer.from(box, 'base64')))
+      assert.deepEqual(links, Array.from({ length: size }, () => ({ title: 'x' })))
+    }
   } finally {
     await browser.close()
     await portal.close()
