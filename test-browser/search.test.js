@@ -235,3 +235,13 @@ onPage('the phone menu opens and closes, and says so', { viewport: PHONE }, asyn
   assert.equal(await menu.isVisible(), false)
   assert.equal(await button.getAttribute('aria-expanded'), 'false')
 })
+
+onPage('Enter held since the page before opens nothing', { path: '/?q=mypay' }, async page => {
+  await page.evaluate(() => { window.opened = 0; document.addEventListener('click', e => { window.opened++; e.preventDefault() }) })
+  const send = (type, repeat) => page.locator('#search-form').dispatchEvent(type, { key: 'Enter', repeat, bubbles: true })
+  await send('keydown', true)
+  await send('keyup', false)
+  assert.equal(await page.evaluate(() => window.opened), 0)
+  await send('keydown', false)
+  assert.equal(await page.evaluate(() => window.opened), 1)
+})

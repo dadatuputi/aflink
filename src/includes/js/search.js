@@ -170,7 +170,6 @@
   // imports too — keeping address-bar suggestions and on-page results in
   // agreement. Change matching there, never here.
   var parseQuery = AflinkSearch.parseQuery;
-  var matchLink = AflinkSearch.matchLink;
   var matchRanges = AflinkSearch.matchRanges;
   var snippet = AflinkSearch.snippet;
 
@@ -247,14 +246,15 @@
 
     var hits = [];
     rows.forEach(function (row) {
-      var result = matchLink({
+      row.prepared = row.prepared || AflinkSearch.prepareLink({
         title: row.title,
         url: row.url,
         category: row.category,
         summary: row.summaryText,
         description: row.description,
         milOnly: row.milOnly
-      }, words);
+      });
+      var result = AflinkSearch.matchPrepared(row.prepared, words);
       decorate(row, result, words);
       if (result.matched) hits.push({ row: row, score: result.score });
     });
@@ -283,8 +283,9 @@
   // box loses focus, and moving rows then would swallow the click that took it.
   searchBox.addEventListener('input', search);
   searchBox.addEventListener('search', search);
-  searchBox.addEventListener('keyup', function (event) {
-    if (event.key !== 'Enter') return;
+  // A key still held from the page before (an address-bar search) only repeats
+  searchBox.addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter' || event.repeat || event.isComposing) return;
     var top = search()[0];
     if (top) top.link.click();
   });

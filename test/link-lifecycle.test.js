@@ -92,7 +92,7 @@ test('a submission without a source is refused', () => {
 test('link status: an unlisted link is noted, never retired', () => {
   assert.deepEqual(linkStatus(L('a'), '2026-01-01'), { dead: false, retired: false, note: null })
   const dep = L('a', { deprecatedSince: '2026-01-01' })
-  assert.match(linkStatus(dep, '2026-01-02').note, /Removed from the AF Portal since January 1, 2026/)
+  assert.match(linkStatus(dep, '2026-01-02').note, /Removed from the AF Portal since 2026-01-01/)
   assert.ok(!linkStatus(dep, '2027-12-31').retired)
   assert.equal(RETIRE_DAYS, 180)
 })
@@ -111,7 +111,7 @@ test('link status: a dead domain counts only at the strike limit', () => {
   assert.ok(!linkStatus(link, '2026-02-01', health(STRIKES - 1)).dead)
   const s = linkStatus(link, '2026-02-01', health(STRIKES))
   assert.ok(s.dead)
-  assert.match(s.note, /Domain has not existed since January 1, 2026/)
+  assert.match(s.note, /Domain has not existed since 2026-01-01/)
 })
 
 test('both resolvers must say the domain does not exist', () => {

@@ -11,6 +11,8 @@
     - 📅 The date beside "Official Links" now reads "Changed" instead of "Synced", which is what it always showed
     - 🪶 Lighter pages: jQuery and Bootstrap's script are gone; dialogs are the browser's own
     - 🔒 A content security policy on every page: only aflink's own scripts and Google Analytics can run
+    - 🔎 Every link request gets a check on its issue that shows exactly what it will change; approving applies only what was shown
+    - 📱 The phone menu closes when you pick a section, and typing in the search box is faster on slow phones
 - **Nov 2026**
     - 🖥️ Links that open only from a government network carry a "mil" monitor icon with an explanation on hover or tap, in place of the old "(.mil only)" title text; search "mil only" to list them, and mark or unmark a link from the edit form
     - 🎯 Ranked search: best match first, each result tagged with its category; address-bar suggestions use the same order

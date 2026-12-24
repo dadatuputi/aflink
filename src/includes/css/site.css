@@ -755,6 +755,11 @@ section[id] {
   min-width: 0;
 }
 
+/* The date column never gets narrower than its longest word */
+.link-container .col-1 {
+  min-width: min-content;
+}
+
 .overridden-link {
   overflow: hidden;
   text-overflow: ellipsis;

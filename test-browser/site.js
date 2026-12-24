@@ -14,15 +14,18 @@ export const BROWSERS = [['chromium', chromium], ['firefox', firefox]]
 export function serveSite () {
   assert.ok(fs.existsSync(path.join(SITE, 'index.html')), 'run `npm run dev:build` first')
   const root = path.resolve(SITE)
+  const changed = {}   // path: body, for a page that changes while a test runs
   const server = http.createServer((req, res) => {
     let file = path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname))
     if (!file.startsWith(root)) { res.statusCode = 403; return res.end() }
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html')
+    const now = changed[new URL(req.url, 'http://x').pathname]
+    if (now) { res.setHeader('Content-Type', TYPES['.html']); return res.end(now) }
     if (!fs.existsSync(file)) { res.statusCode = 404; return res.end() }
     if (TYPES[path.extname(file)]) res.setHeader('Content-Type', TYPES[path.extname(file)])
     res.end(fs.readFileSync(file))
   })
-  return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}`, close: () => { server.closeAllConnections(); server.close() } })))
+  return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}`, changed, close: () => { server.closeAllConnections(); server.close() } })))
 }
 
 // Runs fn(page, site) in each browser. `path` is the page to open first (null
