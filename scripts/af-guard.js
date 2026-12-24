@@ -11,10 +11,9 @@
 // about, because the portal does list some (shipping carriers, APAN).
 import fs from 'fs';
 import { hostOf as hostOfLink } from './link-status.js';
+import { trusted } from './trusted-host.js';
 import '../src/includes/js/search-match.js';
 
-const allow = new Set(JSON.parse(fs.readFileSync('src/links/links_trust_allow.json')).allowed.map(a => a.host));
-const trusted = host => /\.(mil|gov|edu)$/.test(host) || allow.has(host);
 // Case, accents, spaces and punctuation do not make a title different
 const titleKey = title => globalThis.AflinkSearch.normalize(title).norm;
 const hostOf = link => hostOfLink({ link }) || '(unparseable URL)';

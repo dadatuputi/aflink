@@ -89,9 +89,8 @@ test('a submission without a source is refused', () => {
 })
 
 test('link status: an unlisted link is noted, never retired', () => {
-  assert.deepEqual(linkStatus(L('a'), '2026-01-01'), { unlisted: false, dead: false, retired: false, note: null })
+  assert.deepEqual(linkStatus(L('a'), '2026-01-01'), { dead: false, retired: false, note: null })
   const dep = L('a', { deprecatedSince: '2026-01-01' })
-  assert.ok(linkStatus(dep, '2026-01-02').unlisted)
   assert.match(linkStatus(dep, '2026-01-02').note, /Removed from the AF Portal since January 1, 2026/)
   assert.ok(!linkStatus(dep, '2027-12-31').retired)
   assert.equal(RETIRE_DAYS, 180)

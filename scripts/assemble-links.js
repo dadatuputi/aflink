@@ -135,7 +135,6 @@ export function assembleLinks(files, { today, formatDay = d => d.toISOString().s
         .filter(({ status }) => !status.retired)
         .map(({ link, status }) => ({
             ...link,
-            ...(status.unlisted && { isUnlisted: true }),
             ...(status.dead && { isDead: true }),
             ...(status.note && { statusNote: status.note }),
         }))

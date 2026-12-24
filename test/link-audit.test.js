@@ -8,7 +8,9 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
+import { readLinkFiles, assembleLinks } from '../scripts/assemble-links.js'
 import { servedLinks } from '../scripts/served-links.js'
+import { allowlist, trusted } from '../scripts/trusted-host.js'
 import { inScope, sbFindings, vtFlagged, safeBrowsing, virusTotal, virusTotalPass, verdict } from '../scripts/scan-reputation.js'
 
 function fixture() {
@@ -21,6 +23,7 @@ function fixture() {
   ]}}})
   write('links_other.json', { OTHER: [{ title: 'milSuite', link: 'https://www.milsuite.mil', contentId: 'o1' }] })
   write('links_unofficial.json', { UNOFFICIAL: [{ title: 'MilitaryCAC', link: 'https://militarycac.com/', contentId: 'u1' }] })
+  write('links_descriptions.json', { descriptions: {} })
   write('links_override.json', [
     // Newer override written first: application order must follow timestamps
     { match: 'a1', link: 'https://weather.example.com/', timestamp: 200 },
@@ -43,6 +46,20 @@ test('a deleted link that a later override restores is audited again', () => {
   const file = path.join(dir, 'links_override.json')
   fs.writeFileSync(file, JSON.stringify([...JSON.parse(fs.readFileSync(file)), { match: 'a3', link: 'https://back.example.com/', timestamp: 300 }]))
   assert.ok(servedLinks({ dir }).some(l => l.url === 'https://back.example.com/'))
+})
+
+test('a retired link is still audited, because its domain can come back', () => {
+  const dir = fixture()
+  const gone = { seen: true, strikes: 3, failingSince: '2020-01-01' }
+  fs.writeFileSync(path.join(dir, 'link_health.json'), JSON.stringify({ 'www.milsuite.mil': gone, 'militarycac.com': gone }))
+  assert.equal(assembleLinks(readLinkFiles(dir), { today: '2026-01-01' }).retiredCount, 1)
+  const hosts = servedLinks({ dir, unofficial: true }).map(l => l.host)
+  assert.ok(hosts.includes('www.milsuite.mil') && hosts.includes('militarycac.com'))
+})
+
+test('a host is trusted by its ending or by the allowlist, never by resemblance', () => {
+  for (const host of ['www.my.af.mil', 'www.usa.gov', 'www.afit.edu', ...allowlist]) assert.ok(trusted(host), host)
+  for (const host of ['example.com', 'my.af.mil.example.com', 'examplemil', `x.${[...allowlist][0]}`, '(unparseable URL)']) assert.ok(!trusted(host), host)
 })
 
 test('unofficial links are included only when asked for', () => {

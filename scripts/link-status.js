@@ -38,17 +38,15 @@ export const deadSince = (link, health) => {
 
 const formatDate = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-// { unlisted, dead, retired, note } for a link as of `today` (YYYY-MM-DD):
-// unlisted carries the (i) note, dead mutes the link, retired drops it
+// { dead, retired, note } for a link as of `today` (YYYY-MM-DD): dead mutes
+// the link, retired drops it, and the note goes in the details dialog
 export function linkStatus(link, today, health = {}) {
     const dead = deadSince(link, health);
-    const unlisted = !!link.deprecatedSince;
     return {
-        unlisted,
         dead: !!dead,
         retired: !!dead && daysBetween(dead, today) > RETIRE_DAYS,
         note: dead
             ? `Domain has not existed since ${formatDate(dead)}`
-            : unlisted ? `Removed from the AF Portal since ${formatDate(link.deprecatedSince)}` : null,
+            : link.deprecatedSince ? `Removed from the AF Portal since ${formatDate(link.deprecatedSince)}` : null,
     };
 }
