@@ -260,3 +260,47 @@ onPage('offline, the homepage still opens and searches', {}, async (page, site) 
   await page.goto(site.url + '/?q=mypay')
   assert.ok(await page.locator('#search-results .link-container').first().isVisible())
 })
+
+onPage('online, a changed page replaces the one kept for offline use', {}, async (page, site) => {
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await page.waitForFunction(() => navigator.serviceWorker.controller)
+  site.changed['/'] = '<title>Newer</title>'
+  await page.goto(site.url + '/')
+  assert.equal(await page.title(), 'Newer')
+})
+
+onPage('on a phone, a section chosen in the menu is not left under it', { viewport: { width: 390, height: 700 } }, async page => {
+  const button = page.locator('.navbar-toggler')
+  await button.click()
+  await page.locator('#navbarResponsive a[href*="#"]').first().click()
+  assert.equal(await page.locator('#navbarResponsive').isVisible(), false)
+  assert.equal(await button.getAttribute('aria-expanded'), 'false')
+})
+
+onPage('going back shows the theme chosen on the page before', { colorScheme: 'light' }, async page => {
+  await page.evaluate(() => {
+    localStorage.setItem('aflink-theme', 'dark')
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
+  })
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
+  assert.equal(await page.locator('[data-theme-choice=dark]').getAttribute('aria-pressed'), 'true')
+})
+
+onPage('only the homepage calls Home the current page', { path: null }, async (page, site) => {
+  for (const [path, count] of [['/', 1], ['/tutorial/', 0], ['/overrides/', 0], ['/analytics/', 0]]) {
+    await page.goto(site.url + path)
+    assert.equal(await page.locator('[aria-current=page]').count(), count, path)
+  }
+  assert.match(await page.locator('.trend').first().getAttribute('aria-label'), /^Daily visitors, .+ to .+\. Busiest day, .+: [\d,]+$/)
+})
+
+for (const width of [320, 768]) {
+  onPage(`${width}px: dates on the overrides page keep clear of the text beside them`, { path: '/overrides/', viewport: { width, height: 700 } }, async page => {
+    const overlaps = await page.locator('#link-list .link-container').evaluateAll(rows => rows.filter(row => {
+      const range = document.createRange()
+      range.selectNodeContents(row.children[1])
+      return range.getBoundingClientRect().right > row.children[2].getBoundingClientRect().left + 1
+    }).length)
+    assert.equal(overlaps, 0)
+  })
+}

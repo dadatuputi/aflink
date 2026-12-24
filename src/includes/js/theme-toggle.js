@@ -21,6 +21,14 @@
     setActiveButton();
   });
 
+  // The Back button can restore this page as it was before a choice made on another
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    readTheme();
+    applyTheme();
+    setActiveButton();
+  });
+
   setActiveButton();
   toggle.hidden = false;
 })();

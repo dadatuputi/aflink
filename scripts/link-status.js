@@ -37,17 +37,17 @@ export const deadSince = (link, health) => {
     return h && h.strikes >= STRIKES ? h.failingSince : null;
 };
 
-const formatDate = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-
 // { dead, retired, note } for a link as of `today` (YYYY-MM-DD): dead mutes
-// the link, retired drops it, and the note goes in the details dialog
-export function linkStatus(link, today, health = {}) {
+// the link, retired drops it, and the note, its date written by formatDay
+// (Date => string), goes in the details dialog
+export function linkStatus(link, today, health = {}, formatDay = d => d.toISOString().slice(0, 10)) {
     const dead = deadSince(link, health);
+    const day = date => formatDay(new Date(date + 'T00:00:00Z'));
     return {
         dead: !!dead,
         retired: !!dead && daysBetween(dead, today) > RETIRE_DAYS,
         note: dead
-            ? `Domain has not existed since ${formatDate(dead)}`
-            : link.deprecatedSince ? `Removed from the AF Portal since ${formatDate(link.deprecatedSince)}` : null,
+            ? `Domain has not existed since ${day(dead)}`
+            : link.deprecatedSince ? `Removed from the AF Portal since ${day(link.deprecatedSince)}` : null,
     };
 }

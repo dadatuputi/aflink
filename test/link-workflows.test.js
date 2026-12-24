@@ -6,6 +6,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
 import { gzipSync } from 'node:zlib'
 
 import { decodeSubmission } from '../scripts/decode-submission.js'
@@ -99,6 +100,20 @@ function runStep(t, name, step, { bin = {}, env = {}, cwd, tmp = '/nonexistent' 
     cwd, encoding: 'utf8', env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, GITHUB_REPOSITORY: 'o/r', GITHUB_SERVER_URL: 'https://github.com', ...env },
   })
 }
+
+test('a portal submission of any size the worker accepts is decoded', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'decode-'))
+  t.after(() => fs.rmSync(dir, { recursive: true }))
+  // Random text does not compress, so the packed payload stays large
+  const large = pack({ ...submission('index:manageApplications'), pad: randomBytes(150_000).toString('hex') })
+  assert.ok(large.length > 128 * 1024)
+  fs.writeFileSync(`${dir}/payload`, large)
+  const say = runStep(t, 'portal_sync', 'Decode submission', {
+    tmp: dir, bin: { curl: `cat ${dir}/payload` },
+    env: { WORKER: 'https://worker.example.com', PAYLOAD: '', PAYLOAD_ID: 'a'.repeat(32), EXPECTED: '', GITHUB_ENV: `${dir}/env` },
+  })
+  assert.match(say, /Decoded \d+ links from index:manageApplications/)
+})
 
 test('the last worker deploy that finished decides whether an alert goes out', t => {
   // One commit per word, newest first, each with that conclusion

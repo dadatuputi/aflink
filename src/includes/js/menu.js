@@ -5,4 +5,10 @@
   button.addEventListener('click', function () {
     button.setAttribute('aria-expanded', menu.classList.toggle('show'));
   });
+  // A link to a section on this page would otherwise land under the open menu
+  menu.addEventListener('click', function (event) {
+    if (!event.target.closest('a')) return;
+    menu.classList.remove('show');
+    button.setAttribute('aria-expanded', false);
+  });
 })();

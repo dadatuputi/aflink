@@ -74,6 +74,7 @@ jobs:
           PAYLOAD_ID: ${{ inputs.payload_id }}
           EXPECTED: ${{ inputs.source }}
         run: |
+          export -n PAYLOAD   # a large one would stop every program from starting
           # The worker keeps the packed payload; dispatch inputs are too small for it
           if [[ -n "$PAYLOAD_ID" ]]; then
             [[ "$PAYLOAD_ID" =~ ^[0-9a-f]{32}$ ]] || { echo "Bad payload id"; exit 1; }

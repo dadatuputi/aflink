@@ -29,8 +29,9 @@ mixin usage(days)
             .lbl= stat[0]
 
     .card.chart-card.mt-3
-      .chart-title= weekly ? 'Weekly visitors' : 'Daily visitors'
-      .trend
+      - var chart = weekly ? 'Weekly visitors' : 'Daily visitors'
+      .chart-title= chart
+      .trend(role='img' aria-label=(busiest >= 0 ? `${chart}, ${fmtDate(daily[0].date)} to ${fmtDate(daily[daily.length - 1].date)}. Busiest ${weekly ? 'week, from' : 'day,'} ${fmtDate(columns[busiest].date)}: ${fmtNum(max)}` : `${chart}: no data yet`))
         each c, i in columns
           i(class=(i === busiest ? 'hi' : '') style=`height:${Math.max(2, Math.round(c.users / max * 100))}%` title=`${weekly ? 'week of ' : ''}${fmtDate(c.date)}: ${fmtNum(c.users)}${i === busiest ? ` (busiest ${weekly ? 'week' : 'day'})` : ''}`)
       .axis

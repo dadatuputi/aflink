@@ -131,7 +131,7 @@ export function assembleLinks(files, { today, formatDay = d => d.toISOString().s
     // details dialog says since when. A link whose domain has died is
     // muted, and retired RETIRE_DAYS later; see scripts/link-status.js.
     const withStatus = list => list
-        .map(link => ({ link, status: linkStatus(link, today, files_.health) }))
+        .map(link => ({ link, status: linkStatus(link, today, files_.health, formatDay) }))
         .filter(({ status }) => !status.retired)
         .map(({ link, status }) => ({
             ...link,

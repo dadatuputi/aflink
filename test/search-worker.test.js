@@ -202,3 +202,13 @@ test('a query with no letters or digits suggests nothing', async () => {
   const env = environment({ links: [{ category: 'A', links: [{ title: 'myPay', link: 'https://mypay.example.mil' }] }] })
   assert.deepEqual(await suggest('???', env), [])
 })
+
+test('every page offers aflink as a search engine that asks the site and this worker', { skip: !built && 'site not built' }, () => {
+  const site = path.dirname(built)
+  for (const page of ['', 'tutorial/', 'overrides/', 'analytics/']) {
+    assert.match(fs.readFileSync(path.join(site, page, 'index.html'), 'utf8'), /<link href="\/osdd\.xml" type="application\/opensearchdescription\+xml"[^>]* rel="search"/)
+  }
+  const osdd = fs.readFileSync(path.join(site, 'osdd.xml'), 'utf8')
+  assert.match(osdd, /<Url type="text\/html" template="https?:\/\/[^"]+\/\?q=\{searchTerms\}"/)
+  assert.match(osdd, /<Url type="application\/x-suggestions\+json" rel="suggestions" template="https?:\/\/[^"]+\/search\/\{searchTerms\}"/)
+})

@@ -28,13 +28,16 @@ head
     //- Same colors as --band-spice in site.css.
     script(data-ours=ours).
       var themeChoice = 'auto';
-      try { themeChoice = localStorage.getItem('aflink-theme') || 'auto'; } catch (e) {}
+      function readTheme() {
+        try { themeChoice = localStorage.getItem('aflink-theme') || 'auto'; } catch (e) {}
+      }
       var systemDark = window.matchMedia('(prefers-color-scheme: dark)');
       function applyTheme() {
         var dark = themeChoice === 'dark' || (themeChoice !== 'light' && systemDark.matches);
         document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
         document.getElementById('theme-color').setAttribute('content', dark ? '#091021' : '#00308F');
       }
+      readTheme();
       applyTheme();
       systemDark.addEventListener('change', applyTheme);
 
@@ -49,7 +52,7 @@ head
     //- https://developer.mozilla.org/en-US/docs/Web/OpenSearch
     link(href="/osdd.xml" type="application/opensearchdescription+xml" title="aflink" rel="search")
 
-mixin navigation
+mixin navigation(home)
   nav.navbar.navbar-expand-lg.navbar-dark.bg-spice-brown.sticky-top
     .container
       a.navbar-brand(href='/')
@@ -59,7 +62,7 @@ mixin navigation
         span.navbar-toggler-icon
       #navbarResponsive.collapse.navbar-collapse
         .navbar-nav.ms-auto.align-items-lg-center
-          a.nav-link(aria-current='page' href='/') Home
+          a.nav-link(aria-current=(home ? 'page' : false) href='/') Home
           block
           //- Light/dark/auto toggle, rightmost in the bar. Hidden until
           //- theme-toggle.js reveals it; without JavaScript the page is light.
