@@ -1,4 +1,51 @@
 doctype html
+
+//- Horizontal bars, longest first
+mixin rank(rows, label, withCategory)
+  if rows.length
+    .rank
+      each row in rows
+        .r
+          span.t #{row[label]}
+            if withCategory && row.category
+              span.cat #{row.category}
+          span.bar(style=`width:${Math.max(2, Math.round(row.clicks / (rows[0].clicks || 1) * 100))}%`)
+          span.n #{fmtNum(row.clicks)}
+  else
+    p.small.text-muted.mb-0 No click data collected yet.
+
+//- One date range; the longest is charted by week, so its columns stay readable
+mixin usage(days)
+  - var range = analytics.ranges[days], daily = analytics.daily.slice(-days)
+  - var weekly = days > 120, step = weekly ? 7 : 1
+  - var columns = daily.filter((d, i) => i % step === 0).map((d, i) => ({ date: d.date, users: daily.slice(i * step, (i + 1) * step).reduce((sum, x) => sum + x.users, 0) }))
+  - var max = Math.max(1, ...columns.map(c => c.users)), busiest = columns.findIndex(c => c.users === max)
+  .usage-stack(id=`usage-${days}`)&attributes(attributes)
+    .row.g-3
+      each stat in [['Visitors', range.totals.users], ['Pageviews', range.totals.pageviews], ['Link clicks', range.totals.linkClicks]]
+        .col-4
+          .card.stat-tile
+            .num= fmtNum(stat[1])
+            .lbl= stat[0]
+
+    .card.chart-card.mt-3
+      .chart-title= weekly ? 'Weekly visitors' : 'Daily visitors'
+      .trend
+        each c, i in columns
+          i(class=(i === busiest ? 'hi' : '') style=`height:${Math.max(2, Math.round(c.users / max * 100))}%` title=`${weekly ? 'week of ' : ''}${fmtDate(c.date)}: ${fmtNum(c.users)}${i === busiest ? ` (busiest ${weekly ? 'week' : 'day'})` : ''}`)
+      .axis
+        if daily.length
+          span= fmtDate(daily[0].date)
+          span= fmtDate(daily[daily.length - 1].date)
+
+    .card.chart-card.mt-3
+      .chart-title Most-clicked links
+      +rank(range.topLinks.slice(0, 10), 'title', true)
+
+    .card.chart-card.mt-3.mb-1
+      .chart-title Clicks by category
+      +rank(range.categories, 'category')
+
 html.bg-spice-brown(lang='en')
 
   - var pageTitle = 'Usage - USAF Links'
@@ -9,14 +56,6 @@ html.bg-spice-brown(lang='en')
     a.nav-link(href='/overrides') Overrides
     a.nav-link(href='/tutorial') Tutorial
 
-  //- Server-rendered 30-day view; the preset buttons are hidden until the
-  //- client script takes over and re-renders from the embedded JSON.
-  - var r30 = analytics.ranges['30']
-  - var d30 = analytics.daily.slice(-30)
-  - var maxUsers = Math.max.apply(null, d30.map(d => d.users).concat([1]))
-  - var maxIdx = d30.map(d => d.users).indexOf(maxUsers)
-  - var maxLink = r30.topLinks.length ? r30.topLinks[0].clicks : 1
-  - var maxCat = r30.categories.length ? r30.categories[0].clicks : 1
   - var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
   - var fmtDate = s => Number(s.slice(6,8)) + ' ' + months[Number(s.slice(4,6)) - 1]
   - var fmtNum = n => n.toLocaleString('en-US')
@@ -37,67 +76,20 @@ html.bg-spice-brown(lang='en')
         if gathering
           p.small.fst-italic.mb-2 Usage data is still being gathered — longer ranges unlock as history accumulates.
 
-        .btn-group.mb-3#range-presets(hidden role='group' aria-label='Date range')
-          button.btn.btn-sm.btn-outline-dark.active(type='button' data-range='30' aria-pressed='true') 30 days
-          if spanDays > 30
-            button.btn.btn-sm.btn-outline-dark(type='button' data-range='90' aria-pressed='false') 90 days
-          if spanDays > 90
-            button.btn.btn-sm.btn-outline-dark(type='button' data-range='365' aria-pressed='false') 1 year
+        - var presets = [[30, '30 days'], ...(spanDays > 30 ? [[90, '90 days']] : []), ...(spanDays > 90 ? [[365, '1 year']] : [])]
+        if presets.length > 1
+          //- Shown by analytics.js, which makes the buttons work
+          .btn-group.mb-3#range-presets(hidden role='group' aria-label='Date range')
+            each preset, i in presets
+              button.btn.btn-sm.btn-outline-dark(class=(i === 0 ? 'active' : '') type='button' data-range=preset[0] aria-pressed=(i === 0 ? 'true' : 'false'))= preset[1]
 
-        .usage-stack
-          .row.g-3
-            .col-4
-              .card.stat-tile
-                .num#stat-users #{fmtNum(r30.totals.users)}
-                .lbl Visitors
-            .col-4
-              .card.stat-tile
-                .num#stat-pageviews #{fmtNum(r30.totals.pageviews)}
-                .lbl Pageviews
-            .col-4
-              .card.stat-tile
-                .num#stat-clicks #{fmtNum(r30.totals.linkClicks)}
-                .lbl Link clicks
-
-          .card.chart-card.mt-3
-            .chart-title#trend-title Daily visitors
-            .trend#trend-chart
-              each d, i in d30
-                i(class=(i === maxIdx ? 'hi' : '') style=`height:${Math.max(2, Math.round(d.users / maxUsers * 100))}%` title=`${fmtDate(d.date)}: ${fmtNum(d.users)}${i === maxIdx ? ' (busiest day)' : ''}`)
-            .axis#trend-axis
-              span #{d30.length ? fmtDate(d30[0].date) : ''}
-              span #{d30.length ? fmtDate(d30[d30.length - 1].date) : ''}
-
-          .card.chart-card.mt-3
-            .chart-title Most-clicked links
-            if r30.topLinks.length
-              .rank#rank-links
-                each l in r30.topLinks.slice(0, 10)
-                  .r
-                    span.t #{l.title}
-                      span.cat #{l.category}
-                    span.bar(style=`width:${Math.max(2, Math.round(l.clicks / maxLink * 100))}%`)
-                    span.n #{fmtNum(l.clicks)}
-            else
-              p.small.text-muted.mb-0#rank-links No click data collected yet.
-
-          .card.chart-card.mt-3.mb-1
-            .chart-title Clicks by category
-            if r30.categories.length
-              .rank#rank-cats
-                each c in r30.categories
-                  .r
-                    span.t #{c.category}
-                    span.bar(style=`width:${Math.max(2, Math.round(c.clicks / maxCat * 100))}%`)
-                    span.n #{fmtNum(c.clicks)}
-            else
-              p.small.text-muted.mb-0#rank-cats No click data collected yet.
+        each preset, i in presets
+          +usage(preset[0])(hidden=i > 0)
 
   section#footer.bg-spice-brown.py-1.text-end
     .container
       em Anonymized aggregates from Google Analytics, refreshed nightly.
 
-  script#analytics-data(type='application/json') !{JSON.stringify(analytics).replace(/</g, '\\u003c')}
   script(data-ours=ours)
     if isDev
       include includes/js/analytics.js

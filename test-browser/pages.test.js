@@ -2,6 +2,7 @@
 // an error, fits its window and passes axe's WCAG A and AA rules. Then the
 // parts of accessibility axe cannot see, and the site offline.
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 
 import { onPage } from './site.js'
@@ -89,20 +90,32 @@ onPage('every category is a heading', {}, async page => {
   assert.equal(await page.locator('h3.category').count(), categories)
 })
 
-onPage('the theme and range buttons say which one is on', { path: '/analytics/' }, async page => {
-  const pressed = group => page.locator(`${group} [aria-pressed=true]`).allTextContents()
-  assert.deepEqual(await pressed('#theme-toggle'), ['A'])
+onPage('the theme buttons say which one is on', {}, async page => {
+  const pressed = () => page.locator('#theme-toggle [aria-pressed=true]').allTextContents()
+  assert.deepEqual(await pressed(), ['A'])
   await page.locator('[data-theme-choice=dark]').click()
-  assert.deepEqual(await pressed('#theme-toggle'), ['☾'])
-  assert.deepEqual(await pressed('#range-presets'), ['30 days'])
-  // Hidden until there is enough history for a second range
-  await page.evaluate(() => {
-    const presets = document.getElementById('range-presets')
-    presets.hidden = false
-    if (!presets.querySelector('[data-range="90"]')) presets.insertAdjacentHTML('beforeend', '<button type="button" data-range="90" aria-pressed="false">90 days</button>')
-  })
-  await page.locator('[data-range="90"]').click()
-  assert.deepEqual(await pressed('#range-presets'), ['90 days'])
+  assert.deepEqual(await pressed(), ['☾'])
+})
+
+onPage('each range button says it is on and shows its own numbers', { path: '/analytics/' }, async page => {
+  const { ranges, daily } = JSON.parse(fs.readFileSync('src/analytics.json'))
+  const shown = page.locator('.usage-stack:visible')
+  const buttons = await page.locator('#range-presets button:visible').all()
+  assert.ok(buttons.length > 1)
+  for (const button of [...buttons, buttons[0]]) {
+    await button.click()
+    assert.deepEqual(await page.locator('#range-presets [aria-pressed=true]').allTextContents(), [await button.textContent()])
+    const days = Number(await button.getAttribute('data-range'))
+    const { totals, topLinks, categories } = ranges[days]
+    assert.equal(await shown.count(), 1)
+    assert.deepEqual(await shown.locator('.num').allTextContents(), [totals.users, totals.pageviews, totals.linkClicks].map(n => n.toLocaleString('en-US')))
+    assert.equal(await shown.locator('.rank .r').count(), Math.min(topLinks.length, 10) + categories.length)
+    const visits = daily.slice(-days)
+    const columns = await shown.locator('.trend i').evaluateAll(all => all.map(i => Number(i.title.match(/: ([\d,]+)/)[1].replace(/,/g, ''))))
+    assert.equal(columns.length, days > 120 ? Math.ceil(visits.length / 7) : visits.length)
+    assert.equal(columns.reduce((a, b) => a + b), visits.reduce((sum, d) => sum + d.users, 0))
+    assert.match(await shown.locator('.trend i.hi').getAttribute('title'), /busiest/)
+  }
 })
 
 // What the page looks like, and what the browser and the buttons are told
@@ -150,6 +163,8 @@ onPage('without JavaScript every page is readable, in the light theme', { path: 
     assert.equal(await page.locator('#theme-toggle').isVisible(), false)
     assert.equal(await page.locator('main .bg-sage').first().evaluate(e => getComputedStyle(e).backgroundColor), LIGHT.canvas, path)
   }
+  assert.equal(await page.locator('.usage-stack:visible').count(), 1)
+  assert.equal(await page.locator('#range-presets').isVisible(), false)
   await page.goto(site.url)
   assert.ok(await page.locator('#link-list .main-link').first().isVisible())
 })
