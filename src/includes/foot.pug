@@ -1,35 +1,21 @@
-script 
+script(data-ours=ours)
   if isDev
-    include js/jquery-3.5.1.slim.min.js
+    include js/menu.js
   else
-    include:uglify-js js/jquery-3.5.1.slim.min.js
-script
-  include js/bootstrap.bundle.5.2.3.min.js
-script
+    include:uglify-js js/menu.js
+script(data-ours=ours)
   if isDev
     include js/theme-toggle.js
   else
     include:uglify-js js/theme-toggle.js
-//- Shared matching rules, also imported by the autocomplete worker
-//- (search_worker/src/index.js). Must load before search.js, which uses it.
-script
-  if isDev
-    include js/search-match.js
-  else
-    include:uglify-js js/search-match.js
-script
-  if isDev
-    include js/search.js
-  else
-    include:uglify-js js/search.js
 //- PWA: offline support via network-first service worker (see src/sw.js)
-script.
+script(data-ours=ours).
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js');
   }
 //- Google tag (gtag.js)
 script(async src="https://www.googletagmanager.com/gtag/js?id=G-M8SEVTFLFK")
-script.
+script(data-ours=ours).
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());

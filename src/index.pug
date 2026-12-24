@@ -9,109 +9,113 @@ mixin milOnly
 
 html.bg-spice-brown(lang='en')
 
+  - var pageTitle = 'USAF Links'
   include includes/head.pug
 
   //- Navigation
   +navigation
     a.nav-link(href='#list') Official
     a.nav-link(href='#unofficial') Unofficial
-    span.nav-separator.d-none.d-lg-inline= '|'
+    span.nav-separator.d-none.d-lg-inline(aria-hidden='true')= '|'
     a.nav-link(href='#about') About
-    span.nav-separator.d-none.d-lg-inline= '|'
+    span.nav-separator.d-none.d-lg-inline(aria-hidden='true')= '|'
     a.nav-link(href='#update') Update Links
     if hasAnalytics
-      span.nav-separator.d-none.d-lg-inline= '|'
+      span.nav-separator.d-none.d-lg-inline(aria-hidden='true')= '|'
       a.nav-link(href='/analytics') Usage
-    span.nav-separator.d-none.d-lg-inline= '|'
+    span.nav-separator.d-none.d-lg-inline(aria-hidden='true')= '|'
     a.nav-link(href='/tutorial') Tutorial
 
 
   //- Page Content
-  //- Announcements: data-driven from src/announcements.json, filtered to the
-  //- build-time active window in updater.js
-  if announcements.length
-    section#alert.bg-sage.text-center
-      each item in announcements
-        if item.link
-          a.no-dec(href=item.link)
+  main
+    h1.visually-hidden USAF Links
+    //- Announcements: data-driven from src/announcements.json, filtered to the
+    //- build-time active window in updater.js
+    if announcements.length
+      section#alert.bg-sage.text-center
+        each item in announcements
+          if item.link
+            a.no-dec(href=item.link)
+              .container.alert.alert-primary.bg-cannes-blue.no-border.mb-2(role='alert')
+                strong #{item.title}
+                |
+                | #{item.body}
+          else
             .container.alert.alert-primary.bg-cannes-blue.no-border.mb-2(role='alert')
               strong #{item.title}
               |
               | #{item.body}
-        else
-          .container.alert.alert-primary.bg-cannes-blue.no-border.mb-2(role='alert')
-            strong #{item.title}
-            |
-            | #{item.body}
-  section#search.bg-sage.text-center
-    .container
-      .form-outline
-        input#search-form.form-control(type='search' placeholder='Start typing' aria-label='Search' autofocus='')
-  section#list.bg-sage.text-center
-    .container
-      .offcenter
-        h2#list-heading Official Links
-        em.d-none.d-md-block(title=sync_tooltip) Synced #{sync_display}
-      //- Ranked results while searching (search.js)
-      div#search-results.list-group(hidden)
-      div#link-list.list-group
-        //- Links json is expanded here
-        each category in links
-          - var links_not_deleted = category.links.filter(link => !link.isDeleted)
-          if links_not_deleted.length > 0
-            div.list-group
-              //- Put a category here
-              div.list-group-item.list-group-item-action.border-top.disabled.category #{category.category}
-              //- Put each link in the category here
-              each link in links_not_deleted
-                .list-group-item.list-group-item-action.border-top.link-container
-                  .link-main
-                    .link-title
-                      a.main-link(href=link.link class={'overridden': link.isOverridden, 'dead': link.isDead} data-content-id=(link.contentId) title=(link.isDead ? link.statusNote : link.isOverridden ? 'Overridden ' + link.overriddenTimestamp + '; Original: ' + link.overridden : link.title)) #{link.title}
-                      if link.milOnly
-                        +milOnly
-                    //- One-line summary; the "…" opens the full description (search.js)
-                    if link.summary
-                      .link-summary
-                        span.summary-text= link.summary
-                        button.summary-more(type="button" aria-label=("Full description of " + link.title) data-description=(link.description || '') data-meta=link.detailMeta) …
-                  a.override-link.override-edit(target="_blank" title=("Correct link ID " + link.contentId) href=link.correction) 📝
-                  a.override-link.override-delete(target="_blank" title=("Delete link ID " + link.contentId) href=link.deletion) 🗑️
-      p.alert-dark(hidden) No results for
-        em
-  if unofficial && unofficial.length > 0
-    section#unofficial.bg-slate-blue.text-center
+    section#search.bg-sage.text-center
+      .container
+        .form-outline
+          input#search-form.form-control(type='search' placeholder='Start typing' aria-label='Search' autofocus='')
+    section#list.bg-sage.text-center
       .container
         .offcenter
-          h2 Unofficial Links
-        p.small.fst-italic.mb-2 Community-curated third-party tools. Not official DoD/USAF sites — not endorsed; use your own judgment.
-        div#unofficial-list.list-group
-          each link in unofficial
-            .list-group-item.list-group-item-action.border-top.link-container
-              .link-main
-                .link-title
-                  a.main-link(href=link.link class={'dead': link.isDead} data-content-id=(link.contentId) title=(link.isDead ? link.statusNote : link.title)) #{link.title}
-                  if link.milOnly
-                    +milOnly
-                if link.summary
-                  .link-summary
-                    span.summary-text= link.summary
-                    button.summary-more(type="button" aria-label=("Full description of " + link.title) data-description=(link.description || '') data-meta=link.detailMeta) …
-              a.override-link.override-edit(target="_blank" title=("Correct link ID " + link.contentId) href=link.correction) 📝
-              a.override-link.override-delete(target="_blank" title=("Delete link ID " + link.contentId) href=link.deletion) 🗑️
-  section#about.bg-olive-drab.text-center
-    .container
-      h2 About
-      p.lead
-        | These links are mirrored from the AF Portal's Applications A-Z and quick link pages to be
-        | quickly and easily accessible from anywhere
-      p
-        | Links marked
-        span.mil-only-icon.mx-1(role='img' aria-label='.mil only')
-        | may open only from a government (.mil) network, as marked on the AF Portal or by whoever
-        | added the link. aflink doesn't check this; if a mark is wrong, use the link's 📝 to fix it.
+          h2#list-heading Official Links
+          em.d-none.d-md-block(title=sync_tooltip) Changed #{sync_display}
+        //- Ranked results while searching (search.js)
+        div#search-results.list-group(hidden)
+        div#link-list.list-group
+          //- Links json is expanded here
+          each category in links
+            - var links_not_deleted = category.links.filter(link => !link.isDeleted)
+            if links_not_deleted.length > 0
+              div.list-group
+                //- Put a category here
+                h3.list-group-item.list-group-item-action.border-top.disabled.category #{category.category}
+                //- Put each link in the category here
+                each link in links_not_deleted
+                  .list-group-item.list-group-item-action.border-top.link-container
+                    .link-main
+                      .link-title
+                        a.main-link(href=link.link class={'overridden': link.isOverridden, 'dead': link.isDead} data-content-id=(link.contentId) title=(link.isDead ? link.statusNote : link.isOverridden ? 'Overridden ' + link.overriddenTimestamp + '; Original: ' + link.overridden : link.title)) #{link.title}
+                        if link.milOnly
+                          +milOnly
+                      //- One-line summary; the "…" opens the full description (search.js)
+                      if link.summary
+                        .link-summary
+                          span.summary-text= link.summary
+                          button.summary-more(type="button" aria-label=("Full description of " + link.title) data-description=(link.description || '') data-meta=link.detailMeta) …
+                    a.override-link.override-edit(target="_blank" aria-label=("Correct " + link.title) title=("Correct link ID " + link.contentId) href=link.correction) 📝
+                    a.override-link.override-delete(target="_blank" aria-label=("Delete " + link.title) title=("Delete link ID " + link.contentId) href=link.deletion) 🗑️
+        p.alert-dark(hidden) No results for #[em]
+        //- Announces each search's outcome to screen readers (search.js)
+        div#search-status.visually-hidden(role='status')
+    if unofficial && unofficial.length > 0
+      section#unofficial.bg-slate-blue.text-center
+        .container
+          .offcenter
+            h2 Unofficial Links
+          p.small.fst-italic.mb-2 Community-curated third-party tools. Not official DoD/USAF sites — not endorsed; use your own judgment.
+          div#unofficial-list.list-group
+            each link in unofficial
+              .list-group-item.list-group-item-action.border-top.link-container
+                .link-main
+                  .link-title
+                    a.main-link(href=link.link class={'dead': link.isDead} data-content-id=(link.contentId) title=(link.isDead ? link.statusNote : link.title)) #{link.title}
+                    if link.milOnly
+                      +milOnly
+                  if link.summary
+                    .link-summary
+                      span.summary-text= link.summary
+                      button.summary-more(type="button" aria-label=("Full description of " + link.title) data-description=(link.description || '') data-meta=link.detailMeta) …
+                a.override-link.override-edit(target="_blank" aria-label=("Correct " + link.title) title=("Correct link ID " + link.contentId) href=link.correction) 📝
+                a.override-link.override-delete(target="_blank" aria-label=("Delete " + link.title) title=("Delete link ID " + link.contentId) href=link.deletion) 🗑️
+    section#about.bg-olive-drab.text-center
+      .container
+        h2 About
+        p.lead
+          | These links are mirrored from the AF Portal's Applications A-Z and quick link pages to be
+          | quickly and easily accessible from anywhere
+        p
+          | Links marked
+          span.mil-only-icon.mx-1(role='img' aria-label='.mil only')
+          | may open only from a government (.mil) network, as marked on the AF Portal or by whoever
+          | added the link. aflink doesn't check this; if a mark is wrong, use the link's 📝 to fix it.
 
-  include includes/update.pug
+    include includes/update.pug
 
   section#footer.bg-spice-brown.py-1
     .row
@@ -123,13 +127,14 @@ html.bg-spice-brown(lang='en')
 
   include includes/foot.pug
 
-//- Transition Modal
-div#exit-modal.modal(tabindex=-1 style="display: none")
+//- Shown while the browser waits for the link that was clicked
+dialog#exit-modal.modal(aria-labelledby='exit-title')
   .modal-dialog 
     .modal-content
       .modal-header.vstack.gap-1
-        .text-center.mx-auto
-          span Going to #[strong.title]...
+        //- Takes the focus, so the title is read out and no focus ring shows
+        .dialog-start.text-center.mx-auto(tabindex='-1' autofocus)
+          span#exit-title Going to #[strong.title]...
         //- The destination URL is a real link, not inert text: a slow site
         //- (many .mil hosts take a long time to answer) leaves this modal up
         //- with no way forward, so the URL has to be clickable. Same window
@@ -139,15 +144,15 @@ div#exit-modal.modal(tabindex=-1 style="display: none")
           a(href='')
       .modal-body
         .progress
-          .progress-bar.progress-bar-striped.progress-bar-animated(role=progressbar aria-label="Animated striped example" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100%")
+          .progress-bar.progress-bar-striped.progress-bar-animated(role="progressbar" aria-label="Opening the link" style="width: 100%")
 
 //- Link details: the "…" after a summary opens this with the link's full
 //- description (search.js fills it from the row)
-div#detail-modal.modal(tabindex=-1 style="display: none")
+dialog#detail-modal.modal(aria-labelledby='detail-title')
   .modal-dialog.modal-dialog-centered
     .modal-content
       .modal-header.vstack.gap-1.align-items-start
-        h5.modal-title.mb-0
+        h2#detail-title.modal-title.h5.mb-0
         .meta
       .modal-body
         p.description.mb-0
@@ -157,5 +162,18 @@ div#detail-modal.modal(tabindex=-1 style="display: none")
           a.btn.btn-outline-secondary.edit-link(href="" target="_blank" aria-label="Correct this link") 📝
           |  
           a.btn.btn-outline-secondary.delete-link(href="" target="_blank" aria-label="Delete this link") 🗑️
-        button.btn.btn-outline-secondary(type="button" data-bs-dismiss="modal") Close
+        button.btn.btn-outline-secondary.close-dialog(type="button" autofocus) Close
         a.btn.btn-request.open-link(href="") Open
+
+//- Shared matching rules, also imported by the autocomplete worker
+//- (search_worker/src/index.js). Must load before search.js, which uses it.
+script(data-ours=ours)
+  if isDev
+    include includes/js/search-match.js
+  else
+    include:uglify-js includes/js/search-match.js
+script(data-ours=ours)
+  if isDev
+    include includes/js/search.js
+  else
+    include:uglify-js includes/js/search.js

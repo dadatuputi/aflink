@@ -29,7 +29,9 @@
     var saved = getSaved();
     var current = saved === 'light' || saved === 'dark' ? saved : 'auto';
     toggle.querySelectorAll('button').forEach(function (btn) {
-      btn.classList.toggle('active', btn.getAttribute('data-theme-choice') === current);
+      var on = btn.getAttribute('data-theme-choice') === current;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on);
     });
   }
 

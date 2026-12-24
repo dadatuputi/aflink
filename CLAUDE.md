@@ -11,8 +11,10 @@ workflows in `.github/workflows/`, not by hand.
   `links.json`
 - `src/index.pug`, `src/includes/` — the site; JS and CSS under
   `src/includes/js|css` are inlined into the page by `src/includes/foot.pug`
-  and `head.pug` (minified in production), so they are plain scripts, not
-  modules
+  and `head.pug`, or by the one page that needs them (minified in production),
+  so they are plain scripts, not modules
+- `scripts/csp.js` — adds each page's Content-Security-Policy, with a hash of
+  every inline script; a page that loads from a new host needs it listed there
 - `src/links/` — link data: `links_af.json` (portal sync), `links_other.json`
   (community `OTHER` links), `links_unofficial.json` (third-party),
   `links_override.json` (corrections and deletions, matched by `contentId`)
@@ -25,8 +27,8 @@ workflows in `.github/workflows/`, not by hand.
   each link request as it is opened (`link_screen.yml`), and on approval
 - `test/` — `npm test` (node's test runner, no dependencies);
   `test-browser/` — `npm run test:browser` (Playwright, Chromium and
-  Firefox): `getlinks.js` against a mock portal, and layout checks on the
-  built `_site/` (geometry, not screenshots)
+  Firefox): `getlinks.js` against a mock portal, and layout, accessibility
+  and behavior checks on the built `_site/` (not screenshots)
 - `scripts/tutorial-screenshots/` — re-captures the browser screenshots in
   `src/tutorial.pug` (`src/includes/img/`, light and `-dark`) and the README's
   `.github/demo.gif` on a Windows runner; run the "Tutorial Screenshots"

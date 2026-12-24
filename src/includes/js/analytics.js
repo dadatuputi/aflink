@@ -112,8 +112,10 @@
   presets.addEventListener('click', function (e) {
     var btn = e.target.closest('button[data-range]');
     if (!btn) return;
-    presets.querySelectorAll('button').forEach(function (b) { b.classList.remove('active'); });
-    btn.classList.add('active');
+    presets.querySelectorAll('button').forEach(function (b) {
+      b.classList.toggle('active', b === btn);
+      b.setAttribute('aria-pressed', b === btn);
+    });
     render(Number(btn.getAttribute('data-range')));
   });
 })();

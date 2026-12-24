@@ -1,0 +1,173 @@
+// Every built page at phone and desktop size, light and dark: it loads without
+// an error, fits its window and passes axe's WCAG A and AA rules. Then the
+// parts of accessibility axe cannot see, and the site offline.
+import assert from 'node:assert/strict'
+import AxeBuilder from '@axe-core/playwright'
+
+import { onPage } from './site.js'
+
+const PAGES = ['/', '/tutorial/', '/overrides/', '/analytics/']
+const DESKTOP = { width: 1200, height: 800 }
+const PHONE = { width: 320, height: 700 }
+const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
+
+const violations = async page => (await new AxeBuilder({ page }).withTags(WCAG).analyze())
+  .violations.map(v => `${v.id} (${v.nodes.length}): ${v.nodes.slice(0, 3).map(n => `${n.target} ${n.any[0]?.message ?? ''}`).join('; ')}`)
+
+for (const path of PAGES) {
+  for (const [size, viewport] of [['phone', PHONE], ['desktop', DESKTOP]]) {
+    for (const colorScheme of ['light', 'dark']) {
+      onPage(`${path} ${size} ${colorScheme}: no error, no sideways scroll, no WCAG violation`, { path: null, viewport, colorScheme }, async (page, site) => {
+        const errors = []
+        page.on('pageerror', e => errors.push(e.message))
+        await page.goto(site.url + path)
+        assert.deepEqual(errors, [])
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), viewport.width)
+        assert.deepEqual(await violations(page), [])
+      })
+    }
+  }
+}
+
+for (const colorScheme of ['light', 'dark']) {
+  onPage(`${colorScheme}: search results, a dead link and both dialogs have no WCAG violation`, { viewport: DESKTOP, colorScheme }, async page => {
+    // Highlights in a title, in a passage of a description and in both category tags
+    for (const query of ['mypay', 'statements', 'travel', 'unofficial']) {
+      await page.locator('#search-form').fill(query)
+      await page.locator('#search-results .main-link').first().evaluate(a => a.classList.add('dead'))
+      assert.deepEqual(await violations(page), [], query)
+    }
+    await page.locator('#search-results .summary-more').first().click()
+    await page.locator('#detail-modal .open-link').waitFor()
+    assert.deepEqual(await violations(page), [])
+    await page.keyboard.press('Escape')
+    await page.evaluate(() => {
+      const link = document.querySelector('#search-results .main-link')
+      link.addEventListener('click', e => e.preventDefault())
+      link.click()
+    })
+    await page.locator('#exit-modal .progress').waitFor()
+    assert.deepEqual(await violations(page), [])
+  })
+}
+
+onPage('each page has its own title, one h1 and one main', { path: null }, async (page, site) => {
+  const titles = []
+  for (const path of PAGES) {
+    await page.goto(site.url + path)
+    titles.push(await page.title())
+    assert.equal(await page.locator('h1').count(), 1, path)
+    assert.equal(await page.locator('main').count(), 1, path)
+  }
+  assert.equal(new Set(titles).size, PAGES.length, titles.join(', '))
+})
+
+onPage('the number of results is announced', {}, async page => {
+  const status = page.locator('[role=status]')
+  const search = page.locator('#search-form')
+  assert.equal(await status.count(), 1)
+  assert.equal(await status.textContent(), '')
+  await search.fill('mypay')
+  const shown = await page.locator('#search-results .link-container:visible').count()
+  assert.equal(await status.textContent(), shown === 1 ? '1 result' : `${shown} results`)
+  await search.fill('Zzqx Nothing')
+  assert.equal(await status.textContent(), 'No results for Zzqx Nothing')
+  await search.fill('')
+  assert.equal(await status.textContent(), '')
+})
+
+onPage('a row\'s correct and delete links name the link', {}, async page => {
+  const row = page.locator('.link-container').first()
+  const title = (await row.locator('.main-link').textContent()).trim()
+  assert.equal(await row.locator('.override-edit').getAttribute('aria-label'), `Correct ${title}`)
+  assert.equal(await row.locator('.override-delete').getAttribute('aria-label'), `Delete ${title}`)
+})
+
+onPage('every category is a heading', {}, async page => {
+  const categories = await page.locator('.category').count()
+  assert.ok(categories > 5)
+  assert.equal(await page.locator('h3.category').count(), categories)
+})
+
+onPage('the theme and range buttons say which one is on', { path: '/analytics/' }, async page => {
+  const pressed = group => page.locator(`${group} [aria-pressed=true]`).allTextContents()
+  assert.deepEqual(await pressed('#theme-toggle'), ['A'])
+  await page.locator('[data-theme-choice=dark]').click()
+  assert.deepEqual(await pressed('#theme-toggle'), ['☾'])
+  assert.deepEqual(await pressed('#range-presets'), ['30 days'])
+  // Hidden until there is enough history for a second range
+  await page.evaluate(() => {
+    const presets = document.getElementById('range-presets')
+    presets.hidden = false
+    if (!presets.querySelector('[data-range="90"]')) presets.insertAdjacentHTML('beforeend', '<button type="button" data-range="90" aria-pressed="false">90 days</button>')
+  })
+  await page.locator('[data-range="90"]').click()
+  assert.deepEqual(await pressed('#range-presets'), ['90 days'])
+})
+
+onPage('the request and open buttons show keyboard focus', {}, async page => {
+  const outline = () => page.evaluate(() => {
+    const s = getComputedStyle(document.activeElement)
+    return document.activeElement.matches('.btn-request') && s.outlineStyle === 'solid' && parseFloat(s.outlineWidth) >= 2
+  })
+  await page.keyboard.press('Tab') // so focus counts as coming from the keyboard
+  await page.locator('#update .btn-request').focus()
+  assert.ok(await outline())
+  await page.locator('.summary-more').first().focus()
+  await page.keyboard.press('Enter')
+  await page.locator('#detail-modal .open-link').waitFor()
+  await page.locator('#detail-modal .open-link').focus()
+  assert.ok(await outline())
+})
+
+onPage('Escape hides a .mil tooltip until the pointer or focus comes back', { viewport: DESKTOP }, async page => {
+  const icon = page.locator('.mil-only:visible').first()
+  const tip = () => icon.evaluate(el => getComputedStyle(el, '::after').display)
+  await icon.hover()
+  assert.equal(await tip(), 'block')
+  await page.keyboard.press('Escape')
+  assert.equal(await tip(), 'none')
+  await page.mouse.move(0, 0)
+  await icon.hover()
+  assert.equal(await tip(), 'block')
+  await page.mouse.move(0, 0)
+  await icon.focus()
+  assert.equal(await tip(), 'block')
+  await page.keyboard.press('Escape')
+  assert.equal(await tip(), 'none')
+  await icon.blur()
+  await icon.focus()
+  assert.equal(await tip(), 'block')
+})
+
+onPage('reduced motion: jumps within the page are instant', { reducedMotion: 'reduce' }, async page => {
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto')
+})
+
+onPage('every tutorial screenshot is described', { path: '/tutorial/' }, async page => {
+  const alts = await page.locator('main img').evaluateAll(imgs => imgs.map(i => i.alt))
+  assert.ok(alts.length >= 6)
+  assert.deepEqual(alts.filter(alt => alt.length < 20), [])
+})
+
+onPage('Open in the details dialog reports the row\'s category', {}, async page => {
+  await page.evaluate(() => {
+    window.sent = []
+    window.gtag = (...args) => window.sent.push(args)
+    document.querySelector('#detail-modal .open-link').addEventListener('click', e => e.preventDefault())
+  })
+  const category = (await page.locator('.category').first().textContent()).trim()
+  const row = page.locator('.link-container').filter({ has: page.locator('.summary-more') }).first()
+  const link = await row.locator('.main-link').evaluate(a => ({ title: a.textContent, href: a.href }))
+  await row.locator('.summary-more').click()
+  await page.locator('#detail-modal .open-link').click()
+  assert.deepEqual(await page.evaluate(() => window.sent), [['event', 'link_click', { link_title: link.title, link_url: link.href, link_category: category }]])
+})
+
+onPage('offline, the homepage still opens and searches', {}, async (page, site) => {
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await page.waitForFunction(() => navigator.serviceWorker.controller)
+  site.close() // the server is gone, as far as the browser can tell
+  await page.goto(site.url + '/?q=mypay')
+  assert.ok(await page.locator('#search-results .link-container').first().isVisible())
+})

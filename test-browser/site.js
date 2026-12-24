@@ -1,0 +1,49 @@
+// Serves the built page (_site, from `npm run dev:build`) and opens it in each browser
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import http from 'node:http'
+import path from 'node:path'
+import { chromium, firefox } from 'playwright'
+
+const SITE = '_site'
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' }
+
+export const BROWSERS = [['chromium', chromium], ['firefox', firefox]]
+
+export function serveSite () {
+  assert.ok(fs.existsSync(path.join(SITE, 'index.html')), 'run `npm run dev:build` first')
+  const root = path.resolve(SITE)
+  const server = http.createServer((req, res) => {
+    let file = path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname))
+    if (!file.startsWith(root)) { res.statusCode = 403; return res.end() }
+    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html')
+    if (!fs.existsSync(file)) { res.statusCode = 404; return res.end() }
+    if (TYPES[path.extname(file)]) res.setHeader('Content-Type', TYPES[path.extname(file)])
+    res.end(fs.readFileSync(file))
+  })
+  return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}`, close: () => { server.closeAllConnections(); server.close() } })))
+}
+
+// Runs fn(page, site) in each browser. `path` is the page to open first (null
+// for none), `launch` holds launch options by browser name; the other options
+// are Playwright context options.
+export function onPage (label, { path: start = '/', launch = {}, ...contextOptions }, fn) {
+  for (const [name, type] of BROWSERS) {
+    test(`${name}: ${label}`, async () => {
+      const browser = await type.launch(launch[name])
+      const site = await serveSite()
+      try {
+        const context = await browser.newContext(contextOptions)
+        // Google Analytics never hears from a test
+        await context.route(/googletagmanager\.com|google-analytics\.com/, route => route.fulfill({ contentType: 'text/javascript', body: '' }))
+        const page = await context.newPage()
+        if (start !== null) await page.goto(site.url + start)
+        await fn(page, site)
+      } finally {
+        await browser.close()
+        site.close()
+      }
+    })
+  }
+}
