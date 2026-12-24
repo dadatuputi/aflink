@@ -26,7 +26,8 @@ test('only the last check the bot posted before the closing counts', async () =>
     assert.equal(await approved([comment(shown(A), 10, user)]), '', 'forged')
   }
   assert.equal(await approved([comment(shown(A), 10), comment(shown(B), 27)]), '', 'changed minutes before the closing')
-  assert.equal(await approved([comment(shown(A), 10), comment(shown(B), 27), comment(shown(B), 28)]), B, 'checked again unchanged')
+  assert.equal(await approved([comment(shown(A), 10), comment(shown(B), 27), comment(shown(B), 28)]), '', 'checked again, still minutes after the change')
+  assert.equal(await approved([comment(shown(A), 10), comment(shown(B), 20), comment(shown(B), 28)]), B, 'checked again, long after the change')
   assert.equal(await approved([comment(shown(A), 29)]), A, 'a first check needs no wait')
   assert.equal(await approved([comment(`✅ quoted ${shown(A)}`, 10)]), '', 'quoted by the bot')
 })

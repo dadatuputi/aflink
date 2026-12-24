@@ -91,8 +91,9 @@ jobs:
               .filter(c => c.user?.login === 'github-actions[bot]' && c.user.type === 'Bot' && Date.parse(c.created_at) < closed)
               .map(c => ({ at: Date.parse(c.created_at), digest: c.body.match(/^<!-- link-request ([0-9a-f]{64}) -->/)?.[1] }))
               .filter(c => c.digest);
-            const [before, last] = [checks.at(-2), checks.at(-1)];
-            const justChanged = before && before.digest !== last.digest && closed - last.at < 5 * 60_000;
+            const last = checks.at(-1);
+            const since = checks.findLastIndex(c => c.digest !== last.digest) + 1;
+            const justChanged = since > 0 && closed - checks[since].at < 5 * 60_000;
             core.setOutput('digest', last && !justChanged ? last.digest : '');
 
       - name: Apply the request to src/links
@@ -164,7 +165,7 @@ jobs:
             } else if (is('COMMITTED')) {
               body = `⚠️ **The change is saved, but a later step failed.** It goes live with the next deploy, daily at the latest. Please don't submit it again.${what}\n\nRun: ${run}`;
             } else if (process.env.UNSEEN === 'true') {
-              body = `❌ **Not done:** ${request.error}. ${retry}${what}\n\nA new check follows. Read it, then a maintainer closes the issue again.`;
+              body = `❌ **Not done:** ${request.error}. ${retry}${what}\n\nA new check follows. Read it, then a maintainer closes the issue again, at least 5 minutes after the last change.`;
             } else if (request.error) {
               body = `❌ **Not done:** ${request.error}.\n\n${retry} Edit it to fix this, then a maintainer closes it again.`;
             } else if (is('FLAGGED')) {
