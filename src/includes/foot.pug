@@ -8,7 +8,7 @@ script(data-ours=ours).
     navigator.serviceWorker.register('/sw.js');
   }
 //- Google tag (gtag.js)
-script(async src="https://www.googletagmanager.com/gtag/js?id=G-M8SEVTFLFK")
+script(data-cfasync="false" async src="https://www.googletagmanager.com/gtag/js?id=G-M8SEVTFLFK")
 script(data-ours=ours).
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}

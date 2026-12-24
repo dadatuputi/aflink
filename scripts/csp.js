@@ -30,5 +30,7 @@ export function addCsp (html) {
     "object-src 'none'",
     "form-action 'none'",
   ].join('; ')
-  return html.replaceAll(` data-ours="${OURS}"`, '').replace(charset, () => `${charset}<meta http-equiv="Content-Security-Policy" content="${policy}">`)
+  // Cloudflare's Rocket Loader rewrites a script without data-cfasync="false",
+  // and the policy then blocks it
+  return html.replaceAll(` data-ours="${OURS}"`, ' data-cfasync="false"').replace(charset, () => `${charset}<meta http-equiv="Content-Security-Policy" content="${policy}">`)
 }
