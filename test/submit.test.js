@@ -255,3 +255,10 @@ test('contact details in angle brackets go without taking the description along'
   assert.equal(describe('Moves cargo for the force. Please contact the help desk <help@example.mil> for access.'), 'Moves cargo for the force.')
   assert.equal(describe('Moves <b>cargo</b> for the force.'), undefined)
 })
+
+test('a title with contact details is left out, and such a category is refused', () => {
+  const { pages, skipped } = sanitize(payload({ A: [link('1', { title: 'Help desk 555-\n555-0100' }), link('2', { title: 'Write help@example.mil' }), link('3')] }))
+  assert.deepEqual(pages[0].links.A.map(l => l.title), ['myPay'])
+  assert.deepEqual(skipped, ['1', '2'].map(n => link(n).contentId))
+  assert.throws(() => sanitize(payload({ 'Call 555-555-0100': [link('1')] })), /Bad category name/)
+})

@@ -11,7 +11,7 @@ import { gzipSync } from 'node:zlib'
 import { decodeSubmission } from '../scripts/decode-submission.js'
 import { issueField } from '../scripts/issue-fields.js'
 import { isWebUrl } from '../scripts/is-web-url.js'
-import { stepBlock } from './workflow-script.js'
+import { runScript, stepBlock } from './workflow-script.js'
 
 const workflow = name => fs.readFileSync(`.github/workflows/${name}.yml`, 'utf8')
 
@@ -90,11 +90,12 @@ test('only commit-and-push.sh starts the deploy', () => {
 })
 
 // Runs a step's shell block with stand-ins for the programs in `bin`
-function runStep(t, name, step, { bin = {}, env = {}, cwd } = {}) {
+// and `tmp` in place of /tmp
+function runStep(t, name, step, { bin = {}, env = {}, cwd, tmp = '/nonexistent' } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'step-'))
   t.after(() => fs.rmSync(dir, { recursive: true }))
   for (const [program, script] of Object.entries(bin)) fs.writeFileSync(`${dir}/${program}`, `#!/bin/bash\n${script}\n`, { mode: 0o755 })
-  return execFileSync('bash', ['-eo', 'pipefail', '-c', stepBlock(name, step, 'run')], {
+  return execFileSync('bash', ['-eo', 'pipefail', '-c', stepBlock(name, step, 'run').replaceAll('/tmp/', `${tmp}/`)], {
     cwd, encoding: 'utf8', env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, GITHUB_REPOSITORY: 'o/r', GITHUB_SERVER_URL: 'https://github.com', ...env },
   })
 }
@@ -174,4 +175,54 @@ test('the deploy runs the tests on the site it is about to publish', () => {
   const text = workflow('build')
   const at = ['run: npm run build', 'run: npm test', 'actions/upload-pages-artifact@', 'actions/deploy-pages@'].map(s => text.indexOf(s))
   assert.ok(at.every((n, i) => n > (at[i - 1] ?? 0)), `out of order: ${at}`)
+})
+
+test('the portal sync comment is inert and fits, however many links came in', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sync-'))
+  t.after(() => fs.rmSync(dir, { recursive: true }))
+  const title = '``` @octocat [x](https://example.com) <img src=x> | '
+  const list = n => ({ afpCategorizedLinksDto: { links: { A: Array.from({ length: n }, (_, i) => ({ contentId: `c${i}`, title: title + i, link: `https://w${i}.example.com/?a|b` })) } } })
+  const comment = count => {
+    fs.writeFileSync(`${dir}/old.json`, JSON.stringify(list(0)))
+    fs.writeFileSync(`${dir}/new.json`, JSON.stringify(list(count)))
+    fs.writeFileSync(`${dir}/stats.txt`, execFileSync(process.execPath, ['scripts/af-import-stats.js', `${dir}/old.json`, `${dir}/new.json`]))
+    // check-trust.js reads the links beside it
+    for (const [name, data] of Object.entries({ links_af: list(count), links_other: { OTHER: [] }, links_override: [], links_trust_allow: { allowed: [] } })) {
+      fs.mkdirSync(`${dir}/src/links`, { recursive: true })
+      fs.writeFileSync(`${dir}/src/links/${name}.json`, JSON.stringify(data))
+    }
+    fs.writeFileSync(`${dir}/check.mjs`, fs.readFileSync('scripts/check-trust.js', 'utf8').replaceAll("'./", `'${path.resolve('scripts')}/`).replaceAll('/tmp/', `${dir}/`))
+    fs.writeFileSync(`${dir}/trust.md`, execFileSync(process.execPath, ['check.mjs'], { cwd: dir, stdio: ['ignore', 'pipe', 'ignore'] }))
+    fs.writeFileSync(`${dir}/links.json`, JSON.stringify({ links: [{ links: list(count).afpCategorizedLinksDto.links.A }] }))
+    const [, script] = stepBlock('portal_sync', 'Build and test', 'run').match(/ -e '\n([\s\S]*)'/)
+    execFileSync(process.execPath, ['--input-type=module', '-e', script.replace('/tmp/', `${dir}/`).replace('_site/links.json', `${dir}/links.json`)])
+    fs.writeFileSync(`${dir}/summary`, '')
+    runStep(t, 'portal_sync', 'Open or update the pull request', {
+      tmp: dir, bin: { gh: '[[ "$2" == list ]] && echo 5 || true' },
+      env: { BRANCH: 'portal-sync', SOURCE: 'index:manageApplications', GITHUB_RUN_ID: '1', GITHUB_STEP_SUMMARY: `${dir}/summary` },
+    })
+    return { text: fs.readFileSync(`${dir}/comment.md`, 'utf8'), summary: fs.readFileSync(`${dir}/summary`, 'utf8') }
+  }
+  const small = comment(2)
+  assert.equal(small.text, small.summary)
+  const [, fence, rest] = small.text.match(/^```\n([\s\S]*?)^```\n([\s\S]*)$/m)
+  assert.match(fence, /^2 links total: 2 added[\s\S]*octocat[^\n]*1 \(A\)\n$/)
+  assert.match(rest, /Non-official domains \(2\)[\s\S]*2 new link\(s\) need a summary/)
+  assert.doesNotMatch(rest.replace(/`[^`]*`/g, ''), /octocat|example|<img/)
+  for (const row of rest.split('\n').filter(l => l.startsWith('|'))) assert.equal(row.split('|').length, 4, row)
+
+  const big = comment(2000)
+  assert.ok(big.text.length < 65536)
+  assert.equal(big.text.match(/cut here/g).length, 3)
+  assert.equal(big.text.match(/^```$/gm).length, 2)
+  assert.match(big.text, /\nRun: https:\/\/github\.com\/o\/r\/actions\/runs\/1\n$/)
+  assert.ok(big.summary.includes('| 1999`') || big.summary.includes('1999 (A)'))
+})
+
+test('the issue for a rejected sync fits too', async () => {
+  const body = async guard => (await runScript('portal_sync', 'Open an issue for a rejected submission', { files: { '/tmp/guard.md': guard }, env: { SOURCE: 's' } })).calls[0][1].body
+  assert.match(await body('one\ntwo\n'), /^one\ntwo\n\n\nRun: /)
+  const big = await body('| row |\n'.repeat(9000))
+  assert.ok(big.length < 65536)
+  assert.match(big, /\| row \|\n\nCut here; [^\n]*\n\nRun: https/)
 })

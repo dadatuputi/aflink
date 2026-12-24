@@ -27,6 +27,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.ref }}   # the tip when this run starts, not when it was queued
+          fetch-depth: 0   # clicks are matched against every title a link has had
           persist-credentials: false   # only the commit step gets the token
 
       - name: Setup Node

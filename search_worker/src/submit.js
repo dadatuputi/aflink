@@ -11,7 +11,7 @@
 // Nothing here changes the site; the workflow's pull request still needs a
 // human to merge it.
 
-import { stripContactInfo } from './contact-info.js'
+import { hasContactInfo, stripContactInfo } from './contact-info.js'
 
 export const ORIGINS = ['https://www.my.af.mil', 'https://my.af.mil']
 // Portal pages the sync accepts. A new page is added here (and in the Update
@@ -65,7 +65,8 @@ const hasUserInfo = url => {
 // getlinks.js sends every list at once as { pages: [{ source,
 // afpCategorizedLinksDto }] }; a single { source, afpCategorizedLinksDto } is
 // one page. Returns { pages: [{ source, links, skipped }], skipped } or throws with a
-// message safe to send back. A link with an unusable title or URL is left out
+// message safe to send back. A link with an unusable title or URL, or contact
+// details in its title, is left out
 // and its contentId put in `skipped`, so it cannot hold back the rest and the
 // merge knows the page still lists it.
 export function sanitize(body) {
@@ -99,7 +100,7 @@ export function sanitize(body) {
   const links = {}
   let pageCount = 0
   for (const name of names) {
-    if (typeof name !== 'string' || !name.trim() || name.length > LIMITS.title || /[\r\n]/.test(name)) throw new Error('Bad category name')
+    if (typeof name !== 'string' || !name.trim() || name.length > LIMITS.title || /[\r\n]/.test(name) || hasContactInfo(name)) throw new Error('Bad category name')
     const items = groups[name]
     if (!Array.isArray(items)) throw new Error(`Category ${JSON.stringify(name)} is not a list`)
     links[name] = items.flatMap(item => {
@@ -110,9 +111,11 @@ export function sanitize(body) {
       if (seen.has(contentId)) throw new Error(`Duplicate contentId ${contentId}`)
       seen.add(contentId)
       if (typeof title !== 'string' || !title.trim() || title.length > LIMITS.title) return skip(contentId)
+      const cleanTitle = title.replace(/\s+/g, ' ').trim()
+      if (hasContactInfo(cleanTitle)) return skip(contentId)
       if (typeof link !== 'string' || link.length > LIMITS.url || !(link.startsWith('/') || /^https?:\/\/[^\s]+$/i.test(link))) return skip(contentId)
       if (!link.startsWith('/') && hasUserInfo(link)) return skip(contentId)
-      const clean = { title: title.replace(/\s+/g, ' ').trim(), link: link.trim(), contentId }
+      const clean = { title: cleanTitle, link: link.trim(), contentId }
       if (item.type === 'application' || item.type === 'portalFavorite') clean.type = item.type
       if (typeof item.exitLinkReferrer === 'string' && item.exitLinkReferrer.length <= LIMITS.url) clean.exitLinkReferrer = item.exitLinkReferrer
       if (typeof item.url === 'boolean') clean.url = item.url
