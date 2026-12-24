@@ -9,21 +9,16 @@
 // Output: markdown report on stdout; writes a warning comment body to
 // /tmp/trust_warning.md and appends findings=<n> to $GITHUB_OUTPUT when set.
 import fs from 'fs';
-import { servedLinks } from './served-links.js';
-
-const allowEntries = JSON.parse(fs.readFileSync('src/links/links_trust_allow.json')).allowed;
-const allow = new Set(allowEntries.map(a => a.host));
+import { cell } from './inert.js';
+import { isTrusted, servedLinks } from './served-links.js';
 
 const links = servedLinks();
-
-const trusted = host => /\.(mil|gov|edu)$/.test(host) || allow.has(host);
-
-const untrusted = links.filter(l => !trusted(l.host));
+const untrusted = links.filter(l => !isTrusted(l.host));
 
 const table = items =>
-    `| Link | Host |\n|---|---|\n${items.map(l => `| ${l.title.replace(/\|/g, '\\|')} | \`${l.host}\` |`).join('\n')}`;
+    `| Link | Host |\n|---|---|\n${items.map(l => `| ${cell(l.title)} | ${cell(l.host)} |`).join('\n')}`;
 
-console.log(`## Trust check — ${links.length} official links, ${allow.size} allowlisted hosts\n`);
+console.log(`## Trust check — ${links.length} official links\n`);
 if (untrusted.length) {
     console.log(`### ⚠️ Non-official domains (${untrusted.length})\n\n${table(untrusted)}\n`);
 } else {

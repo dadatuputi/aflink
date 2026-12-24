@@ -1,8 +1,9 @@
 name: Link Request
 
 # An issue form request is approved by closing its issue as completed. This
-# checks who closed it, applies the request to src/links/, tests the result,
-# commits it to master and starts the deploy. Issue text never reaches a shell
+# checks who closed it and that the request is the one link_screen.yml last
+# showed them, applies it to src/links/, tests the result, commits it to master
+# and starts the deploy. Issue text never reaches a shell
 # or a script template: scripts read it from the environment.
 on:
   issues:
@@ -60,6 +61,8 @@ jobs:
     concurrency:
       group: master-commits
       queue: max
+    outputs:
+      unseen: ${{ steps.request.outputs.unseen }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -73,12 +76,28 @@ jobs:
         with:
           node-version: 24
 
+      - name: Read what the approver was shown
+        id: previewed
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            // The digest on the last check (link_screen.yml) posted before the
+            // issue was closed. Only a workflow here can comment as this bot,
+            // and none starts a comment with text from an issue.
+            const closed = Date.parse(context.payload.issue.closed_at);
+            const comments = await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number: context.issue.number, per_page: 100 });
+            const digests = comments
+              .filter(c => c.user?.login === 'github-actions[bot]' && c.user.type === 'Bot' && Date.parse(c.created_at) < closed)
+              .map(c => c.body.match(/^<!-- link-request ([0-9a-f]{64}) -->/)?.[1]);
+            core.setOutput('digest', digests.filter(Boolean).at(-1) ?? '');
+
       - name: Apply the request to src/links
         id: request
         env:
           BODY: ${{ github.event.issue.body }}
           ISSUE: ${{ github.event.issue.number }}
           REQUEST: ${{ needs.authorize.outputs.request }}
+          PREVIEWED: ${{ steps.previewed.outputs.digest }}
         run: node scripts/link-request.js "$REQUEST"
 
       - name: Trust check
@@ -127,6 +146,7 @@ jobs:
           SUCCEEDED: ${{ job.status == 'success' }}
           COMMITTED: ${{ steps.commit.outcome == 'success' }}
           FLAGGED: ${{ steps.flagged.outcome == 'failure' }}
+          UNSEEN: ${{ steps.request.outputs.unseen }}
           UNSCANNED: ${{ steps.reputation.outcome == 'failure' }}
         with:
           script: |
@@ -137,26 +157,41 @@ jobs:
             const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const request = JSON.parse(read('/tmp/request.json') || '{}');
             const retry = 'Nothing was saved, so this issue is open again.';
+            const what = request.summary ? `\n\n${request.summary}` : '';
 
             let body;
             if (is('SUCCEEDED')) {
-              body = `✅ **${request.done}.** We're deploying it to the site now, and will comment here again once it's live.`;
-              if (request.details) body += '\n\n' + request.details.map(d => `- ${d}`).join('\n');
-              if (is('UNSCANNED')) body += '\n\n⚠️ The reputation scan did not finish, so check this link by hand. The weekly scan tries again.';
+              body = `✅ **${request.done}.** We're deploying it to the site now, and will comment here again once it's live.${what}`;
+              if (is('UNSCANNED')) body += `\n\n${read('/tmp/reputation_verdict.md')}`;
             } else if (is('COMMITTED')) {
-              body = `⚠️ **The change is saved, but a later step failed.** It goes live with the next deploy. Please don't submit it again.\n\nRun: ${run}`;
+              body = `⚠️ **The change is saved, but a later step failed.** It goes live with the next deploy. Please don't submit it again.${what}\n\nRun: ${run}`;
+            } else if (process.env.UNSEEN === 'true') {
+              body = `❌ **Not done:** ${request.error}. ${retry}${what}\n\nA new check follows. Read it, then a maintainer closes the issue again.`;
             } else if (request.error) {
               body = `❌ **Not done:** ${request.error}.\n\n${retry} Edit it to fix this, then a maintainer closes it again.`;
             } else if (is('FLAGGED')) {
-              body = `${read('/tmp/reputation_verdict.md')}\n\n❌ **Not done.** ${retry} If the flag is a false positive, a maintainer can make this change in a pull request.`;
+              body = `${read('/tmp/reputation_verdict.md')}\n\n❌ **Not done.** ${retry} If the flag is a false positive, a maintainer can make this change in a pull request.${what}`;
             } else {
-              body = `❌ **Not done:** a step failed. ${retry}\n\nRun: ${run}`;
+              body = `❌ **Not done:** a step failed. ${retry}${what}\n\nRun: ${run}`;
             }
             const trust = read('/tmp/trust_warning.md');
             if (trust) body += `\n\n${trust}`;
 
             await github.rest.issues.createComment({ ...issue, body });
             if (!is('COMMITTED')) await github.rest.issues.update({ ...issue, state: 'open' });
+
+  # A request nobody was shown gets its check now, ready for the next approval
+  recheck:
+    name: Check the request
+    needs: apply
+    if: always() && needs.apply.outputs.unseen == 'true'
+    uses: ./.github/workflows/link_screen.yml
+    permissions:
+      contents: read
+      issues: write
+    secrets:
+      SAFE_BROWSING_KEY: ${{ secrets.SAFE_BROWSING_KEY }}
+      VT_API_KEY: ${{ secrets.VT_API_KEY }}
 
   # The box getlinks.js shows when it cannot submit directly takes the same
   # route as a direct submission: one pull request to review

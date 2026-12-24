@@ -9,26 +9,29 @@ import { absoluteUrl } from './link-status.js';
 
 const read = (dir, name) => JSON.parse(fs.readFileSync(path.join(dir, name)));
 
+// Whether the site treats a host as official without a warning
+export function isTrusted(host) {
+    return /\.(mil|gov|edu)$/.test(host) || read('src/links', 'links_trust_allow.json').allowed.some(a => a.host === host);
+}
+
+// A portal link as its overrides leave it: { title, link, deleted }
+export function withOverrides({ title, link, contentId }, overrides) {
+    const now = { title, link, deleted: false };
+    for (const o of overrides.filter(o => o.match === contentId).sort((a, b) => a.timestamp - b.timestamp)) {
+        now.deleted = !o.title && !o.link; // a later override restores a deleted link
+        if (o.title) now.title = o.title;
+        if (o.link) now.link = o.link;
+    }
+    return now;
+}
+
 export function servedLinks({ dir = 'src/links', unofficial = false } = {}) {
     const af = read(dir, 'links_af.json').afpCategorizedLinksDto.links;
     const other = read(dir, 'links_other.json').OTHER;
     const overrides = read(dir, 'links_override.json');
 
-    const byId = new Map();
-    for (const l of Object.values(af).flat()) byId.set(l.contentId, { title: l.title, link: l.link, deleted: false });
-    for (const o of [...overrides].sort((a, b) => a.timestamp - b.timestamp)) {
-        const t = byId.get(o.match);
-        if (!t) continue;
-        if (!o.title && !o.link) t.deleted = true;
-        else {
-            t.deleted = false; // a later override restores a deleted link
-            if (o.title) t.title = o.title;
-            if (o.link) t.link = o.link;
-        }
-    }
-
     return [
-        ...[...byId.values()].filter(l => !l.deleted),
+        ...Object.values(af).flat().map(l => withOverrides(l, overrides)).filter(l => !l.deleted),
         ...other,
         ...(unofficial ? read(dir, 'links_unofficial.json').UNOFFICIAL : []),
     ].map(l => withHost(l.title, absoluteUrl(l.link)));

@@ -25,6 +25,11 @@ workflow (`link_request.yml`, which runs `scripts/link-request.js`), not by hand
   the served set (`scripts/served-links.js`): domain allowlist on submission,
   and a malware/phishing reputation scan weekly (`link_reputation.yml`), on
   each link request as it is opened (`link_screen.yml`), and on approval
+- `scripts/link-request.js` — applies a link request, or previews it: the
+  preview `link_screen.yml` posts carries a digest, and `link_request.yml`
+  applies only a request whose digest was posted before the issue was closed
+- `scripts/inert.js` — wrap any text from a link or a request in `code()` or
+  `cell()` before it goes in a comment, issue or pull request
 - `test/` — `npm test` (node's test runner, no dependencies);
   `test-browser/` — `npm run test:browser` (Playwright, Chromium and
   Firefox): `getlinks.js` against a mock portal, and layout, accessibility

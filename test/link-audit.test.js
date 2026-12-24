@@ -136,5 +136,9 @@ test('a link request always gets a verdict', () => {
   for (const url of ['javascript:alert(1)', 'https://www.my.af.mil@example.com/login']) {
     assert.match(verdict({ url, host: 'example.com', findings: [], sources }), /not a valid URL/)
   }
+  assert.match(verdict({ url: 'https://a.com/', host: 'a.com', findings: [], sources, incomplete: true }), /could not complete[\s\S]*`https:\/\/a\.com\/`/)
+  // Nothing in the URL or a title gets out of its code span or report link
+  const hostile = verdict({ url: 'https://a.com/`@octocat`)', host: 'a.com', findings: [{ ...finding, title: '`@octocat` | [x](https://b.com)', url: 'https://a.com/)' }], sources })
+  assert.doesNotMatch(hostile.replace(/`[^`]*`/g, ''), /octocat\b(?!%60)|b\.com|\)\)/)
   assert.match(verdict({ url: 'nope', host: '(unparseable URL)', findings: [], sources }), /not a valid URL/)
 })

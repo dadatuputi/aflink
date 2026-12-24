@@ -10,11 +10,11 @@
 // title. Other new links on such hosts are still allowed in, and still warned
 // about, because the portal does list some (shipping carriers, APAN).
 import fs from 'fs';
+import { cell } from './inert.js';
 import { hostOf as hostOfLink } from './link-status.js';
+import { isTrusted } from './served-links.js';
 import '../src/includes/js/search-match.js';
 
-const allow = new Set(JSON.parse(fs.readFileSync('src/links/links_trust_allow.json')).allowed.map(a => a.host));
-const trusted = host => /\.(mil|gov|edu)$/.test(host) || allow.has(host);
 // Case, accents, spaces and punctuation do not make a title different
 const titleKey = title => globalThis.AflinkSearch.normalize(title).norm;
 const hostOf = link => hostOfLink({ link }) || '(unparseable URL)';
@@ -37,14 +37,14 @@ export function offendingChanges(oldData, newData) {
             if (!o || titleKey(o.title) !== titleKey(l.title)) {
                 const same = byTitle.get(titleKey(l.title)) || [];
                 // The portal may list a link again under a new id on the host it already used
-                if (same.length && !trusted(host) && !same.some(s => hostOf(s.link) === host)) {
+                if (same.length && !isTrusted(host) && !same.some(s => hostOf(s.link) === host)) {
                     offending.push({ title: l.title, from: same[0].link, to: l.link, host });
                     continue;
                 }
             }
             if (!o || o.link === l.link) continue;
             // A path change on the host the link already used is not a move
-            if (host !== hostOf(o.link) && !trusted(host)) offending.push({ title: l.title, from: o.link, to: l.link, host });
+            if (host !== hostOf(o.link) && !isTrusted(host)) offending.push({ title: l.title, from: o.link, to: l.link, host });
         }
     }
     return offending;
@@ -59,7 +59,7 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
     }
     console.log(`## Rejected: ${offending.length} link(s) would point an existing link or title at a non-official domain\n`);
     console.log('| Link | From | To |\n|---|---|---|');
-    for (const o of offending) console.log(`| ${o.title.replace(/\|/g, '\\|')} | ${o.from} | ${o.to} (\`${o.host}\`) |`);
+    for (const o of offending) console.log(`| ${cell(o.title)} | ${cell(o.from)} | ${cell(o.to)} (${cell(o.host)}) |`);
     console.log('\nIf this change is right, allowlist the host in `src/links/links_trust_allow.json` first, or apply it as an override.');
     process.exit(1);
 }

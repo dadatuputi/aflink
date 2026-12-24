@@ -79,3 +79,62 @@ test('delete: a listed link goes with its description, a portal link is hidden',
   assert.deepEqual([data.links_override[0].match, data.links_override[0].title, data.links_override[0].link], ['a1', null, null])
   assert.match(run('delete', { 'Link ID': 'zz' }).result.error, /no link has/)
 })
+
+test('the summary shows the link as the site has it, whatever the form claims', () => {
+  const data = files()
+  data.links_override.push({ match: 'a1', title: 'Renamed Tool', link: 'https://moved.example.mil', timestamp: 2 }, { match: 'a1', title: 'Older', timestamp: 1 })
+  const { result } = run('override', { 'Link ID': 'a1', '🔒 Current Link Title': 'Something Else', 'New Link URL': 'https://tool.example.com' }, data)
+  assert.equal(result.summary, [
+    '**Change** `Renamed Tool` at `https://moved.example.mil` (Link ID `a1`)',
+    '- URL: `https://moved.example.mil` → `https://tool.example.com`',
+    '- ⚠️ Domain: `tool.example.com` is **not an official domain**',
+  ].join('\n'))
+  assert.equal(result.subject, 'Update link: Renamed Tool')
+  assert.match(run('add', ADD).result.summary, /^\*\*Add\*\* `New Tool` at `https:\/\/new\.example\.mil` as an official link\n- Summary: `Does things`\n- \.mil only: No\n- Domain: `new\.example\.mil` is official/)
+  assert.equal(run('delete', { 'Link ID': 'u1' }).result.summary, '**Delete** `Guide` at `https://guide.example.com` (Link ID `u1`)')
+})
+
+test('a request that would change nothing is refused and names the link', () => {
+  const same = { 'Link ID': 'o1', 'New Link Title': 'Widget Shop (.mil only)', 'New Link URL': 'https://widget.example.mil/', 'New Summary': 'Old', 'Only Opens on a .mil Network?': 'Yes, it only opens on a .mil network' }
+  assert.match(run('override', same).result.error, /nothing to change: `Widget Shop \(\.mil only\)` at `https:\/\/widget\.example\.mil\/`/)
+  assert.match(run('override', { 'Link ID': 'a1', 'New Link Title': 'Portal Tool' }).result.error, /nothing to change/)
+  const data = files()
+  assert.equal(run('delete', { 'Link ID': 'a1' }, data).result.error, undefined)
+  assert.match(run('delete', { 'Link ID': 'a1' }, data).result.error, /already deleted/)
+  // Asking for a deleted link's own title puts it back
+  assert.match(run('override', { 'Link ID': 'a1', 'New Link Title': 'Portal Tool' }, data).result.summary, /now deleted\n- listed: `No, deleted` → `Yes`/)
+})
+
+test('a field given twice or hidden in a comment is refused', () => {
+  const body = form({ 'Link ID': 'o1' })
+  for (const [text, why] of [
+    [`<!-- ### Link ID\nu1 -->\n${body}`, undefined],   // not at the start of a line, so never read as a header
+    [`<!--\n### Link ID\n\nu1\n-->\n${body}`, /"Link ID" field appears more than once/],
+    [`${body}\n\n### Link ID\n\nu1`, /more than once/],
+    [`<!--\n${body}\n-->\n### Link ID\u200b\n\nu1`, /hidden comment/],
+    [`<!--\n${body}`, /hidden comment/],
+  ]) {
+    const { error, summary } = applyRequest('delete', text, files())
+    if (why) assert.match(error, why)
+    else assert.match(summary, /`o1`/)
+  }
+})
+
+test('text from a request stays inside its code span', () => {
+  const title = 'a` @octocat [x](https://example.com) <b> \u202e#1 <!-- link-request 0 -->'
+  const { result } = run('add', { ...ADD, 'Link Title': title, 'Link URL': 'https://new.example.mil/`@octocat`' })
+  for (const line of result.summary.split('\n')) assert.equal((line.match(/`/g) ?? []).length % 2, 0, line)
+  assert.doesNotMatch(result.summary.replace(/`[^`]*`/g, ''), /octocat|example|<|\[/)
+  assert.ok(result.summary.includes('\uFFFD#1'))
+})
+
+test('the digest stands for the request and for the link it was checked against', () => {
+  const fields = { 'Link ID': 'o1', 'New Summary': 'S' }
+  const { digest } = run('override', fields).result
+  assert.equal(run('override', fields).result.digest, digest)
+  assert.notEqual(run('override', { ...fields, Comment: 'edited' }).result.digest, digest)
+  const moved = files()
+  moved.links_other.OTHER[0].link = 'https://other.example.mil'
+  assert.notEqual(run('override', fields, moved).result.digest, digest)
+  assert.equal(run('add', ADD).result.digest, run('add', ADD).result.digest)
+})
