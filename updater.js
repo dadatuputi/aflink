@@ -11,6 +11,7 @@ import process from 'process'
 import sharp from 'sharp'
 import { RETIRE_DAYS } from './scripts/link-status.js'
 import { readLinkFiles, assembleLinks, publishedLinks } from './scripts/assemble-links.js'
+import { addCsp, OURS } from './scripts/csp.js'
 
 const environment = process.env.NODE_ENV;
 console.log("Node environment is: " + environment)
@@ -209,6 +210,7 @@ const formatDay = seconds => sugar_date.Date.format(new Date(seconds * 1000), '{
 
         // pug filter for base64-encoding images
         let options = {}
+        options.ours = OURS
         options.siteDescription = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'package.json'))).description
         options.filters = {
             'base64me': function (text, options) {
@@ -262,7 +264,7 @@ const formatDay = seconds => sugar_date.Date.format(new Date(seconds * 1000), '{
             announcements,
             isDev: environment !== 'production'
         })
-        fs.writeFileSync(path.resolve(outputDir, "index.html"), pageHome)
+        fs.writeFileSync(path.resolve(outputDir, "index.html"), addCsp(pageHome))
         console.log("Wrote homepage")
 
         // write browser tutorial homepage
@@ -272,7 +274,7 @@ const formatDay = seconds => sugar_date.Date.format(new Date(seconds * 1000), '{
          })
         const tutorialDir = path.resolve(outputDir, "tutorial")
         fs.mkdirSync(tutorialDir, { recursive: true });
-        fs.writeFileSync(path.resolve(tutorialDir, "index.html"), pageTutorial)
+        fs.writeFileSync(path.resolve(tutorialDir, "index.html"), addCsp(pageTutorial))
         console.log("Wrote tutorial")
 
         // write overrides page
@@ -285,7 +287,7 @@ const formatDay = seconds => sugar_date.Date.format(new Date(seconds * 1000), '{
         })
         const overridesDir = path.resolve(outputDir, "overrides")
         fs.mkdirSync(overridesDir, { recursive: true });
-        fs.writeFileSync(path.resolve(overridesDir, "index.html"), pageOverrides)
+        fs.writeFileSync(path.resolve(overridesDir, "index.html"), addCsp(pageOverrides))
         console.log("Wrote overrides page")
 
         // write analytics page (only when the nightly pull has produced data)
@@ -299,7 +301,7 @@ const formatDay = seconds => sugar_date.Date.format(new Date(seconds * 1000), '{
             })
             const analyticsDir = path.resolve(outputDir, "analytics")
             fs.mkdirSync(analyticsDir, { recursive: true });
-            fs.writeFileSync(path.resolve(analyticsDir, "index.html"), pageAnalytics)
+            fs.writeFileSync(path.resolve(analyticsDir, "index.html"), addCsp(pageAnalytics))
             console.log("Wrote analytics page")
         }
 

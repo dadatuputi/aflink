@@ -13,6 +13,8 @@ workflows in `.github/workflows/`, not by hand.
   `src/includes/js|css` are inlined into the page by `src/includes/foot.pug`
   and `head.pug`, or by the one page that needs them (minified in production),
   so they are plain scripts, not modules
+- `scripts/csp.js` — adds each page's Content-Security-Policy, with a hash of
+  every inline script; a page that loads from a new host needs it listed there
 - `src/links/` — link data: `links_af.json` (portal sync), `links_other.json`
   (community `OTHER` links), `links_unofficial.json` (third-party),
   `links_override.json` (corrections and deletions, matched by `contentId`)

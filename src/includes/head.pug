@@ -32,7 +32,7 @@ head
     //- deferred) so there is no flash of the wrong theme. Absence of a
     //- saved choice (or "auto") leaves data-theme unset and falls back to
     //- the OS preference — same resolved appearance as a no-JS visitor.
-    script.
+    script(data-ours=ours).
       (function () {
         try {
           var t = localStorage.getItem('aflink-theme');

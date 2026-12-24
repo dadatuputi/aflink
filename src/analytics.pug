@@ -98,7 +98,7 @@ html.bg-spice-brown(lang='en')
       em Anonymized aggregates from Google Analytics, refreshed nightly.
 
   script#analytics-data(type='application/json') !{JSON.stringify(analytics).replace(/</g, '\\u003c')}
-  script
+  script(data-ours=ours)
     if isDev
       include includes/js/analytics.js
     else

@@ -167,12 +167,12 @@ dialog#detail-modal.modal(aria-labelledby='detail-title')
 
 //- Shared matching rules, also imported by the autocomplete worker
 //- (search_worker/src/index.js). Must load before search.js, which uses it.
-script
+script(data-ours=ours)
   if isDev
     include includes/js/search-match.js
   else
     include:uglify-js includes/js/search-match.js
-script
+script(data-ours=ours)
   if isDev
     include includes/js/search.js
   else

@@ -1,21 +1,21 @@
-script
+script(data-ours=ours)
   if isDev
     include js/menu.js
   else
     include:uglify-js js/menu.js
-script
+script(data-ours=ours)
   if isDev
     include js/theme-toggle.js
   else
     include:uglify-js js/theme-toggle.js
 //- PWA: offline support via network-first service worker (see src/sw.js)
-script.
+script(data-ours=ours).
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js');
   }
 //- Google tag (gtag.js)
 script(async src="https://www.googletagmanager.com/gtag/js?id=G-M8SEVTFLFK")
-script.
+script(data-ours=ours).
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());

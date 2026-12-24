@@ -10,6 +10,7 @@
     - ♿ Accessibility and phone fixes: result counts are announced to screen readers, every category is a heading, icons and screenshots are described, text contrast and keyboard focus meet WCAG AA, and the tutorial fits a phone
     - 📅 The date beside "Official Links" now reads "Changed" instead of "Synced", which is what it always showed
     - 🪶 Lighter pages: jQuery and Bootstrap's script are gone; dialogs are the browser's own
+    - 🔒 A content security policy on every page: only aflink's own scripts and Google Analytics can run
 - **Nov 2026**
     - 🖥️ Links that open only from a government network carry a "mil" monitor icon with an explanation on hover or tap, in place of the old "(.mil only)" title text; search "mil only" to list them, and mark or unmark a link from the edit form
     - 🎯 Ranked search: best match first, each result tagged with its category; address-bar suggestions use the same order
