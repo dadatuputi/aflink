@@ -1,0 +1,48 @@
+name: Worker Deploy Check
+
+# Sends a Pushover alert each day the last search worker deploy on master is a
+# failed one. Cloudflare makes that check, not Actions, and GitHub starts no
+# check_run workflow for a commit Actions also has checks on, so this looks.
+on:
+  schedule:
+    - cron: '41 14 * * *'   # daily, 14:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read   # list commits
+  checks: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Find the last deploy and report a failed one via Pushover
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUSHOVER_TOKEN: ${{ secrets.PUSHOVER_TOKEN }}
+          PUSHOVER_USER: ${{ secrets.PUSHOVER_KEY }}
+          CHECK: 'Workers Builds: aflink-autocomplete'
+        run: |
+          # Newest first; most commits do not touch the worker and have no
+          # check, and a skipped or unfinished one says nothing
+          CONCLUSION=missing
+          COMMITS=$(gh api "repos/$GITHUB_REPOSITORY/commits?sha=master&per_page=100" --jq '.[].sha')
+          for SHA in $COMMITS; do
+            FOUND=$(gh api -X GET "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs" -f check_name="$CHECK" -f status=completed \
+              --jq '[.check_runs[].conclusion | select(. != "skipped" and . != "neutral")][0] // empty')
+            if [[ -n "$FOUND" ]]; then CONCLUSION=$FOUND; break; fi
+          done
+          echo "Last worker deploy: $CONCLUSION${FOUND:+ on $SHA}"
+          if [[ "$CONCLUSION" == success ]]; then exit 0; fi
+
+          URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commits/master"
+          if [[ -n "$FOUND" ]]; then URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$SHA/checks"; fi
+          curl -sf \
+            --form-string "token=$PUSHOVER_TOKEN" \
+            --form-string "user=$PUSHOVER_USER" \
+            --form-string "title=aflink: search worker deploy failed" \
+            --form-string "message=Address-bar search and the MCP server still run an older version. Last deploy check: $CONCLUSION." \
+            --form-string "url=$URL" \
+            --form-string "url_title=Open the check" \
+            https://api.pushover.net/1/messages.json

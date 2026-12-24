@@ -9,15 +9,15 @@
 // Output: markdown report on stdout; writes a warning comment body to
 // /tmp/trust_warning.md and appends findings=<n> to $GITHUB_OUTPUT when set.
 import fs from 'fs';
+import { cell } from './inert.js';
 import { servedLinks } from './served-links.js';
 import { allowlist, trusted } from './trusted-host.js';
 
 const links = servedLinks();
-
 const untrusted = links.filter(l => !trusted(l.host));
 
 const table = items =>
-    `| Link | Host |\n|---|---|\n${items.map(l => `| ${l.title.replace(/\|/g, '\\|')} | \`${l.host}\` |`).join('\n')}`;
+    `| Link | Host |\n|---|---|\n${items.map(l => `| ${cell(l.title)} | ${cell(l.host)} |`).join('\n')}`;
 
 console.log(`## Trust check — ${links.length} official links, ${allowlist.size} allowlisted hosts\n`);
 if (untrusted.length) {

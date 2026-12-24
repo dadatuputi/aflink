@@ -142,16 +142,21 @@ jobs:
             // No earlier deploy to compare with: only this commit's request
             const range = prev ? `${prev}..${head}` : `${head}^!`;
 
-            const issues = new Set(git('log', range, '--format=%(trailers:key=Issue,valueonly)')
-              .split('\n').map(l => l.trim().replace(/^#/, '')).filter(n => /^\d+$/.test(n)));
-            core.notice(`Deployed ${range}: ${issues.size ? [...issues].map(n => '#' + n).join(', ') : 'no link requests'}`);
+            const { code } = await import(`${process.env.GITHUB_WORKSPACE}/scripts/inert.js`);
+            // Issue number -> the subjects of its commits, which name the link
+            const issues = new Map();
+            for (const line of git('log', range, '--format=%(trailers:key=Issue,valueonly,separator=%x20)%x09%s').split('\n')) {
+              const [, n, subject] = line.match(/^#?(\d+)\t(.*)$/) ?? [];
+              if (n) issues.set(n, [...(issues.get(n) ?? []), code(subject)]);
+            }
+            core.notice(`Deployed ${range}: ${issues.size ? [...issues.keys()].map(n => '#' + n).join(', ') : 'no link requests'}`);
 
             const site = process.env.PAGE_URL || 'https://aflink.us/';
-            for (const n of issues) {
+            for (const [n, changes] of issues) {
               await github.rest.issues.createComment({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 issue_number: Number(n),
-                body: '🚀 **Now live.** This change is deployed to ' + site,
+                body: `🚀 **Now live** on ${site}: ${changes.join(', ')}`,
               });
             }

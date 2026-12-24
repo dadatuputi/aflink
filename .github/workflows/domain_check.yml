@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: write   # commit to master and start the deploy
   issues: write
 
 # One commit to master at a time, in order, with the link workflows
@@ -42,27 +42,22 @@ jobs:
         id: check
         run: node scripts/check-domains.js | tee -a $GITHUB_STEP_SUMMARY
 
-      - name: Commit link health
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: scripts/commit-and-push.sh <(echo 'Update link health') src/links/link_health.json
-
-      - name: Open an issue and rebuild when a domain newly dies
-        if: fromJSON(steps.check.outputs.newly_dead || '0') > 0
+      # Before the commit: a run that fails here finds the same domains again
+      - name: Open an issue when a domain newly dies or comes back
+        if: fromJSON(steps.check.outputs.newly_dead || '0') > 0 || fromJSON(steps.check.outputs.returned || '0') > 0
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const fs = require('fs');
-            await github.rest.issues.create({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              title: 'Dead domains: links now retiring',
-              body: fs.readFileSync('/tmp/dead_domains.md', 'utf8'),
-              assignees: ['dadatuputi'],
-            });
-            await github.rest.repos.createDispatchEvent({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              event_type: 'build',
-              client_payload: { message: 'Dead domains marked' }
-            });
+            for (const [title, file] of [
+              ['Dead domains: links now retiring', '/tmp/dead_domains.md'],
+              ['Dead domains that came back: check who owns them now', '/tmp/returned_domains.md'],
+            ]) {
+              if (!fs.existsSync(file)) continue;
+              await github.rest.issues.create({ ...context.repo, title, body: fs.readFileSync(file, 'utf8'), assignees: ['dadatuputi'] });
+            }
+
+      - name: Commit link health and start the deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/commit-and-push.sh <(echo 'Update link health') src/links/link_health.json

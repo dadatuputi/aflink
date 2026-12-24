@@ -2,9 +2,9 @@
 // Usage: node scripts/af-import-stats.js <old.json> <new.json>
 import fs from 'fs';
 
-// The output goes in a code block in the pull request, which a backtick in a
-// link title could close
-const say = s => console.log(s.replace(/[`$]/g, "'"));
+// The pull request comment shows this in a code fence, which a backtick in a
+// title could end
+const say = s => console.log(s.replace(/`/g, "'"));
 
 const flatten = file => {
     const links = JSON.parse(fs.readFileSync(file)).afpCategorizedLinksDto.links;

@@ -8,7 +8,8 @@
 //   dead since      — its domain stopped existing in public DNS for STRIKES
 //                     weekly runs (link_health.json, scripts/check-domains.js).
 //                     The link is muted from then on and retired RETIRE_DAYS
-//                     later, unless the domain comes back.
+//                     later, unless the domain comes back (and, outside
+//                     .mil and .gov, a person clears it).
 export const RETIRE_DAYS = 180;
 export const STRIKES = 3;
 

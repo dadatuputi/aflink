@@ -10,6 +10,7 @@
 // title. Other new links on such hosts are still allowed in, and still warned
 // about, because the portal does list some (shipping carriers, APAN).
 import fs from 'fs';
+import { cell } from './inert.js';
 import { hostOf as hostOfLink } from './link-status.js';
 import { trusted } from './trusted-host.js';
 import '../src/includes/js/search-match.js';
@@ -58,7 +59,7 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
     }
     console.log(`## Rejected: ${offending.length} link(s) would point an existing link or title at a non-official domain\n`);
     console.log('| Link | From | To |\n|---|---|---|');
-    for (const o of offending) console.log(`| ${o.title.replace(/\|/g, '\\|')} | ${o.from} | ${o.to} (\`${o.host}\`) |`);
+    for (const o of offending) console.log(`| ${cell(o.title)} | ${cell(o.from)} | ${cell(o.to)} (${cell(o.host)}) |`);
     console.log('\nIf this change is right, allowlist the host in `src/links/links_trust_allow.json` first, or apply it as an override.');
     process.exit(1);
 }

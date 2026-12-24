@@ -8,19 +8,26 @@
 //   - both resolvers (Cloudflare and Google) answer "no such domain",
 //   - the domain resolved on some earlier run (internal-only names, which
 //     never resolve publicly, are never counted), and
-//   - it happens on STRIKES runs in a row; any success resets the count.
+//   - it happens on STRIKES runs in a row; any success before that resets
+//     the count.
 // Then every link on that domain is dead since the first failed run, which
 // starts the same retirement clock as a portal deprecation; see
 // scripts/link-status.js. Timeouts and other DNS errors change nothing.
 //
+// A dead .mil or .gov domain that resolves again is alive again. Anyone can
+// register any other name once it lapses, so such a domain stays dead, with
+// the date it came back in `returned`, until a person has looked at it.
+//
 // The only state is src/links/link_health.json, which the build reads; the
 // link files are never touched, so their dates still mean "last sync". Writes a
-// markdown summary to stdout, and to /tmp/dead_domains.md when a domain newly
-// reaches STRIKES.
+// markdown summary to stdout, and the body of an issue to /tmp/dead_domains.md
+// when a domain newly reaches STRIKES and to /tmp/returned_domains.md when one
+// newly came back but stays dead.
 import fs from 'fs';
 import dns from 'dns';
 import { fileURLToPath } from 'url';
 import { servedLinks } from './served-links.js';
+import { inScope as registrable } from './scan-reputation.js';
 import { STRIKES, hostOf, deadSince } from './link-status.js';
 
 const RESOLVERS = [['1.1.1.1', '1.0.0.1'], ['8.8.8.8', '8.8.4.4']];
@@ -59,20 +66,31 @@ export const combine = results =>
     results.includes('ok') ? 'ok' : results.every(r => r === 'nxdomain') ? 'nxdomain' : 'unknown';
 
 // Fold one run's result for a host into its health record
-export function nextHealth(prev = { seen: false, strikes: 0 }, result, today) {
+export function nextHealth(prev = { seen: false, strikes: 0 }, result, today, host) {
     const h = { ...prev };
-    if (result === 'ok') {
+    if (result === 'ok' && h.strikes >= STRIKES && registrable(host)) {
+        h.returned ||= today;
+    } else if (result === 'ok') {
         h.seen = true;
         h.strikes = 0;
         delete h.failingSince;
     } else if (result === 'nxdomain' && h.seen) {
         h.strikes += 1;
         h.failingSince ||= today;
+        delete h.returned;
     }
     h.lastResult = result;
     h.lastChecked = today;
     return h;
 }
+
+// What a person has to check, and the two ways to settle it
+export const returnedIssue = hosts =>
+    `These domains had stopped existing and now resolve again. Anyone can register a lapsed domain, so their links stay muted, and still retire, until someone has looked.\n\n`
+    + hosts.map(h => `- \`${h}\``).join('\n')
+    + `\n\nFor each one, check who runs the site now:\n\n`
+    + `- **Same owner as before:** delete the domain's whole entry from [\`${HEALTH}\`](https://github.com/dadatuputi/aflink/edit/master/${HEALTH}) and commit. Its links are normal again after the next deploy.\n`
+    + `- **Anyone else, or not sure:** remove the link with the delete form, or give it a new URL with the edit form.`;
 
 async function main(today) {
     const data = Object.fromEntries(Object.entries(FILES).map(([k, f]) => [k, JSON.parse(fs.readFileSync(f))]));
@@ -93,12 +111,13 @@ async function main(today) {
     const served = new Set(servedLinks({ unofficial: true }).map(l => l.host.toLowerCase()));
 
     const counts = { ok: 0, nxdomain: 0, unknown: 0 };
-    const newlyDead = [];
+    const newlyDead = [], returned = [];
     for (const host of [...hosts].sort()) {
         const result = combine(await Promise.all(resolvers.map(r => lookup(r, host))));
         counts[result]++;
-        const before = health[host]?.strikes ?? 0;
-        health[host] = nextHealth(health[host], result, today);
+        const { strikes: before = 0, returned: back } = health[host] ?? {};
+        health[host] = nextHealth(health[host], result, today, host);
+        if (health[host].returned && !back && served.has(host)) returned.push(host);
         if (before < STRIKES && health[host].strikes >= STRIKES && served.has(host)) newlyDead.push(host);
     }
     // Forget hosts no link uses any more
@@ -126,11 +145,12 @@ async function main(today) {
 
     if (newlyDead.length) {
         fs.writeFileSync('/tmp/dead_domains.md',
-            `These domains have not existed in public DNS for ${STRIKES} weekly runs in a row. Their links are now muted on the site and will retire 180 days after they first failed, unless the domain comes back.\n\n`
+            `These domains have not existed in public DNS for ${STRIKES} weekly runs in a row. Their links are now muted on the site and will retire 180 days after they first failed, unless the domain comes back (outside .mil and .gov, a person then has to clear it).\n\n`
             + newlyDead.map(h => `- \`${h}\` (failing since ${health[h].failingSince})`).join('\n')
             + `\n\nTo keep a link, fix its URL with an override.`);
     }
-    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `newly_dead=${newlyDead.length}\n`);
+    if (returned.length) fs.writeFileSync('/tmp/returned_domains.md', returnedIssue(returned));
+    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `newly_dead=${newlyDead.length}\nreturned=${returned.length}\n`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

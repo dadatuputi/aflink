@@ -137,10 +137,17 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: images
+          path: ${{ runner.temp }}/images
+      # The packages that made the artifact could have put any file in it
+      - name: Copy in the images
+        run: |
+          IMAGES=$(git ls-files 'src/includes/img/*.png' .github/demo.gif scripts/tutorial-screenshots/browsers.json)
+          for FILE in $IMAGES; do
+            if [[ -f "$RUNNER_TEMP/images/$FILE" && ! -L "$RUNNER_TEMP/images/$FILE" ]]; then
+              cp "$RUNNER_TEMP/images/$FILE" "$FILE"
+            fi
+          done
       - name: Commit the images and start the deploy
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          before=$(git rev-parse HEAD)
-          scripts/commit-and-push.sh <(echo 'Update tutorial screenshots') src/includes/img .github/demo.gif scripts/tutorial-screenshots/browsers.json
-          [[ "$(git rev-parse HEAD)" == "$before" ]] || gh api "repos/$GITHUB_REPOSITORY/dispatches" -f event_type=build
+        run: scripts/commit-and-push.sh <(echo 'Update tutorial screenshots') src/includes/img .github/demo.gif scripts/tutorial-screenshots/browsers.json
