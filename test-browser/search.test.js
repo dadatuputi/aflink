@@ -1,6 +1,7 @@
 // What search.js does on the homepage: filtering, ranking, highlighting, the
 // address bar, following a link and the two dialogs.
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 
 import { onPage } from './site.js'
 
@@ -89,6 +90,19 @@ onPage('a search with no match says so', {}, async page => {
   assert.equal(await visible(page, '#link-list'), false)
   await search(page).fill('mypay')
   assert.equal(await visible(page, '#list p.alert-dark'), false)
+})
+
+// Cloudflare's Rocket Loader serves the site with a made-up type on every script
+// that does not opt out; its own loader is blocked by the page's policy
+onPage('search and ?q= work behind Rocket Loader', { path: null }, async (page, site) => {
+  const html = fs.readFileSync('_site/index.html', 'utf8')
+  site.changed['/'] = html.replace(/<script([^>]*>)[^]*?<\/script>/g, (script, rest) =>
+    rest.includes('data-cfasync="false"') ? script : script.replace('<script', '<script type="0-text/javascript"'))
+  await page.goto(site.url + '/?q=mypay')
+  assert.equal(await page.locator('#search-form').inputValue(), 'mypay')
+  assert.match(await page.locator('#search-results .main-link').first().textContent(), /mypay/i)
+  await page.locator('#search-form').fill('travel')
+  assert.match(await page.locator('#search-results .main-link').first().textContent(), /travel/i)
 })
 
 onPage('?q= searches on load, and typing keeps the address in step', { path: '/?q=mypay&x=1' }, async page => {

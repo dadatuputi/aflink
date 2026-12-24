@@ -9,5 +9,6 @@ test('a script that came in with the content gets no hash', () => {
   const html = page(`<script data-ours="${OURS}">fine()</script>`)
   assert.equal(html.match(/'sha256-/g).length, 1)
   assert.ok(!html.includes(OURS))
+  assert.ok(html.includes('<script data-cfasync="false">fine()'), 'Rocket Loader leaves it alone')
   assert.ok(!page('').includes("'sha256-"))
 })
