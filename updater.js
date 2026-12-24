@@ -158,30 +158,9 @@ const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '
         links_unofficial.forEach(addIssueUrls);
 
 
-        // pug filter for base64-encoding images
         let options = {}
         options.ours = OURS
         options.siteDescription = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'package.json'))).description
-        options.filters = {
-            'base64me': function (text, options) {
-                if (options.filename) {
-                    // getting file from includes filter
-                    text = options.filename
-                }
-                const img = (file, extraClass) => {
-                    const contents = fs.readFileSync(file)
-                    const cls = [options.class, extraClass].filter(Boolean).join(' ')
-                    return `<img${cls ? ` class="${cls}"` : ''} alt="${options.alt || ''}" src="data:image/png;base64,${contents.toString('base64')}" />`
-                }
-                // `themed`: also inline the -dark variant (foo.png → foo-dark.png)
-                // if there is one; site.css shows whichever matches the theme
-                const dark = text.replace(/(\.[^.]+)$/, '-dark$1')
-                if (options.themed && fs.existsSync(dark)) {
-                    return img(text, 'theme-img-light') + img(dark, 'theme-img-dark')
-                }
-                return img(text);
-            }
-        }
 
         // write homepage
         // Announcements active at build time. start/end are optional; no end
@@ -211,19 +190,25 @@ const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '
             sync_tooltip,
             hasAnalytics: !!analytics,
             announcements,
-            isDev: environment !== 'production'
         })
         fs.writeFileSync(path.resolve(outputDir, "index.html"), addCsp(pageHome))
         console.log("Wrote homepage")
 
         // write browser tutorial homepage
-        const pageTutorial = pug.renderFile(path.resolve(srcDir, "tutorial.pug"), { 
+        const imgDir = path.resolve(srcDir, "includes/img")
+        // A PNG's width and height, from its header
+        const imageSize = file => {
+            const png = fs.readFileSync(path.resolve(imgDir, file))
+            return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) }
+        }
+        const pageTutorial = pug.renderFile(path.resolve(srcDir, "tutorial.pug"), {
             ...options,
-            isDev: environment !== 'production'
-         })
+            imageSize,
+        })
         const tutorialDir = path.resolve(outputDir, "tutorial")
         fs.mkdirSync(tutorialDir, { recursive: true });
         fs.writeFileSync(path.resolve(tutorialDir, "index.html"), addCsp(pageTutorial))
+        fs.cpSync(imgDir, path.resolve(outputDir, "img"), { recursive: true })
         console.log("Wrote tutorial")
 
         // write overrides page
@@ -232,7 +217,6 @@ const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '
             ...options,
             overrideEvents: [...overrideEvents].sort((a, b) => b.timestamp - a.timestamp), // newest first
             override_date,
-            isDev: environment !== 'production'
         })
         const overridesDir = path.resolve(outputDir, "overrides")
         fs.mkdirSync(overridesDir, { recursive: true });
@@ -246,7 +230,6 @@ const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '
                 analytics,
                 analytics_date: formatDate(new Date(analytics.generated)),
                 analytics_utc: new Date(analytics.generated).toISOString().replace('T', ' ').slice(0, 16) + ' UTC',
-                isDev: environment !== 'production'
             })
             const analyticsDir = path.resolve(outputDir, "analytics")
             fs.mkdirSync(analyticsDir, { recursive: true });

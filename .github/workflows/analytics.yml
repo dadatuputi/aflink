@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: write   # commit to master and start the deploy
 
 # One commit to master at a time, in order, with the link workflows
 concurrency:
@@ -27,6 +27,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.ref }}   # the tip when this run starts, not when it was queued
+          fetch-depth: 0   # clicks are matched against every title a link has had
           persist-credentials: false   # only the commit step gets the token
 
       - name: Setup Node
@@ -40,22 +41,7 @@ jobs:
           GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
         run: node scripts/fetch-analytics.js
 
-      - name: Commit analytics.json
+      - name: Commit analytics.json and start the deploy
         env:
           GH_TOKEN: ${{ github.token }}
         run: scripts/commit-and-push.sh <(echo 'Update analytics data') src/analytics.json
-
-      - name: Trigger site build
-        if: github.ref == 'refs/heads/master'
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        with:
-          script: |
-            await github.rest.repos.createDispatchEvent({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              event_type: 'build',
-              client_payload: {
-                commit_sha: context.sha,
-                message: 'Updated analytics data'
-              }
-            });

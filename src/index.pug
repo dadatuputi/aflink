@@ -7,6 +7,22 @@ mixin milOnly
   span.mil-only(tabindex='0' role='img' aria-label=tip data-tip=tip)
     span.mil-only-icon
 
+//- A link's row, in the official and the unofficial list
+mixin linkRow(link)
+  .list-group-item.list-group-item-action.border-top.link-container
+    .link-main
+      .link-title
+        a.main-link(href=link.link class={'overridden': link.isOverridden, 'dead': link.isDead} data-content-id=(link.contentId) title=(link.isDead ? link.statusNote : link.isOverridden ? 'Overridden ' + link.overriddenTimestamp + '; Original: ' + link.overridden : link.title)) #{link.title}
+        if link.milOnly
+          +milOnly
+      //- One-line summary; the "…" opens the full description (search.js)
+      if link.summary
+        .link-summary
+          span.summary-text= link.summary
+          button.summary-more(type="button" aria-label=("Full description of " + link.title) data-description=(link.description || '') data-meta=link.detailMeta) …
+    a.override-link.override-edit(target="_blank" aria-label=("Correct " + link.title) title=("Correct link ID " + link.contentId) href=link.correction) 📝
+    a.override-link.override-delete(target="_blank" aria-label=("Delete " + link.title) title=("Delete link ID " + link.contentId) href=link.deletion) 🗑️
+
 html.bg-spice-brown(lang='en')
 
   - var pageTitle = 'USAF Links'
@@ -67,19 +83,7 @@ html.bg-spice-brown(lang='en')
                 h3.list-group-item.list-group-item-action.border-top.disabled.category #{category.category}
                 //- Put each link in the category here
                 each link in links_not_deleted
-                  .list-group-item.list-group-item-action.border-top.link-container
-                    .link-main
-                      .link-title
-                        a.main-link(href=link.link class={'overridden': link.isOverridden, 'dead': link.isDead} data-content-id=(link.contentId) title=(link.isDead ? link.statusNote : link.isOverridden ? 'Overridden ' + link.overriddenTimestamp + '; Original: ' + link.overridden : link.title)) #{link.title}
-                        if link.milOnly
-                          +milOnly
-                      //- One-line summary; the "…" opens the full description (search.js)
-                      if link.summary
-                        .link-summary
-                          span.summary-text= link.summary
-                          button.summary-more(type="button" aria-label=("Full description of " + link.title) data-description=(link.description || '') data-meta=link.detailMeta) …
-                    a.override-link.override-edit(target="_blank" aria-label=("Correct " + link.title) title=("Correct link ID " + link.contentId) href=link.correction) 📝
-                    a.override-link.override-delete(target="_blank" aria-label=("Delete " + link.title) title=("Delete link ID " + link.contentId) href=link.deletion) 🗑️
+                  +linkRow(link)
         p.alert-dark(hidden) No results for #[em]
         //- Announces each search's outcome to screen readers (search.js)
         div#search-status.visually-hidden(role='status')
@@ -91,18 +95,7 @@ html.bg-spice-brown(lang='en')
           p.small.fst-italic.mb-2 Community-curated third-party tools. Not official DoD/USAF sites — not endorsed; use your own judgment.
           div#unofficial-list.list-group
             each link in unofficial
-              .list-group-item.list-group-item-action.border-top.link-container
-                .link-main
-                  .link-title
-                    a.main-link(href=link.link class={'dead': link.isDead} data-content-id=(link.contentId) title=(link.isDead ? link.statusNote : link.title)) #{link.title}
-                    if link.milOnly
-                      +milOnly
-                  if link.summary
-                    .link-summary
-                      span.summary-text= link.summary
-                      button.summary-more(type="button" aria-label=("Full description of " + link.title) data-description=(link.description || '') data-meta=link.detailMeta) …
-                a.override-link.override-edit(target="_blank" aria-label=("Correct " + link.title) title=("Correct link ID " + link.contentId) href=link.correction) 📝
-                a.override-link.override-delete(target="_blank" aria-label=("Delete " + link.title) title=("Delete link ID " + link.contentId) href=link.deletion) 🗑️
+              +linkRow(link)
     section#about.bg-olive-drab.text-center
       .container
         h2 About
@@ -168,12 +161,6 @@ dialog#detail-modal.modal(aria-labelledby='detail-title')
 //- Shared matching rules, also imported by the autocomplete worker
 //- (search_worker/src/index.js). Must load before search.js, which uses it.
 script(data-ours=ours)
-  if isDev
-    include includes/js/search-match.js
-  else
-    include:uglify-js includes/js/search-match.js
+  include includes/js/search-match.js
 script(data-ours=ours)
-  if isDev
-    include includes/js/search.js
-  else
-    include:uglify-js includes/js/search.js
+  include includes/js/search.js

@@ -1,14 +1,15 @@
 // Lifecycle of a link the portal no longer lists, or whose domain is gone.
 //   deprecatedSince — the sync found no portal page that lists it any more
 //                     (stored on the link by scripts/af-merge.js). The link
-//                     stays, looking like any other, with an (i) saying when
-//                     the portal dropped it: many such links still work and
-//                     are still wanted. It leaves only when its domain dies
+//                     stays, looking like any other; its details dialog says
+//                     when the portal dropped it. Many such links still work
+//                     and are still wanted. It leaves only when its domain dies
 //                     or someone asks for its removal.
 //   dead since      — its domain stopped existing in public DNS for STRIKES
 //                     weekly runs (link_health.json, scripts/check-domains.js).
 //                     The link is muted from then on and retired RETIRE_DAYS
-//                     later, unless the domain comes back.
+//                     later, unless the domain comes back (and, outside
+//                     .mil and .gov, a person clears it).
 export const RETIRE_DAYS = 180;
 export const STRIKES = 3;
 
@@ -38,17 +39,15 @@ export const deadSince = (link, health) => {
 
 const formatDate = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-// { unlisted, dead, retired, note } for a link as of `today` (YYYY-MM-DD):
-// unlisted carries the (i) note, dead mutes the link, retired drops it
+// { dead, retired, note } for a link as of `today` (YYYY-MM-DD): dead mutes
+// the link, retired drops it, and the note goes in the details dialog
 export function linkStatus(link, today, health = {}) {
     const dead = deadSince(link, health);
-    const unlisted = !!link.deprecatedSince;
     return {
-        unlisted,
         dead: !!dead,
         retired: !!dead && daysBetween(dead, today) > RETIRE_DAYS,
         note: dead
             ? `Domain has not existed since ${formatDate(dead)}`
-            : unlisted ? `Removed from the AF Portal since ${formatDate(link.deprecatedSince)}` : null,
+            : link.deprecatedSince ? `Removed from the AF Portal since ${formatDate(link.deprecatedSince)}` : null,
     };
 }

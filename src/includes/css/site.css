@@ -3,10 +3,9 @@
 Air Force Yellow — replacing the OCP earth tones. Light is an ice-blue
 document with an ultramarine masthead and gold announcements; dark is a
 deep-navy night sky with gold reserved for points of interest (search
-highlights, active toggle, alert accents). Applied three ways:
-prefers-color-scheme for OS-auto/no-JS visitors, and explicit [data-theme]
-overrides (set by the toggle, see theme-toggle.js) that win in both
-directions over the OS preference.
+highlights, active toggle, alert accents). The inline script in head.pug sets
+[data-theme] from the visitor's choice or the system; without JavaScript the
+page is light.
 
 The band classes keep their historical names (.bg-sage etc.) but now map:
 sage → main canvas, slate → unofficial band, olive → about/update band,
@@ -18,7 +17,6 @@ its own ink token since bands are no longer uniformly dark.
 
   --band-sage: #eef1f7;
   --band-sage-ink: #1c2a4a;
-  --band-bagby: #dfe7f3;
   --band-olive: #00308f;
   --band-olive-ink: #ffffff;
   --band-spice: #00308f;
@@ -50,10 +48,6 @@ its own ink token since bands are no longer uniformly dark.
   --overridden-red: #d02a10;
   --grid-line: #d5deec;
 
-  --unofficial-card-bg: #fff;
-  --unofficial-card-ink: #1d2434;
-  --unofficial-card-border: #dce3ee;
-
   --pill-bg: #00308f;
   --pill-ink: #fff;
   --chart-bar: #35529e;
@@ -70,71 +64,11 @@ its own ink token since bands are no longer uniformly dark.
   --active-bg: #e8edf6;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-
-    --band-sage: #0d1424;
-    --band-sage-ink: #e2e9f8;
-    --band-bagby: #101a30;
-    --band-olive: #091021;
-    --band-olive-ink: #c9d5ec;
-    --band-spice: #091021;
-    --band-spice-ink: #dce4f5;
-    --band-cannes: #1b2d55;
-    --band-cannes-ink: #d5e0f5;
-    --band-slate: #101a30;
-    --band-slate-ink: #dce4f5;
-    --band-ink-faded: #b7c4dfad;
-    --alert-edge: 4px solid #ffd34d;
-    --alert-strong: #ffd34d;
-
-    --card-bg: #16203a;
-    --card-ink: #dce4f5;
-    --card-border: #24304d;
-    --cat-bg: #1d2a49;
-    --cat-ink: #9db0d4;
-    --muted: #8fa0c0;
-
-    --input-bg: #0b1120;
-    --input-ink: #dce4f5;
-    --input-border: #2c3a5c;
-    --input-focus-border: #ffd34d;
-    --input-focus-ring: rgba(255, 211, 77, 0.2);
-
-    --icon: #8fa0c0;
-    --icon-hover: #dce4f5;
-    --mark-bg: rgba(255, 211, 77, 0.28);
-    --overridden-red: #ff8573;
-    --grid-line: #2c3a5c;
-
-    --unofficial-card-bg: #16203a;
-    --unofficial-card-ink: #dce4f5;
-    --unofficial-card-border: #24304d;
-
-    --pill-bg: #ffd34d;
-    --pill-ink: #091021;
-    --chart-bar: #3b5aa0;
-    --chart-accent: #ffd34d;
-    --btn-bg: #ffd34d;
-    --btn-ink: #091021;
-    --btn-icon-filter: invert(1);
-
-    --toggle-border: #2c3a5c;
-    --toggle-ink: #8fa0c0;
-    --toggle-active-bg: #ffd34d;
-    --toggle-active-ink: #091021;
-    --hover-bg: #1d2946;
-    --active-bg: #24304d;
-  }
-}
-
 :root[data-theme="dark"] {
   color-scheme: dark;
 
   --band-sage: #0d1424;
   --band-sage-ink: #e2e9f8;
-  --band-bagby: #101a30;
   --band-olive: #091021;
   --band-olive-ink: #c9d5ec;
   --band-spice: #091021;
@@ -166,10 +100,6 @@ its own ink token since bands are no longer uniformly dark.
   --overridden-red: #ff8573;
   --grid-line: #2c3a5c;
 
-  --unofficial-card-bg: #16203a;
-  --unofficial-card-ink: #dce4f5;
-  --unofficial-card-border: #24304d;
-
   --pill-bg: #ffd34d;
   --pill-ink: #091021;
   --chart-bar: #3b5aa0;
@@ -186,68 +116,11 @@ its own ink token since bands are no longer uniformly dark.
   --active-bg: #24304d;
 }
 
-:root[data-theme="light"] {
-  color-scheme: light;
-
-  --band-sage: #eef1f7;
-  --band-sage-ink: #1c2a4a;
-  --band-bagby: #dfe7f3;
-  --band-olive: #00308f;
-  --band-olive-ink: #ffffff;
-  --band-spice: #00308f;
-  --band-spice-ink: #ffffff;
-  --band-cannes: #ffcf40;
-  --band-cannes-ink: #212b45;
-  --band-slate: #dfe7f3;
-  --band-slate-ink: #1c2a4a;
-  --band-ink-faded: #1c2a4aad;
-  --alert-edge: 0;
-  --alert-strong: #212b45;
-
-  --card-bg: #fff;
-  --card-ink: #1d2434;
-  --card-border: #dce3ee;
-  --cat-bg: #e4eaf4;
-  --cat-ink: #51617e;
-  --muted: #5f6b80;
-
-  --input-bg: #fff;
-  --input-ink: #1d2434;
-  --input-border: #b9c6da;
-  --input-focus-border: #e0b400;
-  --input-focus-ring: rgba(255, 204, 0, 0.25);
-
-  --icon: #6b7890;
-  --icon-hover: #1d2434;
-  --mark-bg: rgba(255, 204, 0, 0.45);
-  --overridden-red: #d02a10;
-  --grid-line: #d5deec;
-
-  --unofficial-card-bg: #fff;
-  --unofficial-card-ink: #1d2434;
-  --unofficial-card-border: #dce3ee;
-
-  --pill-bg: #00308f;
-  --pill-ink: #fff;
-  --chart-bar: #35529e;
-  --chart-accent: #dba400;
-  --btn-bg: #00308f;
-  --btn-ink: #fff;
-  --btn-icon-filter: none;
-
-  --toggle-border: #ffffff55;
-  --toggle-ink: #ffffffb0;
-  --toggle-active-bg: #ffcf40;
-  --toggle-active-ink: #212b45;
-  --hover-bg: #f4f7fb;
-  --active-bg: #e8edf6;
-}
-
 /* Route Bootstrap's list-group-action hover/active colors through our
    tokens instead of its fixed grays — otherwise dark mode hovers flash a
    near-white bar (Bootstrap's unthemed default), and the hover text color
    quietly diverges from --card-ink even in light mode. One mapping serves
-   every theme block above, since it only references already-resolved
+   both themes, since it only references already-resolved
    tokens. */
 :root,
 .list-group {
@@ -261,7 +134,6 @@ its own ink token since bands are no longer uniformly dark.
 section {padding:2rem;}
 
 .bg-sage {background-color: var(--band-sage); color: var(--band-sage-ink);}
-.bg-bagby-green {background-color: var(--band-bagby); color: var(--band-sage-ink);}
 .bg-olive-drab {background-color: var(--band-olive); color: var(--band-olive-ink);}
 .bg-spice-brown {background-color: var(--band-spice); color: var(--band-spice-ink);}
 .bg-cannes-blue {background-color: var(--band-cannes); color: var(--band-cannes-ink);}
@@ -300,10 +172,9 @@ ul {
   border-color: var(--card-border);
 }
 
+/* Outranks the hover and active backgrounds, so these rows keep theirs */
 #unofficial .list-group-item {
-  background-color: var(--unofficial-card-bg);
-  color: var(--unofficial-card-ink);
-  border-color: var(--unofficial-card-border);
+  background-color: var(--card-bg);
 }
 
 .card {
@@ -716,9 +587,7 @@ section[id] {
 /* Search-match highlighting. Zero padding: Bootstrap's default mark padding
    visually splits words mid-highlight. Cannes blue tint: the palette's one
    cool accent, complementary to the OCP earth tones around the white cards. */
-.main-link mark,
-.category mark,
-#unofficial h2 mark {
+.main-link mark {
   padding: 0;
   background-color: var(--mark-bg);
   border-radius: 2px;
@@ -767,44 +636,6 @@ section[id] {
   font-size: 0.85rem;
   color: var(--muted);
   text-align: center;
-}
-
-/* CATEGORY MATCH pill: signals that the category name, not the link titles,
-   is why these rows are showing */
-.category-match-pill {
-  background-color: var(--pill-bg);
-  color: var(--pill-ink);
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  border-radius: 999px;
-  padding: 0.18rem 0.55rem;
-  white-space: nowrap;
-}
-
-.category {
-  position: relative;
-}
-
-.category .category-match-pill {
-  position: absolute;
-  right: 0.6rem;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-#unofficial h2 .category-match-pill {
-  margin-left: 0.5rem;
-  vertical-align: middle;
-}
-
-/* On narrow screens the highlight alone carries it; the pill would crowd the
-   centered header */
-@media (max-width: 575.98px) {
-  .category .category-match-pill {
-    display: none;
-  }
 }
 
 /* Analytics page: stat tiles, column trend, horizontal ranking bars.
@@ -931,32 +762,7 @@ section[id] {
 }
 
 /* Dark-only component exceptions: pieces whose Bootstrap defaults assume a
-   light page and have no token to inherit. Gated on both the OS preference
-   (guarded against an explicit light override) and the explicit dark
-   override, so the toggle and "auto" agree. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .btn-outline-dark {
-    color: var(--card-ink);
-    border-color: var(--muted);
-  }
-
-  :root:not([data-theme="light"]) .btn-outline-dark:hover,
-  :root:not([data-theme="light"]) .btn-outline-dark.active {
-    background-color: var(--card-ink);
-    border-color: var(--card-ink);
-    color: var(--card-bg);
-  }
-
-  :root:not([data-theme="light"]) .modal .btn-outline-secondary {
-    --bs-btn-color: var(--muted);
-    --bs-btn-border-color: var(--muted);
-  }
-
-  :root:not([data-theme="light"]) #list p.alert-dark {
-    color: var(--band-sage-ink);
-  }
-}
-
+   light page and have no token to inherit. */
 :root[data-theme="dark"] .btn-outline-dark {
   color: var(--card-ink);
   border-color: var(--muted);
@@ -978,23 +784,10 @@ section[id] {
   color: var(--band-sage-ink);
 }
 
-/* Themed images (the tutorial screenshots): the build inlines a light and a
-   dark copy (see the base64me filter's `themed` option in updater.js) and
-   these rules show the one matching the theme, on the same OS-preference and
-   explicit-override terms as the rest of the page. !important because the
-   images also carry Bootstrap's .d-block, which is !important itself. */
+/* The tutorial screenshots come in a light and a dark copy; show the one that
+   matches the theme. !important because Bootstrap's .d-block is too. */
 .theme-img-dark {
   display: none !important;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .theme-img-light {
-    display: none !important;
-  }
-
-  :root:not([data-theme="light"]) .theme-img-dark {
-    display: block !important;
-  }
 }
 
 :root[data-theme="dark"] .theme-img-light {
@@ -1006,8 +799,7 @@ section[id] {
 }
 
 /* Theme toggle: light / dark / auto segmented control in the navbar.
-   Hidden until theme-toggle.js reveals it — no-JS visitors get "auto"
-   behavior for free via the prefers-color-scheme rules above. */
+   Hidden until theme-toggle.js reveals it. */
 .theme-toggle {
   display: inline-flex;
   border: 1px solid var(--toggle-border);

@@ -2,6 +2,7 @@
 // an error, fits its window and passes axe's WCAG A and AA rules. Then the
 // parts of accessibility axe cannot see, and the site offline.
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 
 import { onPage } from './site.js'
@@ -89,20 +90,83 @@ onPage('every category is a heading', {}, async page => {
   assert.equal(await page.locator('h3.category').count(), categories)
 })
 
-onPage('the theme and range buttons say which one is on', { path: '/analytics/' }, async page => {
-  const pressed = group => page.locator(`${group} [aria-pressed=true]`).allTextContents()
-  assert.deepEqual(await pressed('#theme-toggle'), ['A'])
+onPage('the theme buttons say which one is on', {}, async page => {
+  const pressed = () => page.locator('#theme-toggle [aria-pressed=true]').allTextContents()
+  assert.deepEqual(await pressed(), ['A'])
   await page.locator('[data-theme-choice=dark]').click()
-  assert.deepEqual(await pressed('#theme-toggle'), ['☾'])
-  assert.deepEqual(await pressed('#range-presets'), ['30 days'])
-  // Hidden until there is enough history for a second range
-  await page.evaluate(() => {
-    const presets = document.getElementById('range-presets')
-    presets.hidden = false
-    if (!presets.querySelector('[data-range="90"]')) presets.insertAdjacentHTML('beforeend', '<button type="button" data-range="90" aria-pressed="false">90 days</button>')
+  assert.deepEqual(await pressed(), ['☾'])
+})
+
+onPage('each range button says it is on and shows its own numbers', { path: '/analytics/' }, async page => {
+  const { ranges, daily } = JSON.parse(fs.readFileSync('src/analytics.json'))
+  const shown = page.locator('.usage-stack:visible')
+  const buttons = await page.locator('#range-presets button:visible').all()
+  assert.ok(buttons.length > 1)
+  for (const button of [...buttons, buttons[0]]) {
+    await button.click()
+    assert.deepEqual(await page.locator('#range-presets [aria-pressed=true]').allTextContents(), [await button.textContent()])
+    const days = Number(await button.getAttribute('data-range'))
+    const { totals, topLinks, categories } = ranges[days]
+    assert.equal(await shown.count(), 1)
+    assert.deepEqual(await shown.locator('.num').allTextContents(), [totals.users, totals.pageviews, totals.linkClicks].map(n => n.toLocaleString('en-US')))
+    assert.equal(await shown.locator('.rank .r').count(), Math.min(topLinks.length, 10) + categories.length)
+    const visits = daily.slice(-days)
+    const columns = await shown.locator('.trend i').evaluateAll(all => all.map(i => Number(i.title.match(/: ([\d,]+)/)[1].replace(/,/g, ''))))
+    assert.equal(columns.length, days > 120 ? Math.ceil(visits.length / 7) : visits.length)
+    assert.equal(columns.reduce((a, b) => a + b), visits.reduce((sum, d) => sum + d.users, 0))
+    assert.match(await shown.locator('.trend i.hi').getAttribute('title'), /busiest/)
+  }
+})
+
+// What the page looks like, and what the browser and the buttons are told
+const theme = page => page.evaluate(() => ({
+  canvas: getComputedStyle(document.querySelector('#list')).backgroundColor,
+  bars: document.getElementById('theme-color').content,
+  scheme: getComputedStyle(document.documentElement).colorScheme,
+  pressed: document.querySelector('#theme-toggle [aria-pressed=true]').dataset.themeChoice,
+}))
+const LIGHT = { canvas: 'rgb(238, 241, 247)', bars: '#00308F', scheme: 'light' }
+const DARK = { canvas: 'rgb(13, 20, 36)', bars: '#091021', scheme: 'dark' }
+const blockStorage = page => page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get () { throw new Error('blocked') } }))
+
+for (const blocked of [false, true]) {
+  onPage(`the theme follows the system until one is chosen${blocked ? ', with storage blocked' : ', and the choice is kept'}`, { path: null, viewport: DESKTOP, colorScheme: 'dark' }, async (page, site) => {
+    if (blocked) await blockStorage(page)
+    // The page hears of a change of the system's theme at its next frame
+    const system = async colorScheme => {
+      await page.emulateMedia({ colorScheme })
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    }
+    const choose = choice => page.locator(`[data-theme-choice=${choice}]`).click()
+    await page.goto(site.url)
+    assert.deepEqual(await theme(page), { ...DARK, pressed: 'auto' })
+    await system('light')
+    assert.deepEqual(await theme(page), { ...LIGHT, pressed: 'auto' })
+    await choose('dark')
+    assert.deepEqual(await theme(page), { ...DARK, pressed: 'dark' })
+    await page.reload()
+    assert.deepEqual(await theme(page), blocked ? { ...LIGHT, pressed: 'auto' } : { ...DARK, pressed: 'dark' })
+    await choose('light')
+    await system('dark')
+    assert.deepEqual(await theme(page), { ...LIGHT, pressed: 'light' })
+    await choose('auto')
+    assert.deepEqual(await theme(page), { ...DARK, pressed: 'auto' })
+    await page.reload()
+    assert.deepEqual(await theme(page), { ...DARK, pressed: 'auto' })
   })
-  await page.locator('[data-range="90"]').click()
-  assert.deepEqual(await pressed('#range-presets'), ['90 days'])
+}
+
+onPage('without JavaScript every page is readable, in the light theme', { path: null, colorScheme: 'dark', javaScriptEnabled: false }, async (page, site) => {
+  for (const path of PAGES) {
+    await page.goto(site.url + path)
+    assert.ok(await page.locator('main h1').count(), path)
+    assert.equal(await page.locator('#theme-toggle').isVisible(), false)
+    assert.equal(await page.locator('main .bg-sage').first().evaluate(e => getComputedStyle(e).backgroundColor), LIGHT.canvas, path)
+  }
+  assert.equal(await page.locator('.usage-stack:visible').count(), 1)
+  assert.equal(await page.locator('#range-presets').isVisible(), false)
+  await page.goto(site.url)
+  assert.ok(await page.locator('#link-list .main-link').first().isVisible())
 })
 
 onPage('the request and open buttons show keyboard focus', {}, async page => {
@@ -149,6 +213,31 @@ onPage('every tutorial screenshot is described', { path: '/tutorial/' }, async p
   assert.ok(alts.length >= 6)
   assert.deepEqual(alts.filter(alt => alt.length < 20), [])
 })
+
+for (const colorScheme of ['light', 'dark']) {
+  onPage(`${colorScheme}: the tutorial loads its own theme's screenshots, without moving the page`, { path: null, colorScheme, serviceWorkers: 'block' }, async (page, site) => {
+    const requested = []
+    page.on('request', r => { if (r.url().includes('/img/')) requested.push(new URL(r.url()).pathname) })
+    // Until the images arrive, only their width and height hold their place
+    let release
+    const held = new Promise(resolve => { release = resolve })
+    await page.route('**/img/*', async route => { await held; await route.continue() })
+    await page.goto(site.url + '/tutorial/', { waitUntil: 'domcontentloaded' })
+    const height = () => page.evaluate(() => document.documentElement.scrollHeight)
+    const before = await height()
+    release()
+    const shown = page.locator('main img:visible')
+    assert.equal(await shown.count(), 6)
+    for (const img of await shown.all()) {
+      await img.scrollIntoViewIfNeeded()
+      await img.evaluate(i => i.decode())
+      assert.ok(await img.evaluate(i => i.naturalWidth === Number(i.getAttribute('width')) && i.naturalHeight === Number(i.getAttribute('height'))))
+    }
+    assert.equal(await height(), before)
+    assert.equal(requested.length, 6)
+    assert.deepEqual(requested.filter(url => url.endsWith('-dark.png') !== (colorScheme === 'dark')), [])
+  })
+}
 
 onPage('Open in the details dialog reports the row\'s category', {}, async page => {
   await page.evaluate(() => {

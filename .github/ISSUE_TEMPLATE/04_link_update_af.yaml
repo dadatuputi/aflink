@@ -8,7 +8,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        The portal keeps its links on several pages (Applications A-Z and the Home, Career and Training, and Life and Fitness quick-link lists). `getlinks.js` fetches all of them from any portal page and submits them together. Links no list carries any more are kept, marked with an (i) saying when the portal dropped them, until their domain dies or someone asks for their removal.
+        The portal keeps its links on several pages (Applications A-Z and the Home, Career and Training, and Life and Fitness quick-link lists). `getlinks.js` fetches all of them from any portal page and submits them together. Links no list carries any more are kept, with the date the portal dropped them in their details, until their domain dies or someone asks for their removal.
 
         1. Open [Applications A-Z on the AF Portal](https://www.my.af.mil/gcss-af/USAF/ep/manageApplications.do) in a new tab (middle-click or Cmd/Ctrl-click; GitHub does not let links here open one by themselves) and log in if asked. Run the script from that page, not the portal home page.
         1. Open developer tools (F12) and select the `Console` tab
@@ -19,7 +19,7 @@ body:
     id: b64json
     attributes:
       label: Compressed JSON
-      description: A base64 encoded zlib compressed JSON list of links from the AF Portal
+      description: A base64 encoded gzip compressed JSON list of links from the AF Portal
       placeholder: |
         d1wEG+DYYYu1Pi5xr3Oq40...
     validations:

@@ -127,15 +127,14 @@ export function assembleLinks(files, { today, formatDay = d => d.toISOString().s
 
     links.OTHER = other
 
-    // Links the portal no longer lists stay, looking like any other, with
-    // an (i) note saying since when. A link whose domain has died is
+    // Links the portal no longer lists stay, looking like any other; their
+    // details dialog says since when. A link whose domain has died is
     // muted, and retired RETIRE_DAYS later; see scripts/link-status.js.
     const withStatus = list => list
         .map(link => ({ link, status: linkStatus(link, today, files_.health) }))
         .filter(({ status }) => !status.retired)
         .map(({ link, status }) => ({
             ...link,
-            ...(status.unlisted && { isUnlisted: true }),
             ...(status.dead && { isDead: true }),
             ...(status.note && { statusNote: status.note }),
         }))

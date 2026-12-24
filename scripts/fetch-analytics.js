@@ -8,9 +8,11 @@
 // Output shape:
 //   daily:  365 days of {date, users, pageviews} for the trend chart
 //   ranges: per preset (30/90/365 days) totals, top links, and category
-//           breakdown from link_click events
+//           breakdown from link_click events, counting only links the site
+//           has or had (scripts/link-history.js, from the full git history)
 import fs from 'fs';
 import { createSign } from 'crypto';
+import { countClicks, linkNames, linkVersions } from './link-history.js';
 
 const creds = JSON.parse(process.env.GA4_CREDENTIALS);
 const property = process.env.GA4_PROPERTY_ID;
@@ -20,6 +22,9 @@ if (!creds.client_email || !creds.private_key || !property) {
 }
 
 const RANGES = [30, 90, 365];
+// The most rows runReport returns, so made-up ones cannot crowd out real ones
+const MAX_ROWS = 250_000;
+const names = linkNames(linkVersions());
 
 // Google's APIs answer the odd request with a 5xx or 429 ("please try again in
 // 30 seconds"), sometimes after hanging for a minute. Retry those, and network
@@ -115,8 +120,7 @@ const daily = (dailyReport.rows ?? []).map(r => ({
 const ranges = {};
 for (const days of RANGES) {
     const dateRanges = [{ startDate: `${days}daysAgo`, endDate: 'today' }];
-    let topLinks = [];
-    let categories = [];
+    let clicks = { topLinks: [], categories: [] };
     try {
         const links = await runReport(token, {
             dateRanges,
@@ -124,26 +128,14 @@ for (const days of RANGES) {
             metrics: [{ name: 'eventCount' }],
             dimensionFilter: linkClickFilter,
             orderBys: [{ metric: { metricName: 'eventCount' }, desc: true }],
-            limit: 25,
+            limit: MAX_ROWS,
         });
-        topLinks = (links.rows ?? []).map(r => ({
+        clicks = countClicks((links.rows ?? []).map(r => ({
             title: r.dimensionValues[0].value,
             category: r.dimensionValues[1].value,
             clicks: Number(r.metricValues[0].value),
-        }));
-        const cats = await runReport(token, {
-            dateRanges,
-            dimensions: [{ name: 'customEvent:link_category' }],
-            metrics: [{ name: 'eventCount' }],
-            dimensionFilter: linkClickFilter,
-            orderBys: [{ metric: { metricName: 'eventCount' }, desc: true }],
-            limit: 30,
-        });
-        categories = (cats.rows ?? []).map(r => ({
-            category: r.dimensionValues[0].value,
-            clicks: Number(r.metricValues[0].value),
-        }));
-        console.log(`✅ link_click reports (${days}d): ${topLinks.length} links, ${categories.length} categories`);
+        })), names);
+        console.log(`✅ link_click report (${days}d): ${links.rows?.length ?? 0} rows, ${clicks.topLinks.length} for links the site has had`);
     } catch (e) {
         // 400 is an unregistered dimension; anything else would write zeros
         // over good numbers
@@ -156,10 +148,10 @@ for (const days of RANGES) {
         totals: {
             users: window.reduce((s, d) => s + d.users, 0),
             pageviews: window.reduce((s, d) => s + d.pageviews, 0),
-            linkClicks: categories.reduce((s, c) => s + c.clicks, 0),
+            linkClicks: clicks.categories.reduce((s, c) => s + c.clicks, 0),
         },
-        topLinks,
-        categories,
+        topLinks: clicks.topLinks.slice(0, 25),
+        categories: clicks.categories.slice(0, 30),
     };
 }
 
