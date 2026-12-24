@@ -40,7 +40,8 @@ onPage('an injected script, form or request to another site is blocked', { path:
     const form = document.createElement('form')
     form.action = 'https://example.com/'
     document.body.append(form)
-    form.submit()
+    // Firefox throws when the policy blocks this
+    try { form.submit() } catch {}
     await fetch('https://example.com/').catch(() => {})
   })
   await page.waitForFunction(() => window.blocked.length >= 4)
