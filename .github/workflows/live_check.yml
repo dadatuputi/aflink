@@ -1,0 +1,57 @@
+name: Live Check
+
+# Tries search and address-bar suggestions on the live site after each deploy,
+# and daily: the search worker deploys on its own, and Cloudflare's settings
+# change what visitors get without any deploy.
+on:
+  workflow_run:
+    workflows: ['Build Site']
+    types: [completed]
+    branches: [master]
+  schedule:
+    - cron: '11 15 * * *'   # daily, 15:11 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Search and suggestions on the live site
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Install Dependencies
+        run: npm ci
+      - name: Install browser
+        run: npx playwright install chromium
+      - name: Check the live site
+        # Again after two minutes: the worker's own deploy may still be running
+        run: npm run test:live || { sleep 120; npm run test:live; }
+      - name: Report a broken site via Pushover
+        if: failure() || cancelled()   # a job that times out is cancelled
+        env:
+          PUSHOVER_TOKEN: ${{ secrets.PUSHOVER_TOKEN }}
+          PUSHOVER_USER: ${{ secrets.PUSHOVER_KEY }}
+        run: |
+          curl -sf \
+            --form-string "token=$PUSHOVER_TOKEN" \
+            --form-string "user=$PUSHOVER_USER" \
+            --form-string "title=aflink: search is broken on the live site" \
+            --form-string "message=Search or address-bar suggestions failed on aflink.us. The run says which." \
+            --form-string "url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --form-string "url_title=Open the failed run" \
+            https://api.pushover.net/1/messages.json

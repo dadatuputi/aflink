@@ -175,8 +175,11 @@ rebuild before publishing.
 **The custom domain.** `api.aflink.us` was attached once in the dashboard:
 adding a domain needs zone permission the Workers Builds token does not have,
 while a deploy that leaves an existing domain as it is needs none.
-`wrangler.jsonc` lists it so deploys keep it. It is the worker's only address:
-the workers.dev and preview URLs are off.
+`wrangler.jsonc` lists it so deploys keep it. The
+workers.dev address stays on too: a browser that added aflink as a search
+engine before November 2026 still asks it for suggestions. Firefox keeps the
+first suggestion address it saved even after it re-reads `osdd.xml`, so no
+change on our side moves it. Preview URLs are off.
 
 For a new listing, bump `version` in `server.json`, `SERVER_VERSION` in
 `src/mcp.js` and `version` in `src/.well-known/ai-catalog.json` together (a test
