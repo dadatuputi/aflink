@@ -9,7 +9,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 
-const JQUERY = fs.readFileSync(path.resolve('src/includes/js/jquery-3.5.1.slim.min.js'))
+const JQUERY = fs.readFileSync(path.resolve('test-browser/jquery-3.5.1.slim.min.js'))
 
 export const SITES = {
   home: 's6925EC1356510FB5E044080020E329A9',

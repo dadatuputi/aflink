@@ -30,7 +30,7 @@ for (const path of PAGES) {
 }
 
 for (const colorScheme of ['light', 'dark']) {
-  onPage(`${colorScheme}: search results, a dead link and the details dialog have no WCAG violation`, { viewport: DESKTOP, colorScheme }, async page => {
+  onPage(`${colorScheme}: search results, a dead link and both dialogs have no WCAG violation`, { viewport: DESKTOP, colorScheme }, async page => {
     // Highlights in a title, in a passage of a description and in both category tags
     for (const query of ['mypay', 'statements', 'travel', 'unofficial']) {
       await page.locator('#search-form').fill(query)
@@ -39,7 +39,14 @@ for (const colorScheme of ['light', 'dark']) {
     }
     await page.locator('#search-results .summary-more').first().click()
     await page.locator('#detail-modal .open-link').waitFor()
-    await page.waitForTimeout(500) // the dialog fades in
+    assert.deepEqual(await violations(page), [])
+    await page.keyboard.press('Escape')
+    await page.evaluate(() => {
+      const link = document.querySelector('#search-results .main-link')
+      link.addEventListener('click', e => e.preventDefault())
+      link.click()
+    })
+    await page.locator('#exit-modal .progress').waitFor()
     assert.deepEqual(await violations(page), [])
   })
 }
@@ -109,7 +116,6 @@ onPage('the request and open buttons show keyboard focus', {}, async page => {
   await page.locator('.summary-more').first().focus()
   await page.keyboard.press('Enter')
   await page.locator('#detail-modal .open-link').waitFor()
-  await page.waitForTimeout(500)
   await page.locator('#detail-modal .open-link').focus()
   assert.ok(await outline())
 })

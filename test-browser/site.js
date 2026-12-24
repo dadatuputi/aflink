@@ -26,11 +26,12 @@ export function serveSite () {
 }
 
 // Runs fn(page, site) in each browser. `path` is the page to open first (null
-// for none); the other options are Playwright context options.
-export function onPage (label, { path: start = '/', ...contextOptions }, fn) {
+// for none), `launch` holds launch options by browser name; the other options
+// are Playwright context options.
+export function onPage (label, { path: start = '/', launch = {}, ...contextOptions }, fn) {
   for (const [name, type] of BROWSERS) {
     test(`${name}: ${label}`, async () => {
-      const browser = await type.launch()
+      const browser = await type.launch(launch[name])
       const site = await serveSite()
       try {
         const context = await browser.newContext(contextOptions)
