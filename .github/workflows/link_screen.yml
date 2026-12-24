@@ -1,81 +1,79 @@
-name: Link Request Safety Check
+name: Link Request Check
 
-# Scans the URL in a new Add a Link or Override request as soon as the issue
-# is opened (or its body edited) and always reports back on the issue: safe,
-# unsafe, official domain, or not a URL. Gives the approver a verdict before
-# closing; link_request.yml scans again at approval in case it changed.
+# Shows a maintainer what an add, override or delete request would do before
+# they approve it: the link as the site has it, the exact change, whether the
+# domain is official, and the reputation verdict on a new URL. The comment
+# starts with a digest of all that; link_request.yml applies a request only
+# while its digest is still the last one posted here.
 on:
   issues:
-    types: [opened, edited]
+    types: [opened, edited, reopened]
+  workflow_call:   # by link_request.yml, for a request closed without a check
+    secrets:
+      SAFE_BROWSING_KEY:
+        required: true
+      VT_API_KEY:
+        required: false
 
 permissions:
   contents: read
   issues: write
 
+# In order, so the last comment is about the last edit
+concurrency:
+  group: link-check-${{ github.event.issue.number }}
+  queue: max
+
 jobs:
   screen:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Edits only matter when the body (and so maybe the URL) changed
     if: >-
       (contains(github.event.issue.labels.*.name, 'add link') ||
-       contains(github.event.issue.labels.*.name, 'override link')) &&
-      github.event.issue.state == 'open' &&
-      (github.event.action == 'opened' || github.event.changes.body)
+       contains(github.event.issue.labels.*.name, 'override link') ||
+       contains(github.event.issue.labels.*.name, 'delete link')) &&
+      (github.event.action != 'edited' ||
+       github.event.issue.state == 'open' && github.event.changes.body)
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: master   # the links as they are now
           persist-credentials: false
-      - name: Read URL from the issue form
-        id: url
-        # The same parser scripts/link-request.js uses
+
+      - name: Try the request out
+        id: request
         env:
           BODY: ${{ github.event.issue.body }}
-          LABELS: ${{ join(github.event.issue.labels.*.name, ',') }}
-        run: |
-          if [[ ",$LABELS," == *",add link,"* ]]; then
-            node scripts/issue-fields.js url="Link URL"
-          else
-            node scripts/issue-fields.js url="New Link URL"
-          fi
+          # In the order link_request.yml reads the labels
+          REQUEST: ${{ contains(github.event.issue.labels.*.name, 'add link') && 'add' || contains(github.event.issue.labels.*.name, 'override link') && 'override' || 'delete' }}
+        run: node scripts/link-request.js "$REQUEST" --preview
 
       - name: Reputation scan
-        id: scan
-        if: steps.url.outputs.url != ''
+        if: steps.request.outputs.url != ''
+        # The verdict says so when a service did not answer
         continue-on-error: true
         env:
           SAFE_BROWSING_KEY: ${{ secrets.SAFE_BROWSING_KEY }}
           VT_API_KEY: ${{ secrets.VT_API_KEY }}
-          SCAN_URL: ${{ steps.url.outputs.url }}
+          SCAN_URL: ${{ steps.request.outputs.url }}
         run: node scripts/scan-reputation.js
 
       - name: Report on the issue
-        if: steps.url.outputs.url != ''
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        env:
-          SCAN_URL: ${{ steps.url.outputs.url }}
         with:
           script: |
             const fs = require('fs');
             const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            // No verdict: point at the same report pages the script links, to check by hand
-            const failed = () => {
-              const url = process.env.SCAN_URL;
-              let host = '';
-              try { host = new URL(url).hostname; } catch {}
-              const reports = [
-                `[Google Safe Browsing](https://transparencyreport.google.com/safe-browsing/search?url=${encodeURIComponent(url)})`,
-                ...(host ? [`[VirusTotal](https://www.virustotal.com/gui/domain/${encodeURIComponent(host)})`] : []),
-              ];
-              return '❔ **Link check: could not complete.** The reputation services did not answer, so this link has not been checked. ' +
-                'It will be scanned again when the request is approved.\n\nCheck manually: ' + reports.join(' · ');
-            };
-            const body = fs.existsSync('/tmp/reputation_verdict.md')
-              ? fs.readFileSync('/tmp/reputation_verdict.md', 'utf8')
-              : failed();
+            const request = JSON.parse(fs.readFileSync('/tmp/request.json', 'utf8'));
+            const verdict = request.url ? `\n\n${fs.readFileSync('/tmp/reputation_verdict.md', 'utf8')}` : '';
+            // No digest on a request that cannot be applied
+            const body = request.error
+              ? `❌ **This request cannot be applied:** ${request.error}.\n\nEdit the issue to fix it, or close it as not planned.`
+              : `<!-- link-request ${request.digest} -->\n🔎 **If approved, this request will:**\n\n${request.summary}${verdict}\n\n` +
+                'To approve exactly this, a maintainer closes the issue as completed. After an edit, wait for a new check.';
             await github.rest.issues.createComment({
               ...context.repo,
               issue_number: context.issue.number,
-              body: `${body}\n\n<sub>[Scan details](${run})</sub>`,
+              body: `${body}\n\n<sub>[Check details](${run})</sub>`,
             });

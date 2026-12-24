@@ -2,9 +2,9 @@
 // Usage: node scripts/af-import-stats.js <old.json> <new.json>
 import fs from 'fs';
 
-// Output is interpolated into a JS template literal in the workflow's issue
-// comment; backticks or ${ in link titles would break out of it
-const say = s => console.log(s.replace(/[`$]/g, "'"));
+// The pull request comment shows this in a code fence, which a backtick in a
+// title could end
+const say = s => console.log(s.replace(/`/g, "'"));
 
 const flatten = file => {
     const links = JSON.parse(fs.readFileSync(file)).afpCategorizedLinksDto.links;

@@ -143,11 +143,14 @@ jobs:
         with:
           script: |
             const fs = require('fs');
+            let guard = fs.readFileSync('/tmp/guard.md', 'utf8');
+            // GitHub refuses a body over 65,536 characters
+            if (guard.length > 60000) guard = guard.slice(0, guard.lastIndexOf('\n', 60000)) + '\n\nCut here; the run linked below has it all.';
             await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
               title: `Rejected portal sync from ${process.env.SOURCE}`,
-              body: fs.readFileSync('/tmp/guard.md', 'utf8') + `\n\nRun: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+              body: guard + `\n\nRun: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
               labels: ['workflow'],
               assignees: ['dadatuputi'],
             });
@@ -184,10 +187,12 @@ jobs:
           AFLINK_SYNC: '1'
         run: |
           npm run dev:build && npm test
-          node -e '
-            const d = JSON.parse(require("fs").readFileSync("_site/links.json"));
-            const missing = d.links.flatMap(c => c.links.filter(l => !l.isDeleted && !l.isDead && !l.summary).map(l => `- ${l.title} (${l.contentId})`));
-            require("fs").writeFileSync("/tmp/missing.md", missing.length
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import { code } from "./scripts/inert.js";
+            const d = JSON.parse(fs.readFileSync("_site/links.json"));
+            const missing = d.links.flatMap(c => c.links.filter(l => !l.isDeleted && !l.isDead && !l.summary).map(l => `- ${code(l.title)} (${l.contentId})`));
+            fs.writeFileSync("/tmp/missing.md", missing.length
               ? `### ${missing.length} new link(s) need a summary in src/links/links_descriptions.json before this merges\n\n${missing.join("\n")}\n`
               : "");
           '
@@ -216,21 +221,30 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          {
+          # The whole lines of a file that fit in so many characters
+          part() {
+            awk -v max="$2" '
+              (n += length($0) + 1) > max { print "... cut here; the run linked below has it all"; exit }
+              { print }' "$1"
+          }
+          # Each list gets at most $1 characters
+          report() {
             echo "### Submission from \`$SOURCE\`"
             echo
             echo '```'
-            cat /tmp/stats.txt
+            part /tmp/stats.txt "$1"
             echo '```'
             echo
-            cat /tmp/trust.md
+            part /tmp/trust.md "$1"
             echo
-            cat /tmp/missing.md
+            part /tmp/missing.md "$1"
             if [[ -n "${RESET_NOTE:-}" ]]; then echo; echo "> $RESET_NOTE"; fi
             echo
             echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          } > /tmp/comment.md
-          cat /tmp/comment.md >> $GITHUB_STEP_SUMMARY
+          }
+          report 1000000000 >> $GITHUB_STEP_SUMMARY
+          # GitHub refuses a comment over 65,536 characters
+          report 20000 > /tmp/comment.md
 
           NUMBER=$(gh pr list --head "$BRANCH" --base master --state open --json number,isCrossRepository \
             --jq 'map(select(.isCrossRepository | not)) | .[0].number // empty')

@@ -12,8 +12,8 @@
 //               out and a 429 waits a minute and retries.
 // The weekly workflow runs them as separate jobs so a Safe Browsing hit is
 // raised without waiting on VirusTotal. SCAN_URL limits the scan to one URL,
-// for the submission workflows; it also writes a safe/unsafe verdict for that
-// URL to /tmp/reputation_verdict.md, whatever the outcome.
+// for the submission workflows; it also writes a verdict for that URL (safe,
+// unsafe or not checked) to /tmp/reputation_verdict.md.
 //
 // Output: markdown report on stdout; writes a warning comment body to
 // /tmp/reputation_warning.md and appends findings=<n> to $GITHUB_OUTPUT when
@@ -21,6 +21,7 @@
 // the exit is then non-zero, so a broken key is not silent.
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import { cell, code } from './inert.js';
 import { servedLinks, withHost } from './served-links.js';
 import { isWebUrl } from './is-web-url.js';
 
@@ -42,6 +43,7 @@ export async function safeBrowsing(urls, key) {
         const query = new URLSearchParams([['alt', 'json'], ...unique.slice(i, i + SB_BATCH).map(url => ['urls', url])]);
         const res = await fetch(`https://safebrowsing.googleapis.com/v5/urls:search?${query}`, {
             headers: { 'x-goog-api-key': key },
+            signal: AbortSignal.timeout(30_000),
         });
         if (!res.ok) throw new Error(`Safe Browsing: HTTP ${res.status} ${await res.text()}`);
         threats.push(...((await res.json()).threats ?? []));
@@ -67,6 +69,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 function vtFetch(host, key) {
     return fetch(`https://www.virustotal.com/api/v3/domains/${encodeURIComponent(host)}`, {
         headers: { 'x-apikey': key },
+        signal: AbortSignal.timeout(30_000),
     });
 }
 
@@ -92,28 +95,33 @@ export function vtFlagged(stats) {
     return !!stats && stats.malicious + stats.suspicious >= VT_THRESHOLD;
 }
 
+// A ) would end the Markdown link it stands in
+const inUrl = text => encodeURIComponent(text).replace(/[()]/g, c => (c === '(' ? '%28' : '%29'));
+
 // Public report pages, so a reader can see the evidence behind a verdict
-export const googleReport = url => `https://transparencyreport.google.com/safe-browsing/search?url=${encodeURIComponent(url)}`;
-export const vtReport = host => `https://www.virustotal.com/gui/domain/${encodeURIComponent(host)}`;
+export const googleReport = url => `https://transparencyreport.google.com/safe-browsing/search?url=${inUrl(url)}`;
+export const vtReport = host => `https://www.virustotal.com/gui/domain/${inUrl(host)}`;
 const reports = (url, host) => `Reports: [Google Safe Browsing](${googleReport(url)}) · [VirusTotal](${vtReport(host)})`;
 
 // The comment posted on a link request: always says what was concluded
-export function verdict({ url, host, findings, sources }) {
-    const code = `\`${url.replace(/`/g, '')}\``;
+export function verdict({ url, host, findings, sources, incomplete = false }) {
     if (!isWebUrl(url))
-        return `⚠️ **Link check: not a valid URL.** ${code} is not a plain http(s) web address, so do not approve it as it is.`;
+        return `⚠️ **Link check: not a valid URL.** ${code(url)} is not a plain http(s) web address, so do not approve it as it is.`;
     if (!inScope(host))
-        return `✅ **Link check: official domain.** \`${host}\` is a .mil/.gov host, so no reputation scan is needed.`;
+        return `✅ **Link check: official domain.** ${code(host)} is a .mil/.gov host, so no reputation scan is needed.`;
     if (findings.length)
-        return `⚠️ **Link check: UNSAFE.** ${code} was flagged (checked with ${sources}):\n\n${table(findings)}\n\n` +
+        return `⚠️ **Link check: UNSAFE.** ${code(url)} was flagged (checked with ${sources}):\n\n${table(findings)}\n\n` +
             'Check the site before approving: a flag can be a false positive, or the domain may have changed hands.\n\n' +
             reports(url, host);
-    return `✅ **Link check: safe.** ${code} has no known malware or phishing listings (${sources}).\n\n${reports(url, host)}`;
+    if (incomplete)
+        return `❔ **Link check: could not complete.** The reputation services did not all answer, so nobody has cleared ${code(url)}. ` +
+            `Check it by hand; the weekly scan tries again.\n\n${reports(url, host)}`;
+    return `✅ **Link check: safe.** ${code(url)} has no known malware or phishing listings (${sources}).\n\n${reports(url, host)}`;
 }
 
 const table = items =>
     `| Link | Host | Source | Verdict |\n|---|---|---|---|\n${items.map(f =>
-        `| ${f.title.replace(/\|/g, '\\|')} | \`${f.host}\` | [${f.source}](${f.source === 'VirusTotal' ? vtReport(f.host) : googleReport(f.url)}) | ${f.verdict} |`).join('\n')}`;
+        `| ${cell(f.title)} | ${cell(f.host)} | [${f.source}](${f.source === 'VirusTotal' ? vtReport(f.host) : googleReport(f.url)}) | ${f.verdict} |`).join('\n')}`;
 
 async function googlePass(links) {
     const key = process.env.SAFE_BROWSING_KEY;
@@ -194,9 +202,8 @@ async function main() {
     }
     if (errors.length) console.log(`### Not checked (${errors.length})\n\n${errors.map(e => `- ${e}`).join('\n')}\n`);
 
-    // An incomplete scan never gets a "safe" verdict
-    if (target && (findings.length || !errors.length)) {
-        fs.writeFileSync('/tmp/reputation_verdict.md', verdict({ url: only, host: target.host, findings, sources }));
+    if (target) {
+        fs.writeFileSync('/tmp/reputation_verdict.md', verdict({ url: only, host: target.host, findings, sources, incomplete: errors.length > 0 }));
     }
 
     if (process.env.GITHUB_OUTPUT) {

@@ -6,10 +6,24 @@
 // empty. The values become step outputs.
 import fs from 'fs';
 
+// Its message is fit to show on the issue
+export class RequestError extends Error {}
+
+const headers = (body, label) => {
+    const lines = body.split(/\r?\n/);
+    return { lines, at: lines.flatMap((l, i) => l.trim() === `### ${label}` ? [i] : []) };
+};
+
+// A header given twice, or hidden in an HTML comment, could make the request
+// read one way on the issue and another way here, so it is refused
 export function issueField(body, label) {
-    const lines = String(body || '').split(/\r?\n/);
-    const i = lines.findIndex(l => l.startsWith(`### ${label}`));
-    const value = i < 0 ? '' : (lines.slice(i + 1).find(l => l.trim()) || '').trim();
+    body = String(body || '');
+    const { lines, at } = headers(body, label);
+    if (at.length > 1) throw new RequestError(`the form's "${label}" field appears more than once`);
+    if (headers(body.replace(/<!--[\s\S]*?(?:-->|$)/g, ''), label).at.length !== at.length) {
+        throw new RequestError(`the form's "${label}" field is inside a hidden comment`);
+    }
+    const value = at.length ? (lines.slice(at[0] + 1).find(l => l.trim()) || '').trim() : '';
     // Straight into the next header: the field was left blank
     return value === '_No response_' || value.startsWith('### ') ? '' : value;
 }

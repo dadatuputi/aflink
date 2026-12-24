@@ -54,6 +54,9 @@ workspace), then `cd search_worker && npx wrangler deploy`. Wrangler first runs 
 deployed worker carries exactly the links the commit lists: nothing is
 fetched at request time and nothing is cached.
 
+`worker_deploy_check.yml` looks at the last deploy once a day and sends a
+Pushover alert while it is a failed one.
+
 That only works if a link-only change triggers a build, so the watch paths
 (Workers & Pages → aflink-autocomplete → Settings → Build) must cover
 everything the worker is built from:
@@ -218,7 +221,8 @@ The endpoint is public, so [`src/submit.js`](src/submit.js) is strict:
   new portal list is added there and to `PAGES` in `getlinks.js`.
 - Only `title`, `link`, `contentId` and a few known fields are kept, each
   checked for shape and length; the whole payload is capped at 512 KB. A link
-  with an unusable title or URL is left out and named in the reply.
+  with an unusable title or URL, or contact details in its title, is left out
+  and named in the reply.
 - At most 5 a minute per Cloudflare location, across all senders (the
   `SUBMISSIONS` rate limiting binding), and 40 a day, counted in `LINKS`; an
   identical payload within 15 minutes is acknowledged but not re-sent.

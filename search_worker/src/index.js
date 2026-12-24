@@ -36,7 +36,7 @@ function to_entries(linksData) {
       .map(link => entry(link, category.category)))
 
   // Unofficial links are listed and searched on the page, so they belong in
-  // suggestions too. Older builds of links.json predate the key.
+  // suggestions too.
   const unofficial = (linksData.unofficial || [])
     .map(link => entry(link, UNOFFICIAL_CATEGORY))
 

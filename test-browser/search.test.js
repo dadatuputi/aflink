@@ -163,7 +163,7 @@ onPage('Back finds the page without the "Going to" dialog', { launch: { chromium
   await page.locator('#exit-modal').waitFor()
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
   await page.locator('#exit-modal').waitFor({ state: 'hidden' })
-  assert.equal(await page.evaluate(() => document.body.style.overflow), '')
+  await page.waitForFunction(() => document.body.style.overflow === '')
 })
 
 onPage('the details dialog: filled from its row, closed four ways, focus goes back', { viewport: DESKTOP }, async page => {

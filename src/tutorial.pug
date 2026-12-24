@@ -1,4 +1,11 @@
 doctype html
+
+//- A screenshot in both themes: site.css shows one, and the browser loads only that one
+mixin screenshot(name, alt)
+  each theme in ['light', 'dark']
+    - var file = theme === 'dark' ? `${name}-dark.png` : `${name}.png`
+    img.img-fluid.rounded.mx-auto.d-block.my-3(class=`theme-img-${theme}` src=`/img/${file}` alt=alt loading='lazy')&attributes(imageSize(file))
+
 html.bg-spice-brown(lang='en')
   - var pageTitle = 'Browser Search Tutorial - USAF Links'
   include includes/head.pug
@@ -23,11 +30,9 @@ html.bg-spice-brown(lang='en')
         ol.list-group.list-group-numbered
           li.list-group-item Visit https://aflink.us
           li.list-group-item Right-click on the address bar and select 'Add "aflink"'
-            |
-            include:base64me(class="img-fluid rounded mx-auto d-block my-3" themed alt="Firefox with the address bar's right-click menu open on aflink.us; the last item, Add aflink, is outlined") includes/img/firefox-1.png
+            +screenshot('firefox-1', "Firefox with the address bar's right-click menu open on aflink.us; the last item, Add aflink, is outlined")
           li.list-group-item In your address bar, type 'aflink' then tab (⇥) to engage the search engine 
-            |
-            include:base64me(class="img-fluid rounded mx-auto d-block my-3" themed alt="Firefox's address bar set to search aflink, with owa typed and matching links suggested below") includes/img/firefox-2.png
+            +screenshot('firefox-2', "Firefox's address bar set to search aflink, with owa typed and matching links suggested below")
 
     section#chrome.bg-sage
       .container
@@ -35,14 +40,11 @@ html.bg-spice-brown(lang='en')
         ol.list-group.list-group-numbered
           li.list-group-item Visit https://aflink.us
           li.list-group-item Right-click on the address bar and select 'Manage search engines and Site Search'
-            |
-            include:base64me(class="img-fluid rounded mx-auto d-block my-3" themed alt="Chrome with the address bar's right-click menu open on aflink.us; Manage search engines and site search is outlined") includes/img/chrome-1.png
+            +screenshot('chrome-1', "Chrome with the address bar's right-click menu open on aflink.us; Manage search engines and site search is outlined")
           li.list-group-item Scroll to the bottom, under 'Inactive shortcuts' and click 'Activate' next to 'aflink'
-            |
-            include:base64me(class="img-fluid rounded mx-auto d-block my-3" themed alt="Chrome's search engine settings; under Inactive shortcuts, the aflink row and its Activate button are outlined") includes/img/chrome-2.png
+            +screenshot('chrome-2', "Chrome's search engine settings; under Inactive shortcuts, the aflink row and its Activate button are outlined")
           li.list-group-item In your address bar, type 'aflink' then tab (⇥) to engage the search engine 
-            |
-            include:base64me(class="img-fluid rounded mx-auto d-block my-3" themed alt="Chrome's address bar set to search aflink, with owa typed and matching links suggested below") includes/img/chrome-3.png
+            +screenshot('chrome-3', "Chrome's address bar set to search aflink, with owa typed and matching links suggested below")
 
     section#edge.bg-sage
       .container
@@ -50,7 +52,6 @@ html.bg-spice-brown(lang='en')
         ol.list-group.list-group-numbered
           li.list-group-item Visit https://aflink.us
           li.list-group-item In your address bar, type 'aflink.us' then tab (⇥) to engage the search engine 
-            |
-            include:base64me(class="img-fluid rounded mx-auto d-block my-3" themed alt="Edge's address bar set to search aflink, with owa typed and matching links suggested below") includes/img/edge-1.png
+            +screenshot('edge-1', "Edge's address bar set to search aflink, with owa typed and matching links suggested below")
 
   include includes/foot.pug
