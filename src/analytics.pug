@@ -17,23 +17,25 @@ mixin rank(rows, label, withCategory)
 //- One date range; the longest is charted by week, so its columns stay readable
 mixin usage(days)
   - var range = analytics.ranges[days], daily = analytics.daily.slice(-days)
-  - var weekly = days > 120, step = weekly ? 7 : 1
-  - var columns = daily.filter((d, i) => i % step === 0).map((d, i) => ({ date: d.date, users: daily.slice(i * step, (i + 1) * step).reduce((sum, x) => sum + x.users, 0) }))
+  - var weekly = days > 120
+  //- Whole weeks only, back from the last day; each day carries the count for the week it ends
+  - var columns = weekly ? daily.filter((d, i) => i >= 6 && (daily.length - 1 - i) % 7 === 0 && d.weekUsers != null).map(d => ({ date: d.date, users: d.weekUsers })) : daily
   - var max = Math.max(1, ...columns.map(c => c.users)), busiest = columns.findIndex(c => c.users === max)
   .usage-stack(id=`usage-${days}`)&attributes(attributes)
     .row.g-3
-      each stat in [['Visitors', range.totals.users], ['Pageviews', range.totals.pageviews], ['Link clicks', range.totals.linkClicks]]
+      each stat in [['Unique visitors', range.totals.uniqueUsers], ['Pageviews', range.totals.pageviews], ['Link clicks', range.totals.linkClicks]]
         .col-4
-          .card.stat-tile
-            .num= fmtNum(stat[1])
+          .card.stat-tile.h-100
+            .num= stat[1] == null ? '–' : fmtNum(stat[1])
             .lbl= stat[0]
+    p.small.text-muted.mt-2.mb-0 Unique visitors is approximate: each browser counts once per date range. Until December 2026 this page added up daily visitors, so its numbers were higher.
 
     .card.chart-card.mt-3
       - var chart = weekly ? 'Weekly visitors' : 'Daily visitors'
       .chart-title= chart
-      .trend(role='img' aria-label=(busiest >= 0 ? `${chart}, ${fmtDate(daily[0].date)} to ${fmtDate(daily[daily.length - 1].date)}. Busiest ${weekly ? 'week, from' : 'day,'} ${fmtDate(columns[busiest].date)}: ${fmtNum(max)}` : `${chart}: no data yet`))
+      .trend(role='img' aria-label=(busiest >= 0 ? `${chart}, ${fmtDate(daily[0].date)} to ${fmtDate(daily[daily.length - 1].date)}. Busiest ${weekly ? 'week, ending' : 'day,'} ${fmtDate(columns[busiest].date)}: ${fmtNum(max)}` : `${chart}: no data yet`))
         each c, i in columns
-          i(class=(i === busiest ? 'hi' : '') style=`height:${Math.max(2, Math.round(c.users / max * 100))}%` title=`${weekly ? 'week of ' : ''}${fmtDate(c.date)}: ${fmtNum(c.users)}${i === busiest ? ` (busiest ${weekly ? 'week' : 'day'})` : ''}`)
+          i(class=(i === busiest ? 'hi' : '') style=`height:${Math.max(2, Math.round(c.users / max * 100))}%` title=`${weekly ? 'week ending ' : ''}${fmtDate(c.date)}: ${fmtNum(c.users)}${i === busiest ? ` (busiest ${weekly ? 'week' : 'day'})` : ''}`)
       .axis
         if daily.length
           span= fmtDate(daily[0].date)
