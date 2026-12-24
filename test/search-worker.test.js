@@ -129,6 +129,12 @@ test('echoes a mixed-case term as sent and matches it in any case', async () => 
   assert.deepEqual(await titles('Air FORCE Weather'), ['AFW-WEBS (Air Force Weather-Web Services)'])
 })
 
+test('a term over 200 characters is echoed but suggests nothing', async () => {
+  const env = environment({ links: [{ category: 'OTHER', links: [{ title: 'a'.repeat(300), link: 'https://a.example.mil' }] }] })
+  assert.equal((await suggest('a'.repeat(200), env)).length, 1)
+  assert.deepEqual(await suggest('a'.repeat(201), env), [])
+})
+
 test('never logs the search term', async t => {
   const calls = ['log', 'info', 'warn', 'error', 'debug'].map(m => t.mock.method(console, m, () => {}))
   await suggest('weather')

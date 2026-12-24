@@ -5,7 +5,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 
 import '../src/includes/js/search-match.js'
-const { normalize, parseQuery, matchLink, matchRanges } = globalThis.AflinkSearch
+const { normalize, parseQuery, matchLink, prepareLink, matchPrepared, matchRanges } = globalThis.AflinkSearch
 
 const match = (link, query) => matchLink(link, parseQuery(query))
 const LINK = { title: 'Office 365 Webmail / OWA / E-mail', url: 'https://portal.office.com', category: 'AIR FORCE INFORMATION' }
@@ -27,6 +27,14 @@ test('a query word matches across punctuation', () => {
 test('every word must match', () => {
   assert.ok(match(LINK, 'webmail owa').matched)
   assert.ok(!match(LINK, 'webmail travel').matched)
+})
+
+test('a prepared link matches the same, query after query', () => {
+  const link = { ...LINK, summary: 'Read mail', description: 'Calendar and contacts', milOnly: true }
+  const prepared = prepareLink(link)
+  for (const q of ['e-mail', 'owa webmail', 'portal.office', 'calendar', 'mil only', 'information', 'travel', '', 'e-mail']) {
+    assert.deepEqual(matchPrepared(prepared, parseQuery(q)), match(link, q), q)
+  }
 })
 
 test('single-character parts never match on their own', () => {

@@ -16,10 +16,12 @@ import { handleMcp, handleServerCard } from './mcp.js'
 // Written by build-links.js before every deploy (wrangler's build command)
 import bundledLinks from './links.generated.js'
 
-const { parseQuery, matchLink, UNOFFICIAL_CATEGORY } = globalThis.AflinkSearch
+const { parseQuery, prepareLink, matchPrepared, UNOFFICIAL_CATEGORY } = globalThis.AflinkSearch
 
 // Browsers show around ten suggestions; the rest is payload nobody reads.
 const MAX_SUGGESTIONS = 20
+// A longer term gets no suggestions
+const MAX_TERM_LENGTH = 200
 // Zero-width space separating the title from the category in a suggestion
 const HIDDEN_SPACE = '​'
 
@@ -43,21 +45,23 @@ function to_entries(linksData) {
 
 // The page also searches each link's summary and description, so a
 // suggestion can come from them too; both ride along from links.json, as
-// does milOnly, which the page searches as "mil only"
+// does milOnly, which the page searches as "mil only". `prepared` is the text
+// matching reads, normalized once here rather than on every request.
 function entry(link, cat) {
-  return { title: link.title, link: link.link, cat, summary: link.summary || '', description: link.description || '', milOnly: !!link.milOnly }
+  const { title, link: url, summary = '', description = '' } = link
+  const milOnly = !!link.milOnly
+  return { title, link: url, cat, summary, milOnly, prepared: prepareLink({ title, url, category: cat, summary, description, milOnly }) }
 }
-
 
 // Same matching and order as the page: best score first, ties in page order
 function search(links, term, max = MAX_SUGGESTIONS) {
   const words = parseQuery(term)
-  // matchLink matches everything on no words, as an empty search box should
+  // matchPrepared matches everything on no words, as an empty search box should
   if (!words.length) return []
   const hits = []
 
   links.forEach((link, i) => {
-    const { matched, score } = matchLink({ title: link.title, url: link.link, category: link.cat, summary: link.summary, description: link.description, milOnly: link.milOnly }, words)
+    const { matched, score } = matchPrepared(link.prepared, words)
     if (matched) hits.push({ link, score, i })
   })
 
@@ -100,7 +104,7 @@ async function handleRequest(request, env, links) {
         return new Response("Malformed search term", { status: 400 });
       }
 
-      const results = search(links, term)
+      const results = term.length > MAX_TERM_LENGTH ? [] : search(links, term)
 
       // Compose suggestions with a hidden space for the page javascript to parse
       let suggestions = results.map(result => `${result.title}${HIDDEN_SPACE} {${result.cat}}`)
