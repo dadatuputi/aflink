@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-24T08:59:01.259Z",
+  "generated": "2026-12-24T16:28:06.687Z",
   "daily": [
     {
       "date": "20251224",
@@ -1823,27 +1823,32 @@
     },
     {
       "date": "20261223",
-      "users": 1323,
-      "pageviews": 5415
+      "users": 1351,
+      "pageviews": 5463
+    },
+    {
+      "date": "20261224",
+      "users": 20,
+      "pageviews": 29
     }
   ],
   "ranges": {
     "30": {
       "totals": {
-        "users": 61011,
-        "pageviews": 280296,
-        "linkClicks": 30663
+        "users": 57919,
+        "pageviews": 266460,
+        "linkClicks": 30668
       },
       "topLinks": [
         {
           "title": "My IMR / ASIMS - Medical Readiness",
           "category": "HEALTH SERVICES",
-          "clicks": 4698
+          "clicks": 4699
         },
         {
           "title": "TBA 2.0",
           "category": "AF PORTAL QUICK LINKS",
-          "clicks": 4387
+          "clicks": 4389
         },
         {
           "title": "Office 365 Webmail / OWA / E-mail",
@@ -1968,15 +1973,15 @@
         },
         {
           "category": "HEALTH SERVICES",
-          "clicks": 5331
+          "clicks": 5332
         },
         {
           "category": "AF PORTAL QUICK LINKS",
-          "clicks": 4442
+          "clicks": 4444
         },
         {
           "category": "OTHER",
-          "clicks": 2823
+          "clicks": 2824
         },
         {
           "category": "FINANCIAL MANAGEMENT",
@@ -2028,7 +2033,7 @@
         },
         {
           "category": "MANPOWER",
-          "clicks": 142
+          "clicks": 143
         },
         {
           "category": "CIVIL ENGINEER",
@@ -2086,20 +2091,20 @@
     },
     "90": {
       "totals": {
-        "users": 216433,
-        "pageviews": 937852,
-        "linkClicks": 104832
+        "users": 213622,
+        "pageviews": 927360,
+        "linkClicks": 104837
       },
       "topLinks": [
         {
           "title": "My IMR / ASIMS - Medical Readiness",
           "category": "HEALTH SERVICES",
-          "clicks": 8490
+          "clicks": 8491
         },
         {
           "title": "TBA 2.0",
           "category": "AF PORTAL QUICK LINKS",
-          "clicks": 8205
+          "clicks": 8207
         },
         {
           "title": "Office 365 Webmail / OWA / E-mail",
@@ -2228,15 +2233,15 @@
         },
         {
           "category": "OTHER",
-          "clicks": 13759
+          "clicks": 13760
         },
         {
           "category": "HEALTH SERVICES",
-          "clicks": 10061
+          "clicks": 10062
         },
         {
           "category": "AF PORTAL QUICK LINKS",
-          "clicks": 8348
+          "clicks": 8350
         },
         {
           "category": "PERSONNEL AND CAREER",
@@ -2296,7 +2301,7 @@
         },
         {
           "category": "MANPOWER",
-          "clicks": 420
+          "clicks": 421
         },
         {
           "category": "GENERAL",
@@ -2342,9 +2347,9 @@
     },
     "365": {
       "totals": {
-        "users": 1012944,
-        "pageviews": 4426465,
-        "linkClicks": 175937
+        "users": 1012605,
+        "pageviews": 4425021,
+        "linkClicks": 175942
       },
       "topLinks": [
         {
@@ -2365,12 +2370,12 @@
         {
           "title": "My IMR / ASIMS - Medical Readiness",
           "category": "HEALTH SERVICES",
-          "clicks": 8490
+          "clicks": 8491
         },
         {
           "title": "TBA 2.0",
           "category": "AF PORTAL QUICK LINKS",
-          "clicks": 8205
+          "clicks": 8207
         },
         {
           "title": "AROWS (Air National Guard Reserve Order Writing System)",
@@ -2480,7 +2485,7 @@
         },
         {
           "category": "OTHER",
-          "clicks": 29283
+          "clicks": 29284
         },
         {
           "category": "PERSONNEL AND CAREER",
@@ -2496,11 +2501,11 @@
         },
         {
           "category": "HEALTH SERVICES",
-          "clicks": 10061
+          "clicks": 10062
         },
         {
           "category": "AF PORTAL QUICK LINKS",
-          "clicks": 8348
+          "clicks": 8350
         },
         {
           "category": "FINANCE & TRAVEL",
@@ -2552,7 +2557,7 @@
         },
         {
           "category": "MANPOWER",
-          "clicks": 420
+          "clicks": 421
         },
         {
           "category": "PUBLICATIONS & NEWS",
