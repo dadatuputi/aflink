@@ -6,7 +6,8 @@
 // list in the links_af.json shape from a known portal page, re-serializes just
 // the fields the sync reads, caps size and rate, and ignores repeats. The one
 // secret, GITHUB_DISPATCH_TOKEN, is a fine-grained token with Actions: write
-// on the aflink repo alone: enough to start a workflow, not to push code.
+// on the aflink repo alone: it can start, stop and delete workflow runs, not
+// push code.
 // Nothing here changes the site; the workflow's pull request still needs a
 // human to merge it.
 
@@ -28,14 +29,12 @@ export const LIMITS = {
   title: 300,
   url: 2000,
   description: 2000,
-  perIpPerHour: 6,
   perDay: 40,
 }
 const CONTENT_ID = /^c[0-9A-F]{32}$/
 const DEFAULT_REPO = 'dadatuputi/aflink'
 const WORKFLOW = 'portal_sync.yml'
-const HOUR = 60 * 60
-const DAY = 24 * HOUR
+const DAY = 24 * 60 * 60
 // Long enough to absorb a double run of getlinks.js, short enough to retry a
 // sync that failed
 const REPEAT_WINDOW = 15 * 60
@@ -173,15 +172,10 @@ export async function handleSubmission(request, env, id) {
   return new Response(packed, { status: 200, headers: { 'content-type': 'text/plain', 'cache-control': 'no-store' } })
 }
 
-// KV counters: eventually consistent, which is fine for a nuisance limit.
-// Only a submission that starts a workflow run counts against them, so
-// rejected and repeated submissions cannot spend the budget. The hour or day is
-// part of the key, so each window starts from zero.
-const atLimit = async (env, key, limit) => (Number(await env.LINKS.get(key)) || 0) >= limit
-async function bump(env, key, ttl) {
-  const n = Number(await env.LINKS.get(key)) || 0
-  await env.LINKS.put(key, String(n + 1), { expirationTtl: ttl })
-}
+// A KV counter: eventually consistent, so SUBMISSIONS (wrangler.jsonc) is what
+// stops a burst. Only a submission that starts a workflow run counts, so
+// rejected and repeated ones cannot spend the day's budget.
+const countToday = async (env, key) => Number(await env.LINKS.get(key)) || 0
 
 export async function handleSubmit(request, env) {
   const origin = request.headers.get('origin') || ''
@@ -211,12 +205,8 @@ export async function handleSubmit(request, env) {
   }
 
   const now = new Date().toISOString()
-  const ipKey = `submit:ip:${await sha256(request.headers.get('cf-connecting-ip') || 'unknown')}:${now.slice(0, 13)}`
   const dayKey = `submit:day:${now.slice(0, 10)}`
-  if (await atLimit(env, ipKey, LIMITS.perIpPerHour)) {
-    return json(429, { ok: false, error: 'Too many submissions from this address; try again in an hour' }, origin)
-  }
-  if (await atLimit(env, dayKey, LIMITS.perDay)) {
+  if (await countToday(env, dayKey) >= LIMITS.perDay) {
     return json(429, { ok: false, error: 'Daily submission limit reached; try again tomorrow' }, origin)
   }
 
@@ -228,6 +218,10 @@ export async function handleSubmit(request, env) {
   const pulls = `https://github.com/${repo}/pulls`
   if (await env.LINKS.get(`submit:hash:${hash}`)) {
     return json(200, { ok: true, repeated: true, count, source, message: `Already received these exact lists a few minutes ago. Pull requests: ${pulls}` }, origin)
+  }
+
+  if (!(await env.SUBMISSIONS.limit({ key: 'submit' })).success) {
+    return json(429, { ok: false, error: 'Too many submissions right now; try again in a minute' }, origin)
   }
 
   // The packed payload stays here for the workflow to fetch back by id:
@@ -255,8 +249,7 @@ export async function handleSubmit(request, env) {
   // The sync has started, so a failed write here must not report a failure
   const writes = await Promise.allSettled([
     env.LINKS.put(`submit:hash:${hash}`, '1', { expirationTtl: REPEAT_WINDOW }),
-    bump(env, ipKey, HOUR),
-    bump(env, dayKey, DAY),
+    countToday(env, dayKey).then(n => env.LINKS.put(dayKey, String(n + 1), { expirationTtl: DAY })),
   ])
   for (const w of writes) if (w.status === 'rejected') console.error('bookkeeping failed', w.reason)
   return json(200, { ok: true, count, source, message: `Received ${count} links from ${payload.pages.length} list(s).${skippedNote(payload.skipped)} A pull request will appear within a few minutes: ${pulls}` }, origin)

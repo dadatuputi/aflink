@@ -19,6 +19,8 @@ function environment({ token = 'tok', github = 204 } = {}) {
   const env = {
     GITHUB_DISPATCH_TOKEN: token,
     dispatches: [],
+    SUBMISSIONS: { limit: async () => ({ success: env.burst-- > 0 }) },
+    burst: Infinity,
     LINKS: {
       get: async (key, opts) => store.has(key) ? (opts?.type === 'json' ? JSON.parse(store.get(key)) : store.get(key)) : null,
       put: async (key, value) => { store.set(key, value) },
@@ -129,18 +131,18 @@ test('sanitize keeps only the fields the sync reads', () => {
   assert.equal(sanitize(html).pages[0].links.A[0].description, undefined)
 })
 
-test('rate limits per address and per day, and ignores an exact repeat', async () => {
+test('a burst is refused before it starts a run, and an exact repeat is ignored', async () => {
   const env = environment()
-  for (let i = 0; i < LIMITS.perIpPerHour; i++) {
-    assert.equal((await post(payload({ A: [link(String(i))] }), { env })).status, 200)
-  }
-  assert.equal((await post(payload({ A: [link('99')] }), { env })).status, 429)
-  // another address is still fine, but the same payload again does not re-dispatch
-  const before = env.dispatches.length
-  const repeat = await post(payload({ A: [link('0')] }), { env, ip: '198.51.100.9' })
+  env.burst = 2
+  const send = n => post(payload({ A: [link(String(n))] }), { env })
+  const statuses = (await Promise.all([1, 2, 3, 4].map(send))).map(r => r.status)
+  assert.deepEqual(statuses.sort(), [200, 200, 429, 429])
+  assert.equal(env.dispatches.length, 2)
+  // the same payload again does not re-dispatch or count
+  const repeat = await send(1)
   assert.equal(repeat.status, 200)
   assert.equal((await repeat.json()).repeated, true)
-  assert.equal(env.dispatches.length, before)
+  assert.equal(env.dispatches.length, 2)
 })
 
 test('the daily limit starts over the next day', async t => {
@@ -201,9 +203,9 @@ test('getlinks.js submits exactly the pages the worker knows', () => {
   assert.ok(/Applications A-Z/.test(form) && /Life and Fitness/.test(form) && /Career and Training/.test(form))
 })
 
-test('rate limits count only submissions that started a run', async () => {
+test('the daily limit counts only submissions that started a run', async () => {
   const env = environment({ github: 500 })
-  for (let i = 0; i < LIMITS.perIpPerHour + 2; i++) {
+  for (let i = 0; i < LIMITS.perDay + 1; i++) {
     assert.equal((await post(payload({ A: [link(String(i))] }), { env })).status, 502)
   }
   // GitHub refused every one, so none counted; a working GitHub now accepts

@@ -219,7 +219,8 @@ The endpoint is public, so [`src/submit.js`](src/submit.js) is strict:
 - Only `title`, `link`, `contentId` and a few known fields are kept, each
   checked for shape and length; the whole payload is capped at 512 KB. A link
   with an unusable title or URL is left out and named in the reply.
-- Per-address and daily rate limits, counted in the `LINKS` KV namespace; an
+- At most 5 a minute per Cloudflare location, across all senders (the
+  `SUBMISSIONS` rate limiting binding), and 40 a day, counted in `LINKS`; an
   identical payload within 15 minutes is acknowledged but not re-sent.
 - The packed payload is kept in KV for a day and served at
   `GET /submission/<id>`; the workflow receives only the id, because
@@ -231,7 +232,10 @@ The endpoint is public, so [`src/submit.js`](src/submit.js) is strict:
 
 It needs one secret, set with `wrangler secret put GITHUB_DISPATCH_TOKEN`: a
 fine-grained GitHub token for the aflink repository only, with **Actions:
-read and write** and nothing else. That is enough to start a workflow run and
-not enough to push code. Give it an expiry and rotate it. Without the secret
+read and write** and nothing else. It can start, stop, approve and delete
+workflow runs, but not push code. Give it an expiry and rotate it. The charter
+asks for short-lived credentials (ZT4). A GitHub App would still leave a private
+key here, and having the workflow poll for submissions would need a schedule and
+its own record of what it had handled, so one narrow token is kept (C1). Without the secret
 the endpoint answers 503 and `getlinks.js` falls back to the compressed-data
 box for the Update AF Links issue form.

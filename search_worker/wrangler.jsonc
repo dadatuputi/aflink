@@ -27,6 +27,11 @@
         "invocation_logs": false
       }
     },
+    // Submissions that may start a sync, across all senders at one location.
+    // namespace_id must be unique in the Cloudflare account
+    "ratelimits": [
+      { "name": "SUBMISSIONS", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } }
+    ],
     "kv_namespaces": [
     {
       "binding": "LINKS",
