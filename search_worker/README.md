@@ -46,8 +46,9 @@ that the worker's bundle holds the same links.
 ## Deploys
 
 Cloudflare Workers Builds deploys the worker on every push to `master` that
-touches one of its watch paths, running `cd search_worker && npx wrangler
-deploy`. Wrangler first runs the build command in
+touches one of its watch paths. It runs `npm ci` in the repo root, which
+installs the wrangler locked in `package-lock.json` (this directory is an npm
+workspace), then `cd search_worker && npx wrangler deploy`. Wrangler first runs the build command in
 [`wrangler.jsonc`](wrangler.jsonc), `node build-links.js`, which writes
 `src/links.generated.js` (gitignored) from that commit's `src/links/`. So the
 deployed worker carries exactly the links the commit lists: nothing is
@@ -181,8 +182,9 @@ build finish, and run the workflow again. The Registry refuses a version it alre
 ## Development
 
 ```sh
-npm install          # in this directory
-npm run dev          # serves the worker on :8787
+npm ci               # in the repo root; installs the locked wrangler too
+npm run dev          # in this directory; serves the worker on :8787
+npm run check        # bundles the worker without deploying it, as CI does
 npm run deploy       # wrangler deploy (by hand; normally Workers Builds deploys on push to master)
 ```
 
