@@ -1,2075 +1,2441 @@
 {
-  "generated": "2026-12-24T21:37:00.868Z",
+  "generated": "2026-12-24T21:59:40.803Z",
   "daily": [
     {
       "date": "20251224",
       "users": 387,
+      "weekUsers": 11053,
       "pageviews": 1521
     },
     {
       "date": "20251225",
       "users": 219,
+      "weekUsers": 9174,
       "pageviews": 827
     },
     {
       "date": "20251226",
       "users": 417,
+      "weekUsers": 7608,
       "pageviews": 1559
     },
     {
       "date": "20251227",
       "users": 309,
+      "weekUsers": 7533,
       "pageviews": 1399
     },
     {
       "date": "20251228",
       "users": 533,
+      "weekUsers": 7298,
       "pageviews": 2343
     },
     {
       "date": "20251229",
       "users": 1908,
+      "weekUsers": 5061,
       "pageviews": 8642
     },
     {
       "date": "20251230",
       "users": 1569,
+      "weekUsers": 5098,
       "pageviews": 6979
     },
     {
       "date": "20251231",
       "users": 974,
+      "weekUsers": 5627,
       "pageviews": 4442
     },
     {
       "date": "20260101",
       "users": 377,
+      "weekUsers": 5777,
       "pageviews": 1478
     },
     {
       "date": "20260102",
       "users": 711,
+      "weekUsers": 6051,
       "pageviews": 2768
     },
     {
       "date": "20260103",
       "users": 390,
+      "weekUsers": 6149,
       "pageviews": 1637
     },
     {
       "date": "20260104",
       "users": 779,
+      "weekUsers": 6416,
       "pageviews": 3287
     },
     {
       "date": "20260105",
       "users": 3556,
+      "weekUsers": 8022,
       "pageviews": 15938
     },
     {
       "date": "20260106",
       "users": 3353,
+      "weekUsers": 9726,
       "pageviews": 15141
     },
     {
       "date": "20260107",
       "users": 3339,
+      "weekUsers": 11992,
       "pageviews": 13923
     },
     {
       "date": "20260108",
       "users": 3029,
+      "weekUsers": 14564,
       "pageviews": 13060
     },
     {
       "date": "20260109",
       "users": 2505,
+      "weekUsers": 16234,
       "pageviews": 10792
     },
     {
       "date": "20260110",
       "users": 1800,
+      "weekUsers": 17634,
       "pageviews": 7891
     },
     {
       "date": "20260111",
       "users": 1938,
+      "weekUsers": 18783,
       "pageviews": 8472
     },
     {
       "date": "20260112",
       "users": 3306,
+      "weekUsers": 18496,
       "pageviews": 14162
     },
     {
       "date": "20260113",
       "users": 3133,
+      "weekUsers": 18297,
       "pageviews": 13613
     },
     {
       "date": "20260114",
       "users": 3128,
+      "weekUsers": 18011,
       "pageviews": 13169
     },
     {
       "date": "20260115",
       "users": 2983,
+      "weekUsers": 17950,
       "pageviews": 12478
     },
     {
       "date": "20260116",
       "users": 1893,
+      "weekUsers": 17431,
       "pageviews": 8292
     },
     {
       "date": "20260117",
       "users": 448,
+      "weekUsers": 16059,
       "pageviews": 1708
     },
     {
       "date": "20260118",
       "users": 466,
+      "weekUsers": 14661,
       "pageviews": 2172
     },
     {
       "date": "20260119",
       "users": 943,
+      "weekUsers": 12386,
       "pageviews": 4426
     },
     {
       "date": "20260120",
       "users": 3534,
+      "weekUsers": 12839,
       "pageviews": 16100
     },
     {
       "date": "20260121",
       "users": 3555,
+      "weekUsers": 13414,
       "pageviews": 15287
     },
     {
       "date": "20260122",
       "users": 3411,
+      "weekUsers": 13748,
       "pageviews": 15070
     },
     {
       "date": "20260123",
       "users": 2809,
+      "weekUsers": 14718,
       "pageviews": 11577
     },
     {
       "date": "20260124",
       "users": 662,
+      "weekUsers": 14817,
       "pageviews": 2813
     },
     {
       "date": "20260125",
       "users": 848,
+      "weekUsers": 15213,
       "pageviews": 3712
     },
     {
       "date": "20260126",
       "users": 3258,
+      "weekUsers": 17488,
       "pageviews": 13572
     },
     {
       "date": "20260127",
       "users": 3160,
+      "weekUsers": 17064,
       "pageviews": 13209
     },
     {
       "date": "20260128",
       "users": 3156,
+      "weekUsers": 16566,
       "pageviews": 13664
     },
     {
       "date": "20260129",
       "users": 3050,
+      "weekUsers": 16248,
       "pageviews": 12699
     },
     {
       "date": "20260130",
       "users": 2426,
+      "weekUsers": 15940,
       "pageviews": 10576
     },
     {
       "date": "20260131",
       "users": 957,
+      "weekUsers": 16182,
       "pageviews": 4634
     },
     {
       "date": "20260201",
       "users": 1357,
+      "weekUsers": 16657,
       "pageviews": 5977
     },
     {
       "date": "20260202",
       "users": 3105,
+      "weekUsers": 16518,
       "pageviews": 13305
     },
     {
       "date": "20260203",
       "users": 3041,
+      "weekUsers": 16450,
       "pageviews": 13169
     },
     {
       "date": "20260204",
       "users": 2905,
+      "weekUsers": 16259,
       "pageviews": 12247
     },
     {
       "date": "20260205",
       "users": 3072,
+      "weekUsers": 16209,
       "pageviews": 13166
     },
     {
       "date": "20260206",
       "users": 2513,
+      "weekUsers": 16204,
       "pageviews": 10478
     },
     {
       "date": "20260207",
       "users": 1489,
+      "weekUsers": 16705,
       "pageviews": 7056
     },
     {
       "date": "20260208",
       "users": 1345,
+      "weekUsers": 16623,
       "pageviews": 5788
     },
     {
       "date": "20260209",
       "users": 3112,
+      "weekUsers": 16491,
       "pageviews": 13852
     },
     {
       "date": "20260210",
       "users": 3041,
+      "weekUsers": 16661,
       "pageviews": 13298
     },
     {
       "date": "20260211",
       "users": 2436,
+      "weekUsers": 16110,
       "pageviews": 10754
     },
     {
       "date": "20260212",
       "users": 2538,
+      "weekUsers": 15658,
       "pageviews": 10877
     },
     {
       "date": "20260213",
       "users": 1465,
+      "weekUsers": 14764,
       "pageviews": 6091
     },
     {
       "date": "20260214",
       "users": 586,
+      "weekUsers": 13990,
       "pageviews": 2473
     },
     {
       "date": "20260215",
       "users": 687,
+      "weekUsers": 13333,
       "pageviews": 2891
     },
     {
       "date": "20260216",
       "users": 1007,
+      "weekUsers": 11293,
       "pageviews": 4243
     },
     {
       "date": "20260217",
       "users": 3776,
+      "weekUsers": 11979,
       "pageviews": 15554
     },
     {
       "date": "20260218",
       "users": 3906,
+      "weekUsers": 13509,
       "pageviews": 15406
     },
     {
       "date": "20260219",
       "users": 3718,
+      "weekUsers": 14477,
       "pageviews": 15589
     },
     {
       "date": "20260220",
       "users": 2866,
+      "weekUsers": 15799,
       "pageviews": 12296
     },
     {
       "date": "20260221",
       "users": 1003,
+      "weekUsers": 16237,
       "pageviews": 4163
     },
     {
       "date": "20260222",
       "users": 1078,
+      "weekUsers": 16552,
       "pageviews": 4760
     },
     {
       "date": "20260223",
       "users": 3559,
+      "weekUsers": 18949,
       "pageviews": 14690
     },
     {
       "date": "20260224",
       "users": 3375,
+      "weekUsers": 18675,
       "pageviews": 14565
     },
     {
       "date": "20260225",
       "users": 3594,
+      "weekUsers": 18321,
       "pageviews": 15054
     },
     {
       "date": "20260226",
       "users": 2773,
+      "weekUsers": 17307,
       "pageviews": 11924
     },
     {
       "date": "20260227",
       "users": 1966,
+      "weekUsers": 16394,
       "pageviews": 8721
     },
     {
       "date": "20260228",
       "users": 789,
+      "weekUsers": 16163,
       "pageviews": 3254
     },
     {
       "date": "20260301",
       "users": 742,
+      "weekUsers": 15774,
       "pageviews": 3374
     },
     {
       "date": "20260302",
       "users": 2548,
+      "weekUsers": 14946,
       "pageviews": 12188
     },
     {
       "date": "20260303",
       "users": 2966,
+      "weekUsers": 14642,
       "pageviews": 13422
     },
     {
       "date": "20260304",
       "users": 2351,
+      "weekUsers": 13445,
       "pageviews": 11394
     },
     {
       "date": "20260305",
       "users": 3665,
+      "weekUsers": 14415,
       "pageviews": 16033
     },
     {
       "date": "20260306",
       "users": 2808,
+      "weekUsers": 15137,
       "pageviews": 12909
     },
     {
       "date": "20260307",
       "users": 1464,
+      "weekUsers": 15859,
       "pageviews": 7025
     },
     {
       "date": "20260308",
       "users": 1547,
+      "weekUsers": 16608,
       "pageviews": 7601
     },
     {
       "date": "20260309",
       "users": 3378,
+      "weekUsers": 17546,
       "pageviews": 15044
     },
     {
       "date": "20260310",
       "users": 3668,
+      "weekUsers": 18050,
       "pageviews": 15128
     },
     {
       "date": "20260311",
       "users": 3150,
+      "weekUsers": 18849,
       "pageviews": 13343
     },
     {
       "date": "20260312",
       "users": 2817,
+      "weekUsers": 18002,
       "pageviews": 11861
     },
     {
       "date": "20260313",
       "users": 1723,
+      "weekUsers": 16909,
       "pageviews": 8117
     },
     {
       "date": "20260314",
       "users": 755,
+      "weekUsers": 16241,
       "pageviews": 3084
     },
     {
       "date": "20260315",
       "users": 1046,
+      "weekUsers": 15695,
       "pageviews": 4515
     },
     {
       "date": "20260316",
       "users": 3512,
+      "weekUsers": 15927,
       "pageviews": 14657
     },
     {
       "date": "20260317",
       "users": 2990,
+      "weekUsers": 15240,
       "pageviews": 12946
     },
     {
       "date": "20260318",
       "users": 3162,
+      "weekUsers": 15157,
       "pageviews": 13513
     },
     {
       "date": "20260319",
       "users": 3070,
+      "weekUsers": 15443,
       "pageviews": 12516
     },
     {
       "date": "20260320",
       "users": 2555,
+      "weekUsers": 16117,
       "pageviews": 10884
     },
     {
       "date": "20260321",
       "users": 607,
+      "weekUsers": 16040,
       "pageviews": 2417
     },
     {
       "date": "20260322",
       "users": 839,
+      "weekUsers": 15863,
       "pageviews": 3680
     },
     {
       "date": "20260323",
       "users": 3668,
+      "weekUsers": 16063,
       "pageviews": 15827
     },
     {
       "date": "20260324",
       "users": 3372,
+      "weekUsers": 16452,
       "pageviews": 13461
     },
     {
       "date": "20260325",
       "users": 3394,
+      "weekUsers": 16783,
       "pageviews": 14505
     },
     {
       "date": "20260326",
       "users": 3004,
+      "weekUsers": 16733,
       "pageviews": 12166
     },
     {
       "date": "20260327",
       "users": 2231,
+      "weekUsers": 16502,
       "pageviews": 8524
     },
     {
       "date": "20260328",
       "users": 661,
+      "weekUsers": 16552,
       "pageviews": 2904
     },
     {
       "date": "20260329",
       "users": 1101,
+      "weekUsers": 16764,
       "pageviews": 4712
     },
     {
       "date": "20260330",
       "users": 3770,
+      "weekUsers": 16974,
       "pageviews": 15827
     },
     {
       "date": "20260331",
       "users": 4453,
+      "weekUsers": 18034,
       "pageviews": 18742
     },
     {
       "date": "20260401",
       "users": 3934,
+      "weekUsers": 18472,
       "pageviews": 17063
     },
     {
       "date": "20260402",
       "users": 3440,
+      "weekUsers": 18780,
       "pageviews": 15334
     },
     {
       "date": "20260403",
       "users": 2337,
+      "weekUsers": 18879,
       "pageviews": 9806
     },
     {
       "date": "20260404",
       "users": 682,
+      "weekUsers": 18950,
       "pageviews": 2643
     },
     {
       "date": "20260405",
       "users": 823,
+      "weekUsers": 18762,
       "pageviews": 3776
     },
     {
       "date": "20260406",
       "users": 3617,
+      "weekUsers": 18758,
       "pageviews": 15257
     },
     {
       "date": "20260407",
       "users": 3633,
+      "weekUsers": 17744,
       "pageviews": 15241
     },
     {
       "date": "20260408",
       "users": 3396,
+      "weekUsers": 17259,
       "pageviews": 14809
     },
     {
       "date": "20260409",
       "users": 3474,
+      "weekUsers": 17259,
       "pageviews": 15658
     },
     {
       "date": "20260410",
       "users": 2905,
+      "weekUsers": 17820,
       "pageviews": 12284
     },
     {
       "date": "20260411",
       "users": 2008,
+      "weekUsers": 19085,
       "pageviews": 9534
     },
     {
       "date": "20260412",
       "users": 2297,
+      "weekUsers": 20512,
       "pageviews": 10400
     },
     {
       "date": "20260413",
       "users": 4305,
+      "weekUsers": 21269,
       "pageviews": 18620
     },
     {
       "date": "20260414",
       "users": 4293,
+      "weekUsers": 21916,
       "pageviews": 17016
     },
     {
       "date": "20260415",
       "users": 3799,
+      "weekUsers": 22329,
       "pageviews": 15418
     },
     {
       "date": "20260416",
       "users": 3336,
+      "weekUsers": 22206,
       "pageviews": 13187
     },
     {
       "date": "20260417",
       "users": 2848,
+      "weekUsers": 22069,
       "pageviews": 12659
     },
     {
       "date": "20260418",
       "users": 870,
+      "weekUsers": 20879,
       "pageviews": 3701
     },
     {
       "date": "20260419",
       "users": 1165,
+      "weekUsers": 19808,
       "pageviews": 5538
     },
     {
       "date": "20260420",
       "users": 5036,
+      "weekUsers": 20575,
       "pageviews": 22825
     },
     {
       "date": "20260421",
       "users": 5053,
+      "weekUsers": 21381,
       "pageviews": 21713
     },
     {
       "date": "20260422",
       "users": 4315,
+      "weekUsers": 21959,
       "pageviews": 19200
     },
     {
       "date": "20260423",
       "users": 3703,
+      "weekUsers": 22188,
       "pageviews": 16655
     },
     {
       "date": "20260424",
       "users": 2789,
+      "weekUsers": 22069,
       "pageviews": 11990
     },
     {
       "date": "20260425",
       "users": 954,
+      "weekUsers": 22124,
       "pageviews": 4682
     },
     {
       "date": "20260426",
       "users": 1181,
+      "weekUsers": 22012,
       "pageviews": 5591
     },
     {
       "date": "20260427",
       "users": 4646,
+      "weekUsers": 21667,
       "pageviews": 20683
     },
     {
       "date": "20260428",
       "users": 4289,
+      "weekUsers": 20857,
       "pageviews": 18182
     },
     {
       "date": "20260429",
       "users": 4285,
+      "weekUsers": 20899,
       "pageviews": 18828
     },
     {
       "date": "20260430",
       "users": 5968,
+      "weekUsers": 22986,
       "pageviews": 25473
     },
     {
       "date": "20260501",
       "users": 3471,
+      "weekUsers": 23755,
       "pageviews": 15209
     },
     {
       "date": "20260502",
       "users": 2378,
+      "weekUsers": 25130,
       "pageviews": 10706
     },
     {
       "date": "20260503",
       "users": 2877,
+      "weekUsers": 26693,
       "pageviews": 12744
     },
     {
       "date": "20260504",
       "users": 4570,
+      "weekUsers": 26927,
       "pageviews": 20044
     },
     {
       "date": "20260505",
       "users": 4430,
+      "weekUsers": 26950,
       "pageviews": 18550
     },
     {
       "date": "20260506",
       "users": 4369,
+      "weekUsers": 26984,
       "pageviews": 18869
     },
     {
       "date": "20260507",
       "users": 4104,
+      "weekUsers": 25202,
       "pageviews": 18146
     },
     {
       "date": "20260508",
       "users": 2995,
+      "weekUsers": 24648,
       "pageviews": 12871
     },
     {
       "date": "20260509",
       "users": 710,
+      "weekUsers": 22904,
       "pageviews": 3216
     },
     {
       "date": "20260510",
       "users": 1083,
+      "weekUsers": 21062,
       "pageviews": 5007
     },
     {
       "date": "20260511",
       "users": 4510,
+      "weekUsers": 21167,
       "pageviews": 19117
     },
     {
       "date": "20260512",
       "users": 4555,
+      "weekUsers": 21197,
       "pageviews": 20023
     },
     {
       "date": "20260513",
       "users": 4462,
+      "weekUsers": 21618,
       "pageviews": 18050
     },
     {
       "date": "20260514",
       "users": 4157,
+      "weekUsers": 21632,
       "pageviews": 17346
     },
     {
       "date": "20260515",
       "users": 3074,
+      "weekUsers": 21541,
       "pageviews": 13007
     },
     {
       "date": "20260516",
       "users": 963,
+      "weekUsers": 21784,
       "pageviews": 4274
     },
     {
       "date": "20260517",
       "users": 1206,
+      "weekUsers": 21902,
       "pageviews": 5242
     },
     {
       "date": "20260518",
       "users": 4337,
+      "weekUsers": 21861,
       "pageviews": 18366
     },
     {
       "date": "20260519",
       "users": 4466,
+      "weekUsers": 21899,
       "pageviews": 20277
     },
     {
       "date": "20260520",
       "users": 4257,
+      "weekUsers": 21620,
       "pageviews": 18160
     },
     {
       "date": "20260521",
       "users": 3637,
+      "weekUsers": 21011,
       "pageviews": 15656
     },
     {
       "date": "20260522",
       "users": 1440,
+      "weekUsers": 19510,
       "pageviews": 5895
     },
     {
       "date": "20260523",
       "users": 587,
+      "weekUsers": 19172,
       "pageviews": 2518
     },
     {
       "date": "20260524",
       "users": 573,
+      "weekUsers": 18620,
       "pageviews": 2608
     },
     {
       "date": "20260525",
       "users": 1248,
+      "weekUsers": 15643,
       "pageviews": 5501
     },
     {
       "date": "20260526",
       "users": 5231,
+      "weekUsers": 16424,
       "pageviews": 22120
     },
     {
       "date": "20260527",
       "users": 5011,
+      "weekUsers": 17292,
       "pageviews": 21862
     },
     {
       "date": "20260528",
       "users": 4277,
+      "weekUsers": 17880,
       "pageviews": 18386
     },
     {
       "date": "20260529",
       "users": 3478,
+      "weekUsers": 19775,
       "pageviews": 14722
     },
     {
       "date": "20260530",
       "users": 792,
+      "weekUsers": 19918,
       "pageviews": 3376
     },
     {
       "date": "20260531",
       "users": 1239,
+      "weekUsers": 20566,
       "pageviews": 5160
     },
     {
       "date": "20260601",
       "users": 5104,
+      "weekUsers": 24365,
       "pageviews": 22691
     },
     {
       "date": "20260602",
       "users": 4934,
+      "weekUsers": 23809,
       "pageviews": 21871
     },
     {
       "date": "20260603",
       "users": 4521,
+      "weekUsers": 23374,
       "pageviews": 19263
     },
     {
       "date": "20260604",
       "users": 4811,
+      "weekUsers": 23780,
       "pageviews": 21580
     },
     {
       "date": "20260605",
       "users": 3748,
+      "weekUsers": 23991,
       "pageviews": 16322
     },
     {
       "date": "20260606",
       "users": 2820,
+      "weekUsers": 25908,
       "pageviews": 12693
     },
     {
       "date": "20260607",
       "users": 3198,
+      "weekUsers": 27819,
       "pageviews": 14289
     },
     {
       "date": "20260608",
       "users": 5056,
+      "weekUsers": 27900,
       "pageviews": 21916
     },
     {
       "date": "20260609",
       "users": 4828,
+      "weekUsers": 27767,
       "pageviews": 20838
     },
     {
       "date": "20260610",
       "users": 5004,
+      "weekUsers": 28248,
       "pageviews": 22362
     },
     {
       "date": "20260611",
       "users": 4275,
+      "weekUsers": 27521,
       "pageviews": 20541
     },
     {
       "date": "20260612",
       "users": 3241,
+      "weekUsers": 27051,
       "pageviews": 14314
     },
     {
       "date": "20260613",
       "users": 997,
+      "weekUsers": 25341,
       "pageviews": 4464
     },
     {
       "date": "20260614",
       "users": 1197,
+      "weekUsers": 23437,
       "pageviews": 5688
     },
     {
       "date": "20260615",
       "users": 4757,
+      "weekUsers": 23190,
       "pageviews": 21541
     },
     {
       "date": "20260616",
       "users": 4725,
+      "weekUsers": 23381,
       "pageviews": 21702
     },
     {
       "date": "20260617",
       "users": 4264,
+      "weekUsers": 22718,
       "pageviews": 19196
     },
     {
       "date": "20260618",
       "users": 3262,
+      "weekUsers": 21410,
       "pageviews": 14130
     },
     {
       "date": "20260619",
       "users": 888,
+      "weekUsers": 19211,
       "pageviews": 4144
     },
     {
       "date": "20260620",
       "users": 617,
+      "weekUsers": 18775,
       "pageviews": 2289
     },
     {
       "date": "20260621",
       "users": 959,
+      "weekUsers": 18595,
       "pageviews": 4086
     },
     {
       "date": "20260622",
       "users": 3821,
+      "weekUsers": 17607,
       "pageviews": 17145
     },
     {
       "date": "20260623",
       "users": 4611,
+      "weekUsers": 17615,
       "pageviews": 19633
     },
     {
       "date": "20260624",
       "users": 4491,
+      "weekUsers": 17852,
       "pageviews": 20089
     },
     {
       "date": "20260625",
       "users": 4503,
+      "weekUsers": 19097,
       "pageviews": 20848
     },
     {
       "date": "20260626",
       "users": 3268,
+      "weekUsers": 21393,
       "pageviews": 14353
     },
     {
       "date": "20260627",
       "users": 777,
+      "weekUsers": 21458,
       "pageviews": 3995
     },
     {
       "date": "20260628",
       "users": 1198,
+      "weekUsers": 21699,
       "pageviews": 5258
     },
     {
       "date": "20260629",
       "users": 4947,
+      "weekUsers": 22913,
       "pageviews": 21666
     },
     {
       "date": "20260630",
       "users": 4614,
+      "weekUsers": 22907,
       "pageviews": 19472
     },
     {
       "date": "20260701",
       "users": 4212,
+      "weekUsers": 22542,
       "pageviews": 18134
     },
     {
       "date": "20260702",
       "users": 2941,
+      "weekUsers": 20880,
       "pageviews": 12704
     },
     {
       "date": "20260703",
       "users": 764,
+      "weekUsers": 18608,
       "pageviews": 3327
     },
     {
       "date": "20260704",
       "users": 461,
+      "weekUsers": 18303,
       "pageviews": 2041
     },
     {
       "date": "20260705",
       "users": 667,
+      "weekUsers": 17810,
       "pageviews": 2946
     },
     {
       "date": "20260706",
       "users": 2626,
+      "weekUsers": 15671,
       "pageviews": 11017
     },
     {
       "date": "20260707",
       "users": 5246,
+      "weekUsers": 16355,
       "pageviews": 23347
     },
     {
       "date": "20260708",
       "users": 5251,
+      "weekUsers": 17362,
       "pageviews": 24135
     },
     {
       "date": "20260709",
       "users": 4916,
+      "weekUsers": 19094,
       "pageviews": 21316
     },
     {
       "date": "20260710",
       "users": 3861,
+      "weekUsers": 22133,
       "pageviews": 16507
     },
     {
       "date": "20260711",
       "users": 1340,
+      "weekUsers": 22964,
       "pageviews": 5812
     },
     {
       "date": "20260712",
       "users": 1677,
+      "weekUsers": 23961,
       "pageviews": 7765
     },
     {
       "date": "20260713",
       "users": 5353,
+      "weekUsers": 26517,
       "pageviews": 24047
     },
     {
       "date": "20260714",
       "users": 5165,
+      "weekUsers": 26389,
       "pageviews": 23009
     },
     {
       "date": "20260715",
       "users": 4842,
+      "weekUsers": 25859,
       "pageviews": 21608
     },
     {
       "date": "20260716",
       "users": 4631,
+      "weekUsers": 25443,
       "pageviews": 19974
     },
     {
       "date": "20260717",
       "users": 3540,
+      "weekUsers": 25127,
       "pageviews": 15452
     },
     {
       "date": "20260718",
       "users": 863,
+      "weekUsers": 24780,
       "pageviews": 3431
     },
     {
       "date": "20260719",
       "users": 1283,
+      "weekUsers": 24365,
       "pageviews": 5328
     },
     {
       "date": "20260720",
       "users": 5347,
+      "weekUsers": 24539,
       "pageviews": 23376
     },
     {
       "date": "20260721",
       "users": 5382,
+      "weekUsers": 24760,
       "pageviews": 23819
     },
     {
       "date": "20260722",
       "users": 5165,
+      "weekUsers": 25376,
       "pageviews": 23589
     },
     {
       "date": "20260723",
       "users": 5013,
+      "weekUsers": 25925,
       "pageviews": 22023
     },
     {
       "date": "20260724",
       "users": 3993,
+      "weekUsers": 26120,
       "pageviews": 17514
     },
     {
       "date": "20260725",
       "users": 979,
+      "weekUsers": 26232,
       "pageviews": 4056
     },
     {
       "date": "20260726",
       "users": 1767,
+      "weekUsers": 26659,
       "pageviews": 7576
     },
     {
       "date": "20260727",
       "users": 6256,
+      "weekUsers": 27678,
       "pageviews": 27548
     },
     {
       "date": "20260728",
       "users": 5650,
+      "weekUsers": 27762,
       "pageviews": 24917
     },
     {
       "date": "20260729",
       "users": 4888,
+      "weekUsers": 27588,
       "pageviews": 21687
     },
     {
       "date": "20260730",
       "users": 4936,
+      "weekUsers": 27593,
       "pageviews": 21766
     },
     {
       "date": "20260731",
       "users": 3849,
+      "weekUsers": 27351,
       "pageviews": 17040
     },
     {
       "date": "20260801",
       "users": 2424,
+      "weekUsers": 28834,
       "pageviews": 11051
     },
     {
       "date": "20260802",
       "users": 2595,
+      "weekUsers": 29737,
       "pageviews": 11690
     },
     {
       "date": "20260803",
       "users": 5368,
+      "weekUsers": 29093,
       "pageviews": 24586
     },
     {
       "date": "20260804",
       "users": 4927,
+      "weekUsers": 28194,
       "pageviews": 22597
     },
     {
       "date": "20260805",
       "users": 4342,
+      "weekUsers": 27757,
       "pageviews": 18651
     },
     {
       "date": "20260806",
       "users": 4546,
+      "weekUsers": 27388,
       "pageviews": 20491
     },
     {
       "date": "20260807",
       "users": 3299,
+      "weekUsers": 26951,
       "pageviews": 14392
     },
     {
       "date": "20260808",
       "users": 905,
+      "weekUsers": 25467,
       "pageviews": 3824
     },
     {
       "date": "20260809",
       "users": 1298,
+      "weekUsers": 24105,
       "pageviews": 5799
     },
     {
       "date": "20260810",
       "users": 4486,
+      "weekUsers": 23468,
       "pageviews": 20521
     },
     {
       "date": "20260811",
       "users": 4333,
+      "weekUsers": 22857,
       "pageviews": 20063
     },
     {
       "date": "20260812",
       "users": 4166,
+      "weekUsers": 22637,
       "pageviews": 18598
     },
     {
       "date": "20260813",
       "users": 4569,
+      "weekUsers": 22578,
       "pageviews": 21394
     },
     {
       "date": "20260814",
       "users": 3178,
+      "weekUsers": 22525,
       "pageviews": 14924
     },
     {
       "date": "20260815",
       "users": 764,
+      "weekUsers": 22390,
       "pageviews": 3081
     },
     {
       "date": "20260816",
       "users": 956,
+      "weekUsers": 21942,
       "pageviews": 4327
     },
     {
       "date": "20260817",
       "users": 5072,
+      "weekUsers": 22272,
       "pageviews": 22839
     },
     {
       "date": "20260818",
       "users": 4406,
+      "weekUsers": 22473,
       "pageviews": 20786
     },
     {
       "date": "20260819",
       "users": 4157,
+      "weekUsers": 22536,
       "pageviews": 18875
     },
     {
       "date": "20260820",
       "users": 3606,
+      "weekUsers": 21550,
       "pageviews": 16181
     },
     {
       "date": "20260821",
       "users": 2829,
+      "weekUsers": 21192,
       "pageviews": 12477
     },
     {
       "date": "20260822",
       "users": 536,
+      "weekUsers": 20968,
       "pageviews": 2548
     },
     {
       "date": "20260823",
       "users": 947,
+      "weekUsers": 20943,
       "pageviews": 4412
     },
     {
       "date": "20260824",
       "users": 4019,
+      "weekUsers": 19922,
       "pageviews": 18658
     },
     {
       "date": "20260825",
       "users": 4113,
+      "weekUsers": 19622,
       "pageviews": 17823
     },
     {
       "date": "20260826",
       "users": 4077,
+      "weekUsers": 19632,
       "pageviews": 17146
     },
     {
       "date": "20260827",
       "users": 3747,
+      "weekUsers": 19674,
       "pageviews": 16097
     },
     {
       "date": "20260828",
       "users": 2926,
+      "weekUsers": 19647,
       "pageviews": 13183
     },
     {
       "date": "20260829",
       "users": 643,
+      "weekUsers": 19782,
       "pageviews": 2631
     },
     {
       "date": "20260830",
       "users": 998,
+      "weekUsers": 19845,
       "pageviews": 4176
     },
     {
       "date": "20260831",
       "users": 4673,
+      "weekUsers": 20545,
       "pageviews": 21650
     },
     {
       "date": "20260901",
       "users": 4449,
+      "weekUsers": 20786,
       "pageviews": 19767
     },
     {
       "date": "20260902",
       "users": 3948,
+      "weekUsers": 20602,
       "pageviews": 17769
     },
     {
       "date": "20260903",
       "users": 3289,
+      "weekUsers": 20197,
       "pageviews": 14626
     },
     {
       "date": "20260904",
       "users": 1277,
+      "weekUsers": 18609,
       "pageviews": 5368
     },
     {
       "date": "20260905",
       "users": 498,
+      "weekUsers": 18465,
       "pageviews": 2116
     },
     {
       "date": "20260906",
       "users": 537,
+      "weekUsers": 18003,
       "pageviews": 2123
     },
     {
       "date": "20260907",
       "users": 976,
+      "weekUsers": 14385,
       "pageviews": 4694
     },
     {
       "date": "20260908",
       "users": 4442,
+      "weekUsers": 14319,
       "pageviews": 20101
     },
     {
       "date": "20260909",
       "users": 3990,
+      "weekUsers": 14553,
       "pageviews": 18558
     },
     {
       "date": "20260910",
       "users": 3871,
+      "weekUsers": 15120,
       "pageviews": 17437
     },
     {
       "date": "20260911",
       "users": 3436,
+      "weekUsers": 17188,
       "pageviews": 16752
     },
     {
       "date": "20260912",
       "users": 2203,
+      "weekUsers": 18888,
       "pageviews": 11348
     },
     {
       "date": "20260913",
       "users": 2490,
+      "weekUsers": 20812,
       "pageviews": 11470
     },
     {
       "date": "20260914",
       "users": 4205,
+      "weekUsers": 24093,
       "pageviews": 19599
     },
     {
       "date": "20260915",
       "users": 4243,
+      "weekUsers": 23941,
       "pageviews": 19331
     },
     {
       "date": "20260916",
       "users": 3862,
+      "weekUsers": 23750,
       "pageviews": 16956
     },
     {
       "date": "20260917",
       "users": 3791,
+      "weekUsers": 23529,
       "pageviews": 16296
     },
     {
       "date": "20260918",
       "users": 2762,
+      "weekUsers": 22687,
       "pageviews": 12306
     },
     {
       "date": "20260919",
       "users": 582,
+      "weekUsers": 21134,
       "pageviews": 2542
     },
     {
       "date": "20260920",
       "users": 961,
+      "weekUsers": 19612,
       "pageviews": 4512
     },
     {
       "date": "20260921",
       "users": 3884,
+      "weekUsers": 19502,
       "pageviews": 18899
     },
     {
       "date": "20260922",
       "users": 3812,
+      "weekUsers": 19296,
       "pageviews": 15858
     },
     {
       "date": "20260923",
       "users": 4020,
+      "weekUsers": 19448,
       "pageviews": 15658
     },
     {
       "date": "20260924",
       "users": 3572,
+      "weekUsers": 19175,
       "pageviews": 14080
     },
     {
       "date": "20260925",
       "users": 2859,
+      "weekUsers": 19165,
       "pageviews": 10569
     },
     {
       "date": "20260926",
       "users": 513,
+      "weekUsers": 19000,
       "pageviews": 1949
     },
     {
       "date": "20260927",
       "users": 997,
+      "weekUsers": 19061,
       "pageviews": 3840
     },
     {
       "date": "20260928",
       "users": 4680,
+      "weekUsers": 19786,
       "pageviews": 18491
     },
     {
       "date": "20260929",
       "users": 4202,
+      "weekUsers": 20065,
       "pageviews": 16331
     },
     {
       "date": "20260930",
       "users": 4435,
+      "weekUsers": 20454,
       "pageviews": 17793
     },
     {
       "date": "20261001",
       "users": 4356,
+      "weekUsers": 21294,
       "pageviews": 17733
     },
     {
       "date": "20261002",
       "users": 3215,
+      "weekUsers": 21389,
       "pageviews": 12445
     },
     {
       "date": "20261003",
       "users": 1031,
+      "weekUsers": 21934,
       "pageviews": 4200
     },
     {
       "date": "20261004",
       "users": 1416,
+      "weekUsers": 22477,
       "pageviews": 5809
     },
     {
       "date": "20261005",
       "users": 4128,
+      "weekUsers": 21905,
       "pageviews": 16351
     },
     {
       "date": "20261006",
       "users": 4203,
+      "weekUsers": 22011,
       "pageviews": 15917
     },
     {
       "date": "20261007",
       "users": 3690,
+      "weekUsers": 21619,
       "pageviews": 14739
     },
     {
       "date": "20261008",
       "users": 3226,
+      "weekUsers": 20406,
       "pageviews": 12575
     },
     {
       "date": "20261009",
       "users": 1673,
+      "weekUsers": 18882,
       "pageviews": 6652
     },
     {
       "date": "20261010",
       "users": 593,
+      "weekUsers": 18433,
       "pageviews": 2180
     },
     {
       "date": "20261011",
       "users": 535,
+      "weekUsers": 17508,
       "pageviews": 2248
     },
     {
       "date": "20261012",
       "users": 975,
+      "weekUsers": 14509,
       "pageviews": 4104
     },
     {
       "date": "20261013",
       "users": 3816,
+      "weekUsers": 14105,
       "pageviews": 15142
     },
     {
       "date": "20261014",
       "users": 4800,
+      "weekUsers": 15156,
       "pageviews": 19478
     },
     {
       "date": "20261015",
       "users": 4324,
+      "weekUsers": 16093,
       "pageviews": 16879
     },
     {
       "date": "20261016",
       "users": 3218,
+      "weekUsers": 17623,
       "pageviews": 12718
     },
     {
       "date": "20261017",
       "users": 1121,
+      "weekUsers": 18111,
       "pageviews": 4949
     },
     {
       "date": "20261018",
       "users": 1330,
+      "weekUsers": 18963,
       "pageviews": 5611
     },
     {
       "date": "20261019",
       "users": 4323,
+      "weekUsers": 22253,
       "pageviews": 17378
     },
     {
       "date": "20261020",
       "users": 3940,
+      "weekUsers": 22349,
       "pageviews": 15559
     },
     {
       "date": "20261021",
       "users": 3946,
+      "weekUsers": 21587,
       "pageviews": 15778
     },
     {
       "date": "20261022",
       "users": 3410,
+      "weekUsers": 20660,
       "pageviews": 13626
     },
     {
       "date": "20261023",
       "users": 2446,
+      "weekUsers": 19815,
       "pageviews": 9987
     },
     {
       "date": "20261024",
       "users": 834,
+      "weekUsers": 19619,
       "pageviews": 4223
     },
     {
       "date": "20261025",
       "users": 984,
+      "weekUsers": 19185,
       "pageviews": 4183
     },
     {
       "date": "20261026",
       "users": 3624,
+      "weekUsers": 18480,
       "pageviews": 15624
     },
     {
       "date": "20261027",
       "users": 3929,
+      "weekUsers": 18473,
       "pageviews": 16186
     },
     {
       "date": "20261028",
       "users": 3488,
+      "weekUsers": 17920,
       "pageviews": 15246
     },
     {
       "date": "20261029",
       "users": 3563,
+      "weekUsers": 18068,
       "pageviews": 15171
     },
     {
       "date": "20261030",
       "users": 2732,
+      "weekUsers": 18304,
       "pageviews": 11867
     },
     {
       "date": "20261031",
       "users": 744,
+      "weekUsers": 18193,
       "pageviews": 3277
     },
     {
       "date": "20261101",
       "users": 969,
+      "weekUsers": 18265,
       "pageviews": 4138
     },
     {
       "date": "20261102",
       "users": 3470,
+      "weekUsers": 18011,
       "pageviews": 15654
     },
     {
       "date": "20261103",
       "users": 3103,
+      "weekUsers": 17326,
       "pageviews": 14052
     },
     {
       "date": "20261104",
       "users": 3428,
+      "weekUsers": 17190,
       "pageviews": 15651
     },
     {
       "date": "20261105",
       "users": 3139,
+      "weekUsers": 16846,
       "pageviews": 14784
     },
     {
       "date": "20261106",
       "users": 2906,
+      "weekUsers": 17023,
       "pageviews": 14656
     },
     {
       "date": "20261107",
       "users": 1741,
+      "weekUsers": 18017,
       "pageviews": 9040
     },
     {
       "date": "20261108",
       "users": 1987,
+      "weekUsers": 19033,
       "pageviews": 9368
     },
     {
       "date": "20261109",
       "users": 3473,
+      "weekUsers": 19004,
       "pageviews": 16617
     },
     {
       "date": "20261110",
       "users": 2515,
+      "weekUsers": 18433,
       "pageviews": 12354
     },
     {
       "date": "20261111",
       "users": 850,
+      "weekUsers": 16048,
       "pageviews": 3679
     },
     {
       "date": "20261112",
       "users": 2713,
+      "weekUsers": 15674,
       "pageviews": 12656
     },
     {
       "date": "20261113",
       "users": 2113,
+      "weekUsers": 15062,
       "pageviews": 10028
     },
     {
       "date": "20261114",
       "users": 623,
+      "weekUsers": 13933,
       "pageviews": 2903
     },
     {
       "date": "20261115",
       "users": 927,
+      "weekUsers": 12883,
       "pageviews": 4400
     },
     {
       "date": "20261116",
       "users": 3137,
+      "weekUsers": 12570,
       "pageviews": 14410
     },
     {
       "date": "20261117",
       "users": 2828,
+      "weekUsers": 12822,
       "pageviews": 12672
     },
     {
       "date": "20261118",
       "users": 2643,
+      "weekUsers": 14425,
       "pageviews": 11451
     },
     {
       "date": "20261119",
       "users": 2601,
+      "weekUsers": 14346,
       "pageviews": 10896
     },
     {
       "date": "20261120",
       "users": 2290,
+      "weekUsers": 14536,
       "pageviews": 10837
     },
     {
       "date": "20261121",
       "users": 455,
+      "weekUsers": 14386,
       "pageviews": 1798
     },
     {
       "date": "20261122",
       "users": 778,
+      "weekUsers": 14300,
       "pageviews": 3467
     },
     {
       "date": "20261123",
       "users": 3434,
+      "weekUsers": 14634,
       "pageviews": 15237
     },
     {
       "date": "20261124",
       "users": 3140,
+      "weekUsers": 14759,
       "pageviews": 13913
     },
     {
       "date": "20261125",
       "users": 1883,
+      "weekUsers": 14055,
       "pageviews": 7758
     },
     {
       "date": "20261126",
       "users": 354,
+      "weekUsers": 11959,
       "pageviews": 1597
     },
     {
       "date": "20261127",
       "users": 559,
+      "weekUsers": 10204,
       "pageviews": 2714
     },
     {
       "date": "20261128",
       "users": 442,
+      "weekUsers": 10156,
       "pageviews": 1969
     },
     {
       "date": "20261129",
       "users": 801,
+      "weekUsers": 10184,
       "pageviews": 3505
     },
     {
       "date": "20261130",
       "users": 3478,
+      "weekUsers": 10326,
       "pageviews": 16706
     },
     {
       "date": "20261201",
       "users": 3357,
+      "weekUsers": 10572,
       "pageviews": 15606
     },
     {
       "date": "20261202",
       "users": 3027,
+      "weekUsers": 11622,
       "pageviews": 14406
     },
     {
       "date": "20261203",
       "users": 3167,
+      "weekUsers": 14364,
       "pageviews": 14584
     },
     {
       "date": "20261204",
       "users": 2794,
+      "weekUsers": 16481,
       "pageviews": 13271
     },
     {
       "date": "20261205",
       "users": 1550,
+      "weekUsers": 17588,
       "pageviews": 8685
     },
     {
       "date": "20261206",
       "users": 1707,
+      "weekUsers": 18545,
       "pageviews": 8605
     },
     {
       "date": "20261207",
       "users": 3110,
+      "weekUsers": 18085,
       "pageviews": 14167
     },
     {
       "date": "20261208",
       "users": 2963,
+      "weekUsers": 17701,
       "pageviews": 13284
     },
     {
       "date": "20261209",
       "users": 3010,
+      "weekUsers": 17831,
       "pageviews": 13190
     },
     {
       "date": "20261210",
       "users": 2618,
+      "weekUsers": 17419,
       "pageviews": 12604
     },
     {
       "date": "20261211",
       "users": 2102,
+      "weekUsers": 16674,
       "pageviews": 9840
     },
     {
       "date": "20261212",
       "users": 486,
+      "weekUsers": 15582,
       "pageviews": 2201
     },
     {
       "date": "20261213",
       "users": 660,
+      "weekUsers": 14491,
       "pageviews": 2882
     },
     {
       "date": "20261214",
       "users": 2885,
+      "weekUsers": 14281,
       "pageviews": 13889
     },
     {
       "date": "20261215",
       "users": 3120,
+      "weekUsers": 14326,
       "pageviews": 14335
     },
     {
       "date": "20261216",
       "users": 2900,
+      "weekUsers": 14106,
       "pageviews": 13627
     },
     {
       "date": "20261217",
       "users": 2599,
+      "weekUsers": 14026,
       "pageviews": 11742
     },
     {
       "date": "20261218",
       "users": 1846,
+      "weekUsers": 13935,
       "pageviews": 8234
     },
     {
       "date": "20261219",
       "users": 382,
+      "weekUsers": 13868,
       "pageviews": 1582
     },
     {
       "date": "20261220",
       "users": 482,
+      "weekUsers": 13683,
       "pageviews": 1836
     },
     {
       "date": "20261221",
       "users": 2335,
+      "weekUsers": 13100,
       "pageviews": 9939
     },
     {
       "date": "20261222",
       "users": 1931,
+      "weekUsers": 11989,
       "pageviews": 8210
     },
     {
       "date": "20261223",
       "users": 1351,
+      "weekUsers": 10608,
       "pageviews": 5463
     },
     {
       "date": "20261224",
-      "users": 66,
-      "pageviews": 92
+      "users": 74,
+      "weekUsers": 8137,
+      "pageviews": 104
     }
   ],
   "ranges": {
     "30": {
       "totals": {
-        "users": 57965,
-        "pageviews": 266523,
-        "linkClicks": 30668
+        "uniqueUsers": 54168,
+        "pageviews": 266535,
+        "linkClicks": 29129
       },
       "topLinks": [
         {
           "title": "My IMR / ASIMS - Medical Readiness",
           "category": "HEALTH SERVICES",
-          "clicks": 4699
+          "clicks": 4498
         },
         {
           "title": "TBA 2.0",
           "category": "AF PORTAL QUICK LINKS",
-          "clicks": 4389
+          "clicks": 4108
         },
         {
           "title": "Office 365 Webmail / OWA / E-mail",
           "category": "AIR FORCE INFORMATION",
-          "clicks": 1917
+          "clicks": 1838
         },
         {
           "title": "vMPF (Virtual Military Personnel Flight)",
           "category": "PERSONNEL",
-          "clicks": 1255
-        },
-        {
-          "title": "DOTS (DoDIIS One-Way Transfer Service) Web Transfer Portal",
-          "category": "COMMUNICATIONS / INFORMATION",
-          "clicks": 1095
+          "clicks": 1183
         },
         {
           "title": "AROWS (Air National Guard Reserve Order Writing System)",
           "category": "PERSONNEL",
-          "clicks": 1091
+          "clicks": 1052
+        },
+        {
+          "title": "DOTS (DoDIIS One-Way Transfer Service) Web Transfer Portal",
+          "category": "COMMUNICATIONS / INFORMATION",
+          "clicks": 1050
         },
         {
           "title": "AROWS-R (AF Reserve Order Writing System)",
           "category": "FINANCIAL MANAGEMENT",
-          "clicks": 934
+          "clicks": 900
         },
         {
           "title": "ATAAPS (Automated Time Attendance and Production System)",
           "category": "FINANCIAL MANAGEMENT",
-          "clicks": 911
+          "clicks": 830
         },
         {
           "title": "Training Business Area (TBA) 2.0",
           "category": "OTHER",
-          "clicks": 837
+          "clicks": 766
         },
         {
           "title": "Air Force Forces Generation Connect (AFFORGEN Connect)",
           "category": "PERSONNEL",
-          "clicks": 709
+          "clicks": 665
         },
         {
           "title": "DAF365 Service Portal (Unclassified Office 365 / Outlook / Teams / OneDrive",
           "category": "OTHER",
-          "clicks": 648
+          "clicks": 619
         },
         {
           "title": "MICT (Management Internal Control Toolset)",
           "category": "PERSONNEL",
-          "clicks": 554
+          "clicks": 497
         },
         {
           "title": "Military Personnel Data System (MilPDS)",
           "category": "PERSONNEL",
-          "clicks": 519
+          "clicks": 496
         },
         {
           "title": "myFSS (My Force Support Squadron)",
           "category": "AIR FORCE INFORMATION",
-          "clicks": 427
+          "clicks": 414
         },
         {
           "title": "myFitness (myFSS)",
           "category": "PERSONNEL",
-          "clicks": 406
+          "clicks": 391
         },
         {
           "title": "myLearning (Computer Based Training / CBTs / ADLS)",
           "category": "EDUCATION TRAINING/ FORCE DEVELOPMENT",
-          "clicks": 396
+          "clicks": 367
         },
         {
           "title": "myPay | Leave and Earnings Statements (LES)",
           "category": "FINANCIAL MANAGEMENT",
-          "clicks": 368
+          "clicks": 354
         },
         {
           "title": "LeaveWeb Direct Link",
           "category": "FINANCIAL MANAGEMENT",
-          "clicks": 346
+          "clicks": 334
         },
         {
           "title": "Air Force Portal",
           "category": "OTHER",
-          "clicks": 336
-        },
-        {
-          "title": "vPSC (virtual Personnel Services Center) (formerly PRDA)",
-          "category": "PERSONNEL",
-          "clicks": 323
+          "clicks": 322
         },
         {
           "title": "DAF e-Learning (DAFeL)",
           "category": "TRAINING",
-          "clicks": 321
+          "clicks": 307
         },
         {
           "title": "myEval (Evaluation Management)",
           "category": "PERSONNEL",
-          "clicks": 309
+          "clicks": 306
+        },
+        {
+          "title": "vPSC (virtual Personnel Services Center) (formerly PRDA)",
+          "category": "PERSONNEL",
+          "clicks": 306
         },
         {
           "title": "DTS (Defense Travel System)",
           "category": "TRANSPORTATION",
-          "clicks": 293
-        },
-        {
-          "title": "AMS (Assignment Management System)",
-          "category": "PERSONNEL",
-          "clicks": 259
+          "clicks": 277
         },
         {
           "title": "AROWS-R (AF Reserve Order Writing System)",
           "category": "PERSONNEL AND CAREER",
-          "clicks": 248
+          "clicks": 247
+        },
+        {
+          "title": "AMS (Assignment Management System)",
+          "category": "PERSONNEL",
+          "clicks": 238
         }
       ],
       "categories": [
         {
           "category": "PERSONNEL",
-          "clicks": 7142
+          "clicks": 6784
         },
         {
           "category": "HEALTH SERVICES",
-          "clicks": 5332
+          "clicks": 5115
         },
         {
           "category": "AF PORTAL QUICK LINKS",
-          "clicks": 4444
+          "clicks": 4160
         },
         {
           "category": "OTHER",
-          "clicks": 2824
+          "clicks": 2663
         },
         {
           "category": "FINANCIAL MANAGEMENT",
-          "clicks": 2740
+          "clicks": 2591
         },
         {
           "category": "AIR FORCE INFORMATION",
-          "clicks": 2676
+          "clicks": 2559
         },
         {
           "category": "COMMUNICATIONS / INFORMATION",
-          "clicks": 1382
+          "clicks": 1319
         },
         {
           "category": "TRAINING",
-          "clicks": 743
+          "clicks": 704
         },
         {
           "category": "EDUCATION TRAINING/ FORCE DEVELOPMENT",
-          "clicks": 706
+          "clicks": 662
         },
         {
           "category": "MAINTENANCE",
-          "clicks": 463
+          "clicks": 451
         },
         {
           "category": "PERSONNEL AND CAREER",
-          "clicks": 325
+          "clicks": 322
         },
         {
           "category": "TRANSPORTATION",
-          "clicks": 298
-        },
-        {
-          "category": "FINANCE & TRAVEL",
-          "clicks": 253
+          "clicks": 282
         },
         {
           "category": "LOGISTICS READINESS",
-          "clicks": 249
+          "clicks": 244
+        },
+        {
+          "category": "FINANCE & TRAVEL",
+          "clicks": 237
         },
         {
           "category": "ACQUISITION",
-          "clicks": 183
+          "clicks": 172
         },
         {
           "category": "GENERAL",
-          "clicks": 171
+          "clicks": 161
         },
         {
           "category": "MANPOWER",
-          "clicks": 143
+          "clicks": 135
         },
         {
           "category": "CIVIL ENGINEER",
-          "clicks": 134
+          "clicks": 131
         },
         {
           "category": "SAFETY",
-          "clicks": 120
+          "clicks": 111
         },
         {
           "category": "FITNESS & HEALTH",
-          "clicks": 77
+          "clicks": 74
         },
         {
           "category": "PUBLICATIONS & NEWS",
-          "clicks": 64
-        },
-        {
-          "category": "OPERATIONS",
-          "clicks": 46
+          "clicks": 60
         },
         {
           "category": "DEPARTMENT OF DEFENSE",
           "clicks": 45
         },
         {
+          "category": "OPERATIONS",
+          "clicks": 44
+        },
+        {
           "category": "LOGISTICS, INSTALLATIONS & MISSION SUPPORT",
-          "clicks": 36
+          "clicks": 35
         },
         {
           "category": "SECURITY FORCES",
-          "clicks": 23
+          "clicks": 22
         },
         {
           "category": "UNOFFICIAL",
-          "clicks": 13
+          "clicks": 12
         },
         {
           "category": "PUBLIC AFFAIRS",
@@ -2077,7 +2443,7 @@
         },
         {
           "category": "MUNITIONS",
-          "clicks": 9
+          "clicks": 8
         },
         {
           "category": "PERFORMANCE REPORTS & FEEDBACK",
@@ -2085,15 +2451,15 @@
         },
         {
           "category": "CONTRACTING",
-          "clicks": 6
+          "clicks": 5
         }
       ]
     },
     "90": {
       "totals": {
-        "users": 213668,
-        "pageviews": 927423,
-        "linkClicks": 104837
+        "uniqueUsers": 194620,
+        "pageviews": 927435,
+        "linkClicks": 103538
       },
       "topLinks": [
         {
@@ -2109,22 +2475,22 @@
         {
           "title": "Office 365 Webmail / OWA / E-mail",
           "category": "AIR FORCE INFORMATION",
-          "clicks": 6046
+          "clicks": 5993
         },
         {
           "title": "My IMR / ASIMS - Medical Readiness",
           "category": "FITNESS & HEALTH",
-          "clicks": 4763
+          "clicks": 4548
         },
         {
           "title": "MICT (Management Internal Control Toolset)",
           "category": "AIR FORCE INFORMATION",
-          "clicks": 3865
+          "clicks": 3809
         },
         {
           "title": "Training Business Area (TBA) 2.0 (.mil only)",
           "category": "OTHER",
-          "clicks": 3837
+          "clicks": 3681
         },
         {
           "title": "vMPF (Virtual Military Personnel Flight)",
@@ -2134,27 +2500,27 @@
         {
           "title": "vMPF (Virtual Military Personnel Flight)",
           "category": "PERSONNEL AND CAREER",
-          "clicks": 2719
+          "clicks": 2662
         },
         {
           "title": "DOTS (DoDIIS One-Way Transfer Service) - (use email cert)",
           "category": "DEPARTMENT OF DEFENSE",
-          "clicks": 2650
+          "clicks": 2553
         },
         {
           "title": "Air Force Forces Generation Connect (AFFORGEN Connect)",
           "category": "AIR FORCE INFORMATION",
-          "clicks": 2459
-        },
-        {
-          "title": "AROWS (Air National Guard Reserve Order Writing System)",
-          "category": "PERSONNEL AND CAREER",
-          "clicks": 2266
+          "clicks": 2376
         },
         {
           "title": "DOTS (DoDIIS One-Way Transfer Service) Web Transfer Portal",
           "category": "COMMUNICATIONS / INFORMATION",
           "clicks": 2212
+        },
+        {
+          "title": "AROWS (Air National Guard Reserve Order Writing System)",
+          "category": "PERSONNEL AND CAREER",
+          "clicks": 2188
         },
         {
           "title": "AROWS (Air National Guard Reserve Order Writing System)",
@@ -2169,17 +2535,17 @@
         {
           "title": "myLearning (Computer Based Training / CBTs / ADLS)",
           "category": "EDUCATION TRAINING/ FORCE DEVELOPMENT",
-          "clicks": 1935
+          "clicks": 1908
         },
         {
           "title": "myFSS (My Force Support Squadron)",
           "category": "AIR FORCE INFORMATION",
-          "clicks": 1710
+          "clicks": 1680
         },
         {
           "title": "DAF365 Service Portal (Unclassified Office 365 / Outlook / Teams / OneDrive",
           "category": "OTHER",
-          "clicks": 1690
+          "clicks": 1668
         },
         {
           "title": "Air Force Forces Generation Connect (AFFORGEN Connect)",
@@ -2189,7 +2555,7 @@
         {
           "title": "AROWS-R (AF Reserve Order Writing System)",
           "category": "PERSONNEL AND CAREER",
-          "clicks": 1601
+          "clicks": 1569
         },
         {
           "title": "ATAAPS (Automated Time Attendance and Production System)",
@@ -2199,12 +2565,7 @@
         {
           "title": "Okta Portal (USAF Apps, e.g. PRDA, AMS, MyVector, etc.",
           "category": "OTHER",
-          "clicks": 1358
-        },
-        {
-          "title": "IGEMS - Inspector General Evaluation Management",
-          "category": "AIR FORCE INFORMATION",
-          "clicks": 1082
+          "clicks": 1324
         },
         {
           "title": "Training Business Area (TBA) 2.0",
@@ -2212,20 +2573,25 @@
           "clicks": 1077
         },
         {
+          "title": "IGEMS - Inspector General Evaluation Management",
+          "category": "AIR FORCE INFORMATION",
+          "clicks": 1066
+        },
+        {
           "title": "Air Force Portal",
           "category": "OTHER",
-          "clicks": 1058
+          "clicks": 1051
         },
         {
           "title": "Military Personnel Data System (MilPDS)",
-          "category": "AIR FORCE INFORMATION",
-          "clicks": 1015
+          "category": "PERSONNEL",
+          "clicks": 999
         }
       ],
       "categories": [
         {
           "category": "AIR FORCE INFORMATION",
-          "clicks": 17997
+          "clicks": 17695
         },
         {
           "category": "PERSONNEL",
@@ -2233,7 +2599,7 @@
         },
         {
           "category": "OTHER",
-          "clicks": 13760
+          "clicks": 13452
         },
         {
           "category": "HEALTH SERVICES",
@@ -2245,11 +2611,11 @@
         },
         {
           "category": "PERSONNEL AND CAREER",
-          "clicks": 8083
+          "clicks": 7877
         },
         {
           "category": "FITNESS & HEALTH",
-          "clicks": 5570
+          "clicks": 5339
         },
         {
           "category": "FINANCIAL MANAGEMENT",
@@ -2257,15 +2623,15 @@
         },
         {
           "category": "EDUCATION TRAINING/ FORCE DEVELOPMENT",
-          "clicks": 3938
+          "clicks": 3878
         },
         {
           "category": "FINANCE & TRAVEL",
-          "clicks": 3383
+          "clicks": 3339
         },
         {
           "category": "DEPARTMENT OF DEFENSE",
-          "clicks": 3138
+          "clicks": 3035
         },
         {
           "category": "COMMUNICATIONS / INFORMATION",
@@ -2277,7 +2643,7 @@
         },
         {
           "category": "LOGISTICS, INSTALLATIONS & MISSION SUPPORT",
-          "clicks": 1251
+          "clicks": 1215
         },
         {
           "category": "MAINTENANCE",
@@ -2285,7 +2651,7 @@
         },
         {
           "category": "ACQUISITION",
-          "clicks": 741
+          "clicks": 738
         },
         {
           "category": "LOGISTICS READINESS",
@@ -2297,7 +2663,7 @@
         },
         {
           "category": "SAFETY",
-          "clicks": 445
+          "clicks": 444
         },
         {
           "category": "MANPOWER",
@@ -2308,16 +2674,16 @@
           "clicks": 371
         },
         {
-          "category": "PUBLICATIONS & NEWS",
-          "clicks": 243
-        },
-        {
           "category": "CIVIL ENGINEER",
           "clicks": 241
         },
         {
+          "category": "PUBLICATIONS & NEWS",
+          "clicks": 240
+        },
+        {
           "category": "UNOFFICIAL",
-          "clicks": 85
+          "clicks": 84
         },
         {
           "category": "OPERATIONS",
@@ -2329,7 +2695,7 @@
         },
         {
           "category": "PERFORMANCE REPORTS & FEEDBACK",
-          "clicks": 41
+          "clicks": 40
         },
         {
           "category": "SECURITY FORCES",
@@ -2347,8 +2713,8 @@
     },
     "365": {
       "totals": {
-        "users": 1012651,
-        "pageviews": 4425084,
+        "uniqueUsers": 906787,
+        "pageviews": 4425096,
         "linkClicks": 175942
       },
       "topLinks": [
