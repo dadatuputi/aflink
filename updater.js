@@ -120,9 +120,8 @@ const formatDay = seconds => sugar_date.Date.format(new Date(seconds * 1000), '{
         console.log(`Combined ${links_length} links with ${override_count}/${files.overrides.length} overrides applied`)
 
 
-        // Sync display: the AF portal sync and the latest community link
-        // change are different events — the newer one drives the visible
-        // date, and the tooltip breaks out both with UTC timestamps.
+        // The last change to the AF Portal links and to a community link, each
+        // with its UTC time in the tooltip.
         // One git pass covers every link file; git-date-extractor walks the
         // whole history per call
         const stamps = await gitDateExtractor.getStamps({ files: [linksAfPath, linksOtherPath, linksUnofficialPath, linksOverridePath] });
@@ -147,10 +146,10 @@ const formatDay = seconds => sugar_date.Date.format(new Date(seconds * 1000), '{
             { stamp: newestOverride ? Math.floor(newestOverride.timestamp) : 0, name: overrideTargetName },
         ].filter(c => c.stamp && c.name).sort((a, b) => b.stamp - a.stamp)[0];
         const utcStamp = s => new Date(s * 1000).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
-        // The visible date is the AF portal sync (transparency about source
-        // freshness); community link changes, possibly newer, live in the tooltip
+        // The visible date is when a sync last changed the AF Portal links;
+        // community link changes, possibly newer, live in the tooltip
         const sync_display = sugar_date.Date.format(new Date(afSyncStamp * 1000), '{d} {Month} {yyyy}');
-        const sync_tooltip = `AF Portal sync: ${utcStamp(afSyncStamp)}`
+        const sync_tooltip = `AF Portal links last changed: ${utcStamp(afSyncStamp)}`
             + (lastUpdate ? `\nLast link update: ${lastUpdate.name} — ${utcStamp(lastUpdate.stamp)}` : '');
 
         // Get links last modified date
@@ -221,7 +220,7 @@ const formatDay = seconds => sugar_date.Date.format(new Date(seconds * 1000), '{
                     const contents = fs.readFileSync(file)
                     const type = imageType(contents)
                     const cls = [options.class, extraClass].filter(Boolean).join(' ')
-                    return `<img${cls ? ` class="${cls}"` : ''} src="data:${type.mime};base64,${contents.toString('base64')}" />`
+                    return `<img${cls ? ` class="${cls}"` : ''} alt="${options.alt || ''}" src="data:${type.mime};base64,${contents.toString('base64')}" />`
                 }
                 // `themed`: also inline the -dark variant (foo.png → foo-dark.png)
                 // if there is one; site.css shows whichever matches the theme

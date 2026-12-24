@@ -1,7 +1,7 @@
 // Shared search matching — the single source of truth for "does this link
 // match what was typed", used by BOTH:
 //
-//   * the page  (src/includes/js/search.js, inlined by src/includes/foot.pug)
+//   * the page  (src/includes/js/search.js, inlined by src/index.pug)
 //   * the address-bar autocomplete worker (search_worker/src/index.js)
 //
 // The two must agree: a suggestion the worker offers is resolved by loading

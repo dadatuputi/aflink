@@ -88,5 +88,5 @@ jobs:
       - name: Run browser tests
         # getlinks.test.js: test-browser/mock-portal.js stands in for the AF
         # Portal; the real one needs a CAC, so this proves the script, not the
-        # portal. layout.test.js: where the built page puts things.
+        # portal. layout.test.js and pages.test.js: the built pages.
         run: npm run test:browser

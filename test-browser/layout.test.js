@@ -9,25 +9,7 @@
 // of every row; nothing failed until someone looked.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import fs from 'node:fs'
-import http from 'node:http'
-import path from 'node:path'
-import { chromium, firefox } from 'playwright'
-
-const SITE = '_site'
-
-function serve (dir) {
-  const root = path.resolve(dir)
-  const server = http.createServer((req, res) => {
-    let file = path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname))
-    if (!file.startsWith(root)) { res.statusCode = 403; return res.end() }
-    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html')
-    if (!fs.existsSync(file)) { res.statusCode = 404; return res.end() }
-    if (file.endsWith('.html')) res.setHeader('Content-Type', 'text/html; charset=utf-8')
-    res.end(fs.readFileSync(file))
-  })
-  return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}`, close: () => { server.closeAllConnections(); server.close() } })))
-}
+import { onPage } from './site.js'
 
 // Every row: its action icons sit inside it, in the right half, in markup
 // order (correct, then delete) and without overlapping each other.
@@ -50,42 +32,12 @@ function rowActionProblems () {
   return { checked: rows.filter(r => r.offsetParent).length, problems }
 }
 
-for (const [name, type] of [['chromium', chromium], ['firefox', firefox]]) {
-  for (const [label, viewport] of [['desktop', { width: 1200, height: 800 }], ['phone', { width: 390, height: 844 }]]) {
-    test(`${name} ${label}: row actions sit together at the right of every link`, async () => {
-      assert.ok(fs.existsSync(path.join(SITE, 'index.html')), 'run `npm run dev:build` first')
-      const site = await serve(SITE)
-      const browser = await type.launch()
-      try {
-        const page = await browser.newPage({ viewport })
-        await page.goto(site.url + '/')
-        const { checked, problems } = await page.evaluate(rowActionProblems)
-        assert.ok(checked > 10, `only ${checked} visible link rows`)
-        assert.deepEqual(problems.slice(0, 10), [], `${problems.length} of ${checked} rows misplaced`)
-      } finally {
-        await browser.close()
-        site.close()
-      }
-    })
-  }
-}
-
-// Runs fn against the built page in each browser
-function onPage (label, contextOptions, fn) {
-  for (const [name, type] of [['chromium', chromium], ['firefox', firefox]]) {
-    test(`${name}: ${label}`, async () => {
-      const site = await serve(SITE)
-      const browser = await type.launch()
-      try {
-        const page = await (await browser.newContext(contextOptions)).newPage()
-        await page.goto(site.url + '/')
-        await fn(page)
-      } finally {
-        await browser.close()
-        site.close()
-      }
-    })
-  }
+for (const [label, viewport] of [['desktop', { width: 1200, height: 800 }], ['phone', { width: 390, height: 844 }]]) {
+  onPage(`${label}: row actions sit together at the right of every link`, { viewport }, async page => {
+    const { checked, problems } = await page.evaluate(rowActionProblems)
+    assert.ok(checked > 10, `only ${checked} visible link rows`)
+    assert.deepEqual(problems.slice(0, 10), [], `${problems.length} of ${checked} rows misplaced`)
+  })
 }
 
 onPage('a tap on "…" never lands on a hidden row action', { viewport: { width: 390, height: 844 }, hasTouch: true }, async page => {

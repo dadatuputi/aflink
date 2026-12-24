@@ -76,15 +76,22 @@ $(document).ready(function () {
     $('#detail-modal .modal-title').text(title);
     $('#detail-modal .meta').text($(this).data('meta') || '');
     $('#detail-modal .description').text($(this).data('description') || $row.find('.summary-text').data('orig-text') || '');
-    $('#detail-modal .open-link').attr({ href: $a.attr('href'), title: $a.attr('href') }).data('link-title', title);
+    $('#detail-modal .open-link').attr({ href: $a.attr('href'), title: $a.attr('href') }).data('link-title', title).data('category', $row.data('category'));
     $('#detail-modal .edit-link').attr('href', $row.find('.override-edit').attr('href'));
     $('#detail-modal .delete-link').attr('href', $row.find('.override-delete').attr('href'));
     detail_modal.show();
   });
   $('#detail-modal .open-link').on('click', function () {
     if (typeof gtag === 'function') {
-      gtag('event', 'link_click', { link_title: $(this).data('link-title'), link_url: this.href, link_category: 'DETAILS' });
+      gtag('event', 'link_click', { link_title: $(this).data('link-title'), link_url: this.href, link_category: $(this).data('category') });
     }
+  });
+
+  // Escape hides an open .mil tooltip until the pointer or focus leaves its icon
+  $(document).on('keydown', function (event) {
+    if (event.key === 'Escape') $('.mil-only:hover, .mil-only:focus').addClass('tip-off');
+  }).on('mouseout focusout', '.mil-only', function () {
+    $(this).removeClass('tip-off');
   });
 
   // Matching rules live in search-match.js, which the autocomplete worker
@@ -218,6 +225,7 @@ $(document).ready(function () {
       // Best first; ties keep page order, as the worker's suggestions do
       hits.sort(function (x, y) { return y.score - x.score || x.order - y.order; });
 
+      var status = '';
       if (!words.length) {
         showResults(false);
       } else {
@@ -237,9 +245,13 @@ $(document).ready(function () {
           weak.forEach(function (h) { $(h.row).addClass('folded').prop('hidden', true).appendTo($results); });
         }
         showResults(hits.length > 0);
+        status = !hits.length ? 'No results for ' + $(this).val().trim()
+          : strong.length === 1 ? '1 result' : strong.length + ' results';
         // Nothing matched: hide both lists under the "No results" note
         if (!hits.length) $('#link-list, #unofficial').prop('hidden', true);
       }
+
+      $('#search-status').text(status);
 
       // Follow the suggestion the user actually chose: the row whose title and
       // category match it, falling back to the top result when the suggestion

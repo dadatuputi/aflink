@@ -4,10 +4,11 @@ head
     //- siteDescription is package.json's "description" (updater.js)
     meta(name='description' content=siteDescription)
     meta(property='og:site_name' content='aflink')
-    meta(property='og:title' content='USAF Links')
+    meta(property='og:title' content=pageTitle)
     meta(property='og:description' content=siteDescription)
     meta(name='author' content='')
-    title USAF Links
+    //- Each page sets its own pageTitle
+    title= pageTitle
 
     //- SVG favicon for modern browsers
     link(rel='icon' type='image/svg+xml' href='/static/usaf.svg')
@@ -59,7 +60,7 @@ mixin navigation
   nav.navbar.navbar-expand-lg.navbar-dark.bg-spice-brown.sticky-top
     .container
       a.navbar-brand(href='/')
-        img.d-inline-block.align-text-top(height='30' src='/static/usaf.svg')
+        img.d-inline-block.align-text-top(height='30' src='/static/usaf.svg' alt='')
         |           USAF Links
       button.navbar-toggler(type='button' data-bs-toggle='collapse' data-bs-target='#navbarResponsive' aria-controls='navbarResponsive' aria-expanded='false' aria-label='Toggle navigation')
         span.navbar-toggler-icon
@@ -71,6 +72,6 @@ mixin navigation
           //- theme-toggle.js reveals it — no-JS visitors just follow the
           //- OS preference (prefers-color-scheme rules in site.css).
           .theme-toggle#theme-toggle(hidden role='group' aria-label='Theme')
-            button(type='button' data-theme-choice='light' aria-label='Light theme') ☀
-            button(type='button' data-theme-choice='dark' aria-label='Dark theme') ☾
-            button(type='button' data-theme-choice='auto' aria-label='Match system theme') A
+            button(type='button' data-theme-choice='light' aria-pressed='false' aria-label='Light theme') ☀
+            button(type='button' data-theme-choice='dark' aria-pressed='false' aria-label='Dark theme') ☾
+            button(type='button' data-theme-choice='auto' aria-pressed='false' aria-label='Match system theme') A

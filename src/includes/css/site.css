@@ -329,6 +329,11 @@ ul {
   filter: brightness(1.12);
 }
 
+.btn-request:focus-visible {
+  outline: 2px solid var(--card-ink);
+  outline-offset: 2px;
+}
+
 .btn-request img {
   filter: var(--btn-icon-filter);
 }
@@ -360,7 +365,11 @@ ul {
 }
 
 .container .category {
+    margin: 0;
     padding: 0;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
     background-color: var(--cat-bg);
     color: var(--cat-ink);
 }
@@ -478,8 +487,8 @@ ul {
 
 /* The link's domain has stopped resolving; the title attribute says since
    when. It retires 180 days on (scripts/link-status.js). */
-.dead {
-  opacity: 0.55;
+.main-link.dead {
+  color: var(--muted);
 }
 
 /* Title row; a link the portal no longer lists looks like any other, and the
@@ -588,6 +597,10 @@ ul {
   display: block;
 }
 
+.mil-only.tip-off::after {
+  display: none;
+}
+
 /* On phones the tooltip spans the row, since the icon can sit anywhere */
 @media (max-width: 575.98px) {
   .mil-only {
@@ -644,7 +657,7 @@ ul {
   padding: 0;
   background-color: var(--mark-bg);
   border-radius: 2px;
-  color: inherit;
+  color: var(--card-ink);
 }
 
 #detail-modal .meta {
@@ -656,6 +669,11 @@ ul {
   white-space: pre-line;
 }
 
+/* Bootstrap's own link color is too faint on the masthead */
+.navbar-dark .navbar-nav {
+  --bs-nav-link-color: rgba(255, 255, 255, 0.62);
+}
+
 /* Navbar group separators; only shown on the expanded (horizontal) bar */
 .navbar .nav-separator {
   color: #ffffff66;
@@ -663,17 +681,12 @@ ul {
   user-select: none;
 }
 
-/* In-page navigation: smooth jumps from the sticky navbar, with scroll
-   offset so section headings clear the bar */
-html {
-  scroll-behavior: smooth;
-}
-
 /* Match <html>'s band: iOS Safari tints its toolbar from the body */
 body {
   background-color: var(--band-spice);
 }
 
+/* In-page jumps: section headings clear the sticky navbar */
 section[id] {
   scroll-margin-top: 4rem;
 }
@@ -687,7 +700,7 @@ section[id] {
   padding: 0;
   background-color: var(--mark-bg);
   border-radius: 2px;
-  color: inherit;
+  color: var(--card-ink);
 }
 
 /* Category tag on each row, shown only in the search results list */
@@ -721,7 +734,11 @@ section[id] {
 .result-cat mark {
   padding: 0;
   background-color: var(--mark-bg);
-  color: inherit;
+  color: var(--card-ink);
+}
+
+.result-cat.unofficial mark {
+  color: var(--pill-ink);
 }
 
 #search-results .more-results {
@@ -908,6 +925,11 @@ section[id] {
     color: var(--card-bg);
   }
 
+  :root:not([data-theme="light"]) .modal .btn-outline-secondary {
+    --bs-btn-color: var(--muted);
+    --bs-btn-border-color: var(--muted);
+  }
+
   :root:not([data-theme="light"]) #list p.alert-dark {
     color: var(--band-sage-ink);
   }
@@ -923,6 +945,11 @@ section[id] {
   background-color: var(--card-ink);
   border-color: var(--card-ink);
   color: var(--card-bg);
+}
+
+:root[data-theme="dark"] .modal .btn-outline-secondary {
+  --bs-btn-color: var(--muted);
+  --bs-btn-border-color: var(--muted);
 }
 
 :root[data-theme="dark"] #list p.alert-dark {
