@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write   # commit to master and start the deploy
+  id-token: write   # sign in to Google Cloud as this workflow
 
 # One commit to master at a time, in order, with the link workflows
 concurrency:
@@ -35,9 +36,22 @@ jobs:
         with:
           node-version: 24
 
+      # No stored key. The provider's condition lets in only this repository (by
+      # id) running this file on master, so renaming the file breaks sign-in.
+      - name: Sign in to Google Cloud
+        id: google
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GOOGLE_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GA4_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/analytics.readonly
+          create_credentials_file: false
+          export_environment_variables: false
+
       - name: Fetch GA4 report
         env:
-          GA4_CREDENTIALS: ${{ secrets.GA4_CREDENTIALS }}
+          GA4_TOKEN: ${{ steps.google.outputs.access_token }}
           GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
         run: node scripts/fetch-analytics.js
 

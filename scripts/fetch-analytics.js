@@ -1,8 +1,7 @@
 // Pull anonymized usage stats from the GA4 Data API and write src/analytics.json.
 //
-// Auth is a service-account JWT signed locally with Node's crypto — no npm
-// dependencies. Requires env vars:
-//   GA4_CREDENTIALS  - service account JSON key (client_email, private_key)
+// Requires env vars:
+//   GA4_TOKEN        - OAuth access token that may read the property
 //   GA4_PROPERTY_ID  - numeric GA4 property id
 //
 // Output shape:
@@ -11,13 +10,11 @@
 //           breakdown from link_click events, counting only links the site
 //           has or had (scripts/link-history.js, from the full git history)
 import fs from 'fs';
-import { createSign } from 'crypto';
 import { countClicks, linkNames, linkVersions } from './link-history.js';
 
-const creds = JSON.parse(process.env.GA4_CREDENTIALS);
-const property = process.env.GA4_PROPERTY_ID;
-if (!creds.client_email || !creds.private_key || !property) {
-    console.error('GA4_CREDENTIALS and GA4_PROPERTY_ID must be set');
+const { GA4_TOKEN: token, GA4_PROPERTY_ID: property } = process.env;
+if (!token || !property) {
+    console.error('GA4_TOKEN and GA4_PROPERTY_ID must be set');
     process.exit(1);
 }
 
@@ -50,35 +47,8 @@ async function fetchWithRetry(label, url, options) {
         await new Promise(r => setTimeout(r, delay));
     }
 }
-const b64url = s => Buffer.from(s).toString('base64url');
 
-async function getAccessToken() {
-    const now = Math.floor(Date.now() / 1000);
-    const header = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
-    const claims = b64url(JSON.stringify({
-        iss: creds.client_email,
-        scope: 'https://www.googleapis.com/auth/analytics.readonly',
-        aud: 'https://oauth2.googleapis.com/token',
-        iat: now,
-        exp: now + 3600,
-    }));
-    const signer = createSign('RSA-SHA256');
-    signer.update(`${header}.${claims}`);
-    const jwt = `${header}.${claims}.${signer.sign(creds.private_key).toString('base64url')}`;
-
-    const res = await fetchWithRetry('token exchange', 'https://oauth2.googleapis.com/token', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({
-            grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-            assertion: jwt,
-        }),
-    });
-    if (!res.ok) throw new Error(`token exchange failed: ${res.status} ${await res.text()}`);
-    return (await res.json()).access_token;
-}
-
-async function runReport(token, body) {
+async function runReport(body) {
     const res = await fetchWithRetry(
         'runReport',
         `https://analyticsdata.googleapis.com/v1beta/properties/${property}:runReport`,
@@ -96,11 +66,8 @@ const linkClickFilter = {
     filter: { fieldName: 'eventName', stringFilter: { value: 'link_click' } },
 };
 
-const token = await getAccessToken();
-console.log('✅ token exchange OK');
-
 // Daily visitors and pageviews for the full year
-const dailyReport = await runReport(token, {
+const dailyReport = await runReport({
     dateRanges: [{ startDate: '365daysAgo', endDate: 'today' }],
     dimensions: [{ name: 'date' }],
     metrics: [{ name: 'activeUsers' }, { name: 'screenPageViews' }],
@@ -122,7 +89,7 @@ for (const days of RANGES) {
     const dateRanges = [{ startDate: `${days}daysAgo`, endDate: 'today' }];
     let clicks = { topLinks: [], categories: [] };
     try {
-        const links = await runReport(token, {
+        const links = await runReport({
             dateRanges,
             dimensions: [{ name: 'customEvent:link_title' }, { name: 'customEvent:link_category' }],
             metrics: [{ name: 'eventCount' }],
