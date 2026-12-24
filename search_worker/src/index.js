@@ -12,7 +12,7 @@
 // See search_worker/README.md before changing either.
 import '../../src/includes/js/search-match.js'
 import { handleSubmit, handleSubmission } from './submit.js'
-import { handleMcp, handleServerCard } from './mcp.js'
+import { createMcp } from './mcp.js'
 // Written by build-links.js before every deploy (wrangler's build command)
 import bundledLinks from './links.generated.js'
 
@@ -69,7 +69,7 @@ function search(links, term, max = MAX_SUGGESTIONS) {
   return hits.slice(0, max).map(h => h.link)
 }
 
-async function handleRequest(request, env, links) {
+async function handleRequest(request, env, { links, handleMcp }) {
   try {
     const { pathname } = new URL(request.url);
 
@@ -83,10 +83,7 @@ async function handleRequest(request, env, links) {
 
     // Public, read-only MCP server over the same links and matching; see mcp.js
     if (pathname === "/mcp") {
-      return await handleMcp(request, env, { search, links });
-    }
-    if (pathname === "/mcp/server-card") {
-      return handleServerCard(request);
+      return await handleMcp(request);
     }
 
     if (pathname.startsWith("/search")) {
@@ -129,9 +126,10 @@ async function handleRequest(request, env, links) {
 // A worker over a given links.json-shaped list; tests build their own
 export function createWorker(linksData) {
   const links = to_entries(linksData)
+  const handleMcp = createMcp({ search, links })
   return {
     async fetch(request, env) {
-      return handleRequest(request, env, links);
+      return handleRequest(request, env, { links, handleMcp });
     },
   };
 }

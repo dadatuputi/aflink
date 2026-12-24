@@ -64,9 +64,11 @@ src/links/*
 src/includes/js/search-match.js
 scripts/assemble-links.js
 scripts/link-status.js
+package-lock.json
 ```
 
-A new file the worker or `build-links.js` imports goes on that list too.
+`package-lock.json` pins the MCP SDK, which is bundled into the worker. A new
+file the worker or `build-links.js` imports goes on that list too.
 Retirement is by date (`scripts/link-status.js`), so a link that retires
 without any commit leaves the worker at the next link change; the weekly link
 health commit bounds that to a week.
@@ -94,8 +96,8 @@ listing, the site and the server are visibly one publisher.
 - **Endpoint:** `https://api.aflink.us/mcp` (`api.aflink.us` is a Cloudflare
   custom domain on this worker, declared in [`wrangler.jsonc`](wrangler.jsonc),
   that also serves the suggestions and submissions),
-  Streamable HTTP transport (MCP spec 2025-11-25; 2025-06-18 and 2025-03-26
-  clients are also accepted).
+  Streamable HTTP transport (MCP spec 2026-07-28; clients of 2025-11-25,
+  2025-06-18 and 2025-03-26 are also accepted).
 - **One tool, `search_links`:** takes a `query` (and an optional `limit`, 1–50,
   default 10) and returns matching links with title, URL, category and
   summary, title matches first. Links in the `UNOFFICIAL` category come back
@@ -114,26 +116,25 @@ listing, the site and the server are visibly one publisher.
   [`search-match.js`](../src/includes/js/search-match.js), so the parity rules
   above cover it too.
 
-It is stateless: each POST gets one JSON response, no session is kept, and
+The code is [`src/mcp.js`](src/mcp.js), and the protocol itself is the official
+[TypeScript SDK](https://ts.sdk.modelcontextprotocol.io/v2/)'s
+`createMcpHandler`, which answers both protocol eras from one server
+definition. It is stateless: each POST gets one answer (JSON for 2026-07-28, a
+one-message event stream for earlier versions), no session is kept, and
 `GET /mcp` is `405` because the server never sends anything unprompted. Any
 web origin may call it (CORS `*`), since there is nothing private to protect;
 an `Origin` that is not an `http(s)` origin is refused, as the transport spec
-asks. The code is [`src/mcp.js`](src/mcp.js) with no SDK dependency, and
-[`test/mcp-server.test.js`](../test/mcp-server.test.js) covers the protocol,
-the tool and `server.json`.
+asks. [`test/mcp-server.test.js`](../test/mcp-server.test.js) covers both eras,
+the tool, `server.json` and the server card.
 
 **Discovery.** Besides the Registry listing, the server can be found from
 the domain itself, as the MCP Server Cards extension
 ([SEP-2127](https://modelcontextprotocol.io/seps/2127-mcp-server-cards))
 describes. [`src/.well-known/ai-catalog.json`](../src/.well-known/) is served
-at `https://aflink.us/.well-known/ai-catalog.json` and lists one entry, which
-points to the server card at `GET https://api.aflink.us/mcp/server-card`, the
-place the spec reserves for a server at `/mcp`. The card (`SERVER_CARD` in
-`mcp.js`) gives the name, version, description and endpoint, with CORS, an
-ETag and an hour's caching; it does not list tools, which clients still get
-from `tools/list`. It is built in `mcp.js` rather than read from
-`server.json`, so the worker needs no new watch path, and a test checks the
-two agree. Both formats are new, so update them if the extension changes.
+at `https://aflink.us/.well-known/ai-catalog.json` and holds the server card
+inline: the name, version, description, endpoint and protocol versions. It does
+not list tools, which clients still get from `tools/list`. A test checks that it
+agrees with `server.json`.
 
 To try it:
 
@@ -153,7 +154,7 @@ publishes it, run by hand from the Actions tab:
    on every push to `master` that touches `search_worker/`, and GitHub Pages
    rebuilds the site; wait for both.
 2. Run **Publish MCP server**. It runs the MCP tests, checks that
-   `https://api.aflink.us/mcp` answers `initialize` as `us.aflink/search` at
+   `https://api.aflink.us/mcp` answers `server/discover` as `us.aflink/search` at
    the version in `server.json` and that aflink.us serves the public key, then
    logs in and publishes.
 
@@ -174,9 +175,9 @@ while a deploy that leaves an existing domain as it is needs none.
 `wrangler.jsonc` lists it so deploys keep it. It is the worker's only address:
 the workers.dev and preview URLs are off.
 
-For a new listing, bump `version` in `server.json` and `SERVER_VERSION` in
-`src/mcp.js` together (a test checks they agree, and that the server card
-matches `server.json`), merge, let the worker
+For a new listing, bump `version` in `server.json`, `SERVER_VERSION` in
+`src/mcp.js` and `version` in `src/.well-known/ai-catalog.json` together (a test
+checks they agree), merge, let the worker
 build finish, and run the workflow again. The Registry refuses a version it already has.
 
 ## Development
