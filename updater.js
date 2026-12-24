@@ -1,14 +1,8 @@
-// const fetch = require("node-fetch")
-// const https = require("https")
 import path from 'path';
 import pug from 'pug'
 import fs from 'fs'
-import { glob } from 'glob'
-import sugar_date from 'sugar-date'
-import gitDateExtractor from 'git-date-extractor'
-import imageType from 'image-type'
+import { execFileSync } from 'child_process'
 import process from 'process'
-import sharp from 'sharp'
 import { RETIRE_DAYS } from './scripts/link-status.js'
 import { readLinkFiles, assembleLinks, publishedLinks } from './scripts/assemble-links.js'
 import { addCsp, OURS } from './scripts/csp.js'
@@ -30,49 +24,12 @@ if (environment === 'production') {
     }
 }
 
-// Until there is a way to get the list of links from USAF without a CAC/logging in, this won't work
-/* 
-const url = "https://www.my.af.mil/gcss-af/USAF/api/quicklinks/cached?categorized=true&id=p7F11BC9F789430190178946F7E140005&siteId=sD22E5184744EFC540174558CFFA50008";
-const sleep = (time) => new Promise((res, rej) => {
-    try {
-        setTimeout(() => {
-            res()
-        }, time)
-    } catch (e) {
-        rej(e)
-    }
-});
-const getCurrentData = async () => {
-    const ca = await fs.readFile(path.join(__dirname, "CA.cert"))
-    let data
-    let attempt = 1;
-    let maxAttempts = 10;
-    while (true) {
-        try {
-            data = await (await fetch(url, {
-                agent: new https.Agent({
-                    ca
-                })
-            })).json();
-            console.log(`Successfully fetched current data.`)
-            return Object.values(data.afpCategorizedLinksDto.links).reduce((aggregate, category) =>
-                aggregate.concat(category.map(item => { return { name: item.title, href: item.link } }))
-                , [])
-        } catch (e) {
-            if (attempt >= maxAttempts) {
-                console.log(`Failed to get new data after ${maxAttempts} attempts. Aborting.`)
-                throw (e)
-            } else {
-                console.log(`Failed to get new data on attempt number ${attempt} of ${maxAttempts}. Retrying in 30 sec...`)
-                await sleep(30000)
-                attempt++;
-            }
-        }
-    } 
-}*/
+// How the page shows dates: 16 November 2026
+const formatDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format;
+const formatDay = seconds => formatDate(new Date(seconds * 1000));
 
-// A git timestamp (seconds) as the page shows dates
-const formatDay = seconds => sugar_date.Date.format(new Date(seconds * 1000), '{d} {Month} {yyyy}');
+// When a file last changed, from git, in seconds; 0 if git doesn't know it
+const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '--format=%at', '--', file], { encoding: 'utf8' }));
 
 (async () => {
     try {
@@ -108,7 +65,7 @@ const formatDay = seconds => sugar_date.Date.format(new Date(seconds * 1000), '{
         const today = new Date().toISOString().slice(0, 10);
         const assembled = assembleLinks(files, {
             today,
-            formatDay: d => sugar_date.Date.format(d, '{d} {Month} {yyyy}'),
+            formatDay: formatDate,
             log: console.log,
         });
         let links = assembled.links;
@@ -123,13 +80,6 @@ const formatDay = seconds => sugar_date.Date.format(new Date(seconds * 1000), '{
 
         // The last change to the AF Portal links and to a community link, each
         // with its UTC time in the tooltip.
-        // One git pass covers every link file; git-date-extractor walks the
-        // whole history per call
-        const stamps = await gitDateExtractor.getStamps({ files: [linksAfPath, linksOtherPath, linksUnofficialPath, linksOverridePath] });
-        const fileStamp = p => {
-            const s = stamps[p] || Object.entries(stamps).find(([k]) => p.endsWith(k))?.[1];
-            return s ? Number(s.modified) : 0;
-        };
         let overrideTargetName = newestOverride ? newestOverride.match : null;
         if (newestOverride) {
             for (const items of Object.values(links)) {
@@ -149,7 +99,7 @@ const formatDay = seconds => sugar_date.Date.format(new Date(seconds * 1000), '{
         const utcStamp = s => new Date(s * 1000).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
         // The visible date is when a sync last changed the AF Portal links;
         // community link changes, possibly newer, live in the tooltip
-        const sync_display = sugar_date.Date.format(new Date(afSyncStamp * 1000), '{d} {Month} {yyyy}');
+        const sync_display = formatDay(afSyncStamp);
         const sync_tooltip = `AF Portal links last changed: ${utcStamp(afSyncStamp)}`
             + (lastUpdate ? `\nLast link update: ${lastUpdate.name} — ${utcStamp(lastUpdate.stamp)}` : '');
 
@@ -220,9 +170,8 @@ const formatDay = seconds => sugar_date.Date.format(new Date(seconds * 1000), '{
                 }
                 const img = (file, extraClass) => {
                     const contents = fs.readFileSync(file)
-                    const type = imageType(contents)
                     const cls = [options.class, extraClass].filter(Boolean).join(' ')
-                    return `<img${cls ? ` class="${cls}"` : ''} alt="${options.alt || ''}" src="data:${type.mime};base64,${contents.toString('base64')}" />`
+                    return `<img${cls ? ` class="${cls}"` : ''} alt="${options.alt || ''}" src="data:image/png;base64,${contents.toString('base64')}" />`
                 }
                 // `themed`: also inline the -dark variant (foo.png → foo-dark.png)
                 // if there is one; site.css shows whichever matches the theme
@@ -295,7 +244,7 @@ const formatDay = seconds => sugar_date.Date.format(new Date(seconds * 1000), '{
             const pageAnalytics = pug.renderFile(path.resolve(srcDir, "analytics.pug"), {
                 ...options,
                 analytics,
-                analytics_date: sugar_date.Date.format(new Date(analytics.generated), '{d} {Month} {yyyy}'),
+                analytics_date: formatDate(new Date(analytics.generated)),
                 analytics_utc: new Date(analytics.generated).toISOString().replace('T', ' ').slice(0, 16) + ' UTC',
                 isDev: environment !== 'production'
             })
@@ -316,22 +265,13 @@ const formatDay = seconds => sugar_date.Date.format(new Date(seconds * 1000), '{
         fs.cpSync(staticSrcDir, staticDestDir, { recursive: true })
         console.log("Wrote static directory")
 
-        // copy favicons
-        const favicons = glob.sync(path.resolve(srcDir, "favicon*"));
-        favicons.forEach(favicon => {
-            const faviconFileName = path.basename(favicon)
-            const faviconDestFile = path.resolve(outputDir, faviconFileName)
-            fs.cpSync(favicon, faviconDestFile)
-        })
-        console.log("Wrote favicons")
+        // copy the favicons and the manifest's icons
+        for (const file of fs.readdirSync(srcDir).filter(f => /^(favicon|icon-)/.test(f))) {
+            fs.cpSync(path.resolve(srcDir, file), path.resolve(outputDir, file))
+        }
+        console.log("Wrote icons")
 
-        // PWA: rasterize favicon.svg into the manifest icon sizes, and copy
-        // the manifest and service worker to the site root
-        const faviconSvg = path.resolve(srcDir, "favicon.svg")
-        await Promise.all([192, 512].map(size =>
-            sharp(faviconSvg).resize(size, size).png()
-                .toFile(path.resolve(outputDir, `icon-${size}.png`))
-        ));
+        // PWA: the manifest and service worker go in the site root
         fs.cpSync(path.resolve(srcDir, "manifest.json"), path.resolve(outputDir, "manifest.json"))
         fs.cpSync(path.resolve(srcDir, "sw.js"), path.resolve(outputDir, "sw.js"))
         // Served as-is: /.well-known/ (the MCP Registry's proof that aflink.us
