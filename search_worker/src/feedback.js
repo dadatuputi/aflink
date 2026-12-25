@@ -138,7 +138,7 @@ async function signals (body, env, request) {
   const categories = (Array.isArray(body.categories) ? body.categories : []).slice(0, LIMITS.categories)
     .filter(c => typeof c === 'string').map(c => scrub(c)).filter(Boolean)
   const clicked = body.clicked === true
-  // All in one row: Analytics Engine can lose a row, and a search says little
+  // All in one row: Analytics Engine can sample rows, and a search says little
   // without the others in its visit
   record(env, 'visit', [categories.join(' · '), JSON.stringify(searches)],
     [whole(body.count, 1000), clicked ? 1 : 0, clicked ? whole(body.position, 1000) : 0, clicked ? whole(body.seconds, 3600) : 0, whole(body.scrolled, 100), searches.filter(s => s.n === 0).length])

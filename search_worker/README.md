@@ -218,7 +218,8 @@ The dataset's rows are told apart by `blob1`:
 
 Visits with a search that found nothing, through the
 [SQL API](https://developers.cloudflare.com/analytics/analytics-engine/sql-api/)
-(it can miss a visit now and then, so read it for patterns, not totals):
+(rows can take several minutes to appear, and busy periods are sampled, so read
+it for patterns, not totals):
 
 ```sql
 SELECT timestamp, blob3 FROM aflink_beta WHERE blob1 = 'visit' AND double6 > 0 ORDER BY timestamp DESC LIMIT 200
