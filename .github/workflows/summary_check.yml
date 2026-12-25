@@ -1,0 +1,49 @@
+name: Summary Check
+
+# Monthly: opens an issue with the summaries nobody has looked at in a year.
+# Changes no link. See scripts/check-summaries.js.
+on:
+  schedule:
+    - cron: '23 11 5 * *'   # the 5th, 11:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+# bash with pipefail: a failure before a `| tee` fails the step
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0   # git blame dates each summary
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Check summaries
+        run: node scripts/check-summaries.js | tee -a $GITHUB_STEP_SUMMARY
+
+      - name: Open or update the issue
+        if: github.ref == 'refs/heads/master'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const fs = require('fs');
+            if (!fs.existsSync('/tmp/old_summaries.md')) return;
+            const body = fs.readFileSync('/tmp/old_summaries.md', 'utf8');
+            const labels = ['old-summary'];
+            const { data: [open] } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: labels[0], per_page: 1 });
+            if (open) await github.rest.issues.update({ ...context.repo, issue_number: open.number, body });
+            else await github.rest.issues.create({ ...context.repo, title: 'Summaries to look at again', body, labels, assignees: ['dadatuputi'] });

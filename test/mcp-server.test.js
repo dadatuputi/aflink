@@ -106,9 +106,10 @@ test('server/discover names the server and its protocol version', async () => {
   assert.deepEqual({ name, version }, { name: SERVER_NAME, version: SERVER_VERSION })
 })
 
-eras('lists exactly one tool, marked read-only', async era => {
+eras('lists its two tools, marked read-only', async era => {
   const { result } = await rpc('tools/list', {}, { era })
-  assert.equal(result.tools.length, 1)
+  assert.deepEqual(result.tools.map(t => t.name), ['search_links', 'search_mcp_servers'])
+  assert.ok(result.tools.every(t => t.annotations.readOnlyHint === true && t.annotations.destructiveHint === false))
   const [tool] = result.tools
   assert.equal(tool.name, 'search_links')
   assert.deepEqual(tool.inputSchema.required, ['query'])

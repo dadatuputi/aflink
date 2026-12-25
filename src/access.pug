@@ -1,0 +1,89 @@
+doctype html
+html.bg-spice-brown(lang='en')
+
+  - var pageTitle = 'Can’t Open a Site? - USAF Links'
+  include includes/head.pug
+
+  +navigation
+
+  main
+    section.bg-sage
+      .container.page-text
+        h1.h2.text-center Can’t Open a Site from Home?
+        p.text-center Start with what you see on the screen.
+        nav.view-bar(aria-label='What you see')
+          a.view-button(href='#nothing') Nothing loads
+          a.view-button(href='#not-private') “Not private” or certificate error
+          a.view-button(href='#cac') It doesn’t see my CAC
+          a.view-button(href='#no-cac') I don’t have my CAC
+
+        h2.h5.mt-4#nothing Nothing loads, or “server not found”
+        ol
+          li
+            strong Check for the 
+            span.mil-only-icon.mx-1(role='img' aria-label='.mil only')
+            strong  mark.
+            |  That link may open only on a government network. From home, use a government computer on VPN, or a
+            |  
+            a(href='/?q=remote%20desktop') remote desktop
+            |  if your unit offers one.
+          li
+            strong Try another browser.
+            |  Edge, Chrome and Firefox handle CAC sign-in differently, and one often works when another won’t.
+          li
+            strong Change your DNS server.
+            |  Some internet providers’ DNS can’t find the portal’s sign-in address. If aflink opens but the portal
+            |  doesn’t, set the DNS on your computer to a public one, such as 1.1.1.1 or 8.8.8.8, and try again. Phone
+            |  hotspots use a different provider, so a hotspot is a quick test.
+          li
+            strong Wait and retry.
+            |  Sites go down for maintenance.
+
+        h2.h5.mt-4#not-private “Your connection is not private” or a certificate error
+        p
+          | Many .mil sites use certificates issued by the DoD, which home computers don’t know about until you install them.
+          |  Once they are installed, the warning stops.
+        ul.plain-list
+          li
+            strong Windows:
+            |  run InstallRoot from the 
+            a(href='https://www.cyber.mil/pki-pke/end-users/getting-started/') DoD Cyber Exchange
+            | . It has a version for people who aren’t administrators.
+          li
+            strong Mac:
+            |  follow the 
+            a(href='https://governmentmac.com/install-dod-certificates-mac/') governmentmac guide
+            |  (unofficial).
+          li
+            strong Linux:
+            |  import the certificate bundle from the same Cyber Exchange page.
+        p Get the certificates only from the Cyber Exchange or a guide that sends you there. Don’t click past the warning on a site that isn’t .mil.
+
+        h2.h5.mt-4#cac The site doesn’t see my CAC
+        ol
+          li Put the card in before you open the browser. If you already opened it, close every window and start again.
+          li When asked to choose a certificate, pick the one marked Authentication. If that fails, try the other one.
+          li After a wrong choice, the browser remembers it. Close it completely, or use a private window.
+          li
+            | Windows and macOS read a CAC without extra software. If yours still doesn’t, 
+            a(href='https://militarycac.com/') MilitaryCAC
+            |  (unofficial) has steps for most readers.
+
+        h2.h5.mt-4#no-cac I don’t have my CAC with me
+        ul.plain-list
+          li
+            a(href='/?view=open') Links that need no CAC
+            | : pay, travel rates, TRICARE, publications and more. Some still ask for a username and password.
+          li
+            | A myAuth account opens milConnect and other DoD benefit sites without a card. Set it up before you need it.
+          li
+            a(href='/?q=non-cac') myFSS
+            |  has its own username sign-in.
+
+        h2.h5.mt-4 Still stuck?
+        p
+          | Call your base help desk, or open a ticket with the 
+          a(href='/?q=help%20desk') Enterprise Service Desk
+          | . aflink only lists links and can’t fix a site or an account.
+
+  include includes/foot.pug

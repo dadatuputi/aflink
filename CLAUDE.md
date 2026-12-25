@@ -17,7 +17,13 @@ workflow (`link_request.yml`, which runs `scripts/link-request.js`), not by hand
   every inline script; a page that loads from a new host needs it listed there
 - `src/links/` — link data: `links_af.json` (portal sync), `links_other.json`
   (community `OTHER` links), `links_unofficial.json` (third-party),
-  `links_override.json` (corrections and deletions, matched by `contentId`)
+  `links_override.json` (corrections and deletions, matched by `contentId`).
+  Edited by hand: `links_notes.json` (tags such as `dod-wide`, search terms,
+  which sites need no CAC, merged duplicates), `links_proposed.json` (links only
+  the beta lists) and `watchlist.json` (searches that must find their link)
+- `src/mcp_servers.json` — the MCP server directory at `/mcp-servers`
+- `AFLINK_BETA=1` builds the beta (`npm run beta:build`, into `_beta/`); see
+  "The beta" in `search_worker/README.md`
 - `search_worker/` — the Cloudflare Worker behind address-bar autocomplete,
   and the public read-only MCP server at `/mcp` (`src/mcp.js`); `server.json`
   is its MCP Registry entry, published by hand with `mcp_publish.yml`
@@ -28,6 +34,10 @@ workflow (`link_request.yml`, which runs `scripts/link-request.js`), not by hand
 - `scripts/check-domains.js`, `scripts/check-pages.js` — weekly: domains that no
   longer exist (mutes, then retires their links) and pages that answer 404 or
   410 outside .mil (opens an issue, changes nothing)
+- `scripts/check-summaries.js` — monthly: summaries nobody has looked at in a
+  year (opens an issue)
+- `scripts/change-log.js` — `/changes` and its feed, from the git history of
+  `src/links/`
 - `scripts/link-request.js` — applies a link request, or previews it: the
   preview `link_screen.yml` posts carries a digest, and `link_request.yml`
   applies only a request whose digest was posted before the issue was closed

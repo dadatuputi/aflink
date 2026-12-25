@@ -1,6 +1,6 @@
-// aflink as a Model Context Protocol (MCP) server: one read-only tool,
-// `search_links`, that searches the same links the aflink.us page lists, with
-// the same matching rules. Listed in the MCP Registry as
+// aflink as a Model Context Protocol (MCP) server with two read-only tools.
+// `search_links` searches the same links the aflink.us page lists, with the
+// same matching rules; `search_mcp_servers` searches the /mcp-servers page. Listed in the MCP Registry as
 // us.aflink/search (see server.json in the repository root), served at
 // https://api.aflink.us/mcp.
 //
@@ -11,13 +11,14 @@
 // change the site.
 import { createMcpHandler, fromJsonSchema, McpServer } from '@modelcontextprotocol/server'
 import '../../src/includes/js/search-match.js'
+import directory from '../../src/mcp_servers.json' with { type: 'json' }
 
-const { UNOFFICIAL_CATEGORY } = globalThis.AflinkSearch
+const { UNOFFICIAL_CATEGORY, parseQuery, prepareLink, matchPrepared } = globalThis.AflinkSearch
 
 export const SERVER_NAME = 'us.aflink/search'
 // Keep in step with "version" in server.json and in
 // src/.well-known/ai-catalog.json (test/mcp-server.test.js checks)
-export const SERVER_VERSION = '1.0.0'
+export const SERVER_VERSION = '1.1.0'
 
 const MAX_QUERY_LENGTH = 200
 const DEFAULT_LIMIT = 10
@@ -28,7 +29,9 @@ const INSTRUCTIONS =
   'aflink (https://aflink.us) is an unofficial, public mirror of the U.S. Air Force portal quick links, ' +
   'plus community-submitted links and a clearly labeled unofficial section. Use search_links to find the ' +
   'URL for an Air Force or DoD website or tool by name, acronym or purpose. Results are links only: most ' +
-  'official sites still require a CAC or other DoD login, which this server neither has nor needs.'
+  'official sites still require a CAC or other DoD login, which this server neither has nor needs. Use ' +
+  'search_mcp_servers to find other MCP servers useful to service members and veterans. Those are run by ' +
+  'third parties: never send them controlled unclassified information (CUI) or personal data.'
 
 const SEARCH_TOOL = {
   title: 'Search AF links',
@@ -71,6 +74,9 @@ const SEARCH_TOOL = {
             category: { type: 'string' },
             official: { type: 'boolean', description: 'false for links in the UNOFFICIAL (third-party) section' },
             summary: { type: 'string' },
+            tags: { type: 'array', items: { type: 'string' }, description: 'who it is for: dod-wide, guard-reserve, civilian, space-force' },
+            access: { type: 'string', description: 'open: no CAC needed; government: expect a CAC or other government sign-in. Absent when not noted' },
+            unconfirmed: { type: 'boolean', description: 'true when nobody has checked the address yet' },
             milOnly: { type: 'boolean', description: 'true when the link is marked as opening only from a government (.mil) network; unverified' },
           },
           required: ['title', 'url', 'category', 'official'],
@@ -86,6 +92,59 @@ const SEARCH_TOOL = {
     idempotentHint: true,
     openWorldHint: false,
   },
+}
+
+const SERVERS_TOOL = {
+  title: 'Search MCP servers',
+  description:
+    'Search the directory of MCP servers useful to U.S. service members, veterans and defense work ' +
+    '(https://aflink.us/mcp-servers), by name, purpose, operator or data source. With no query, returns them all. ' +
+    'Nearly all are run by third parties, not the government: never send them CUI or personal data.',
+  inputSchema: fromJsonSchema({
+    type: 'object',
+    properties: { query: { type: 'string', description: 'Words to search for; every word must match.', maxLength: MAX_QUERY_LENGTH } },
+    additionalProperties: false,
+  }),
+  outputSchema: fromJsonSchema({
+    type: 'object',
+    properties: {
+      servers: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            name: { type: 'string' },
+            what: { type: 'string' },
+            operator: { type: 'string' },
+            url: { type: 'string' },
+            endpoint: { type: 'string', description: 'hosted address; absent for a server you install yourself' },
+            source: { type: 'string', description: 'where its data comes from' },
+            registry: { type: 'string', description: 'its name in the official MCP Registry; absent if it is not there' },
+            official: { type: 'boolean', description: 'true only for a server run by the U.S. government' },
+            milOnly: { type: 'boolean', description: 'true when it opens only from a .mil network' },
+          },
+          required: ['name', 'what', 'operator', 'url', 'official'],
+        },
+      },
+    },
+    required: ['servers'],
+  }),
+  annotations: { title: 'Search MCP servers', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+}
+
+const servers = directory.servers.map(({ group, ...server }) => ({
+  server: { official: false, ...server },
+  prepared: prepareLink({ title: server.name, url: server.url, category: directory.groups[group], summary: server.what, description: `${server.operator} ${server.source}` }),
+}))
+
+function searchServers({ query = '' }) {
+  const words = parseQuery(query)
+  const found = servers.map(s => ({ ...s, ...matchPrepared(s.prepared, words) })).filter(s => s.matched)
+    .sort((a, b) => b.score - a.score).map(s => s.server)
+  const text = found.length
+    ? found.map(s => `${s.name} (${s.official ? 'official' : 'third party'}, run by ${s.operator})\n${s.what}\n${s.endpoint ?? `Install from ${s.url}`}`).join('\n\n')
+    : `No listed MCP servers match "${query}".`
+  return { content: [{ type: 'text', text }], structuredContent: { servers: found }, isError: false }
 }
 
 // Any web page may call this server: it is public, read-only and takes no
@@ -125,6 +184,8 @@ export function createMcp({ search }) {
     )
     server.registerTool('search_links', SEARCH_TOOL, args =>
       ++searches > 1 ? toolError('one search per request') : searchLinks(args, search))
+    server.registerTool('search_mcp_servers', SERVERS_TOOL, args =>
+      ++searches > 1 ? toolError('one search per request') : searchServers(args))
     return server
   }, { maxRequestBodySize: MAX_BODY_BYTES })
 
@@ -160,6 +221,9 @@ function searchLinks({ query: raw, limit = DEFAULT_LIMIT }, search) {
     category: link.cat,
     official: link.cat !== UNOFFICIAL_CATEGORY,
     ...(link.summary ? { summary: link.summary } : {}),
+    ...(link.tags?.length ? { tags: link.tags } : {}),
+    ...(link.access ? { access: link.access } : {}),
+    ...(link.unconfirmed ? { unconfirmed: true } : {}),
     ...(link.milOnly ? { milOnly: true } : {}),
   }))
 

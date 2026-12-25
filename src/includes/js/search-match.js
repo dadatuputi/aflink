@@ -79,11 +79,12 @@
   // URL (scheme stripped), the link's category name — "education" pulls up
   // the whole category, "unofficial" the whole unofficial section — or the
   // link's summary or description, so "deployment" finds LOGMOD; "mil only"
-  // finds the links marked .mil only. In the
+  // finds the links marked .mil only. Its terms are the words people use for
+  // it that it doesn't use itself: "pt test" finds myFitness. In the terms,
   // summary and description a match must start at a word, so "utap" doesn't
   // match "about: appointment".
   //
-  // link: { title, url, category, summary, description, milOnly }. Returns
+  // link: { title, url, category, summary, description, terms, milOnly }. Returns
   // { matched, ranges, inText, score }: ranges are [start, end] index pairs
   // into the ORIGINAL title for highlighting; an empty ranges array on a
   // match means it matched only elsewhere. inText says whether some word
@@ -101,6 +102,7 @@
       url: normalize(String(link.url == null ? "" : link.url).replace(/^https?:\/\//, "")).norm,
       cat: normalize(link.category).norm,
       mil: link.milOnly ? MIL_TAG : null,
+      terms: link.terms ? normalize(link.terms) : null,
       text: normalize(String(link.summary == null ? "" : link.summary) + " " +
         String(link.description == null ? "" : link.description))
     };
@@ -109,7 +111,7 @@
   // matchLink for a link from prepareLink
   function matchPrepared(prepared, words) {
     var title = prepared.title, url = prepared.url, cat = prepared.cat;
-    var mil = prepared.mil, text = prepared.text;
+    var mil = prepared.mil, text = prepared.text, terms = prepared.terms;
     var ranges = [];
     var inText = false;
     var score = 0;
@@ -118,6 +120,7 @@
     function place(t) {
       var p = title.norm.indexOf(t);
       if (p > -1) return { tier: titleTier(title, t), range: [title.map[p], title.map[p + t.length - 1]] };
+      if (terms && indexAtWordStart(terms, t) > -1) return { tier: RANK.terms };
       if (url.indexOf(t) > -1 || cat.indexOf(t) > -1 || (mil && indexAtWordStart(mil, t) > -1)) return { tier: RANK.urlOrCategory };
       if (indexAtWordStart(text, t) > -1) return { tier: RANK.text, inText: true };
       return null;
@@ -151,10 +154,10 @@
     });
 
     if (!matched) return { matched: false, ranges: ranges, inText: inText, score: 0 };
-    // Bonus when the words appear together as a phrase in the title
+    // Bonus when the words appear together as a phrase in the title or terms
     if (words.length > 1) {
       var phrase = words.map(function (w) { return w.whole; }).join("");
-      if (title.norm.indexOf(phrase) > -1) score += RANK.phrase;
+      if (title.norm.indexOf(phrase) > -1 || (terms && indexAtWordStart(terms, phrase) > -1)) score += RANK.phrase;
     }
     return { matched: true, ranges: ranges, inText: inText, score: score };
   }
@@ -188,7 +191,8 @@
       known = new Map();
       prepared.forEach(function (p) {
         var seen = new Set();
-        [p.title, p.text].forEach(function (n) {
+        [p.title, p.text, p.terms].forEach(function (n) {
+          if (!n) return;
           for (var from = 0, k = 1; k <= n.norm.length; k++) {
             if (k < n.norm.length && !n.starts[k]) continue;
             if (k - from >= SPELLING.shortest) seen.add(n.norm.slice(from, k));
@@ -240,6 +244,7 @@
   // A link's score is the sum of each word's tier (title tiers: titleTier).
   // Page and worker sort by it, ties in page order.
   var RANK = {
+    terms: 35,
     urlOrCategory: 25,
     text: 15,
     partsFactor: 0.8,

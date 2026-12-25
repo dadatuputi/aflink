@@ -67,6 +67,8 @@ src/links/*
 src/includes/js/search-match.js
 scripts/assemble-links.js
 scripts/link-status.js
+src/mcp_servers.json
+src/includes/js/scrub.js
 package-lock.json
 ```
 
@@ -101,7 +103,9 @@ listing, the site and the server are visibly one publisher.
   that also serves the suggestions and submissions),
   Streamable HTTP transport (MCP spec 2026-07-28; clients of 2025-11-25,
   2025-06-18 and 2025-03-26 are also accepted).
-- **One tool, `search_links`:** takes a `query` (and an optional `limit`, 1–50,
+- **Two tools.** `search_mcp_servers` searches the MCP servers listed on
+  aflink.us/mcp-servers ([`src/mcp_servers.json`](../src/mcp_servers.json)).
+  **`search_links`** takes a `query` (and an optional `limit`, 1–50,
   default 10) and returns matching links with title, URL, category and
   summary, title matches first. Links in the `UNOFFICIAL` category come back
   with `official: false`, and links marked as opening only from a government
@@ -185,6 +189,50 @@ For a new listing, bump `version` in `server.json`, `SERVER_VERSION` in
 `src/mcp.js` and `version` in `src/.well-known/ai-catalog.json` together (a test
 checks they agree), merge, let the worker
 build finish, and run the workflow again. The Registry refuses a version it already has.
+
+## The beta
+
+`wrangler.beta.jsonc` deploys the beta site and this worker together as
+`aflink-beta`, at https://aflink-beta.aswang.workers.dev. Its own Workers
+Builds trigger builds it on every push to the beta branch: `npm run beta:release`
+writes the site to `_beta/`, then wrangler uploads both. A beta build
+(`AFLINK_BETA=1`) differs from the site in four ways: it also lists
+`src/links/links_proposed.json`, it is hidden from search engines, it sends
+nothing to Google Analytics, and it has the features below.
+
+[`src/feedback.js`](src/feedback.js) takes what visitors send. Nothing in it
+changes the site by itself.
+
+| Sent to | Holds | Kept in |
+| --- | --- | --- |
+| `/feedback/suggest` | links to add, correct or remove; needs Turnstile | D1 database `aflink-beta` ([table](migrations/0001_suggestions.sql)), until handled |
+| `/feedback/report` | links reported broken | Analytics Engine dataset `aflink_beta`, which deletes after three months |
+| `/feedback/signals` | how a visit's searching went, with scrubbed search text | the same dataset |
+
+The dataset's rows are told apart by `blob1`:
+
+| `blob1` | Other columns |
+| --- | --- |
+| `report` | `blob2` content id |
+| `visit` | `blob2` visit, `blob3` categories scrolled to, `double1` searches, `double2` clicked (1 or 0), `double3` position of the link clicked, `double4` seconds to the click, `double5` percent scrolled |
+| `search` | `blob2` visit, `blob3` query (empty if it was withheld), `double1` step, `double2` results |
+
+Searches that found nothing, most common first, through the
+[SQL API](https://developers.cloudflare.com/analytics/analytics-engine/sql-api/):
+
+```sql
+SELECT blob3 AS query, SUM(_sample_interval) AS times FROM aflink_beta
+WHERE blob1 = 'search' AND double2 = 0 AND blob3 != '' GROUP BY query ORDER BY times DESC LIMIT 50
+```
+
+Suggestions waiting for review (`closer_look` marks a site outside .mil and
+.gov):
+
+```sh
+npx wrangler d1 execute aflink-beta --remote -c wrangler.beta.jsonc --command "SELECT * FROM suggestions WHERE status = 'new'"
+```
+
+`npm run beta:serve` in the repo root runs all of it locally on :8787.
 
 ## Development
 

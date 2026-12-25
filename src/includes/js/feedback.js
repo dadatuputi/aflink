@@ -1,0 +1,118 @@
+// Broken-link reports, and one summary of how a visit's searching went, sent
+// when the visitor leaves or stops for a while. The summary says what is hard
+// to find; it holds nothing about who was looking. Runs before search.js,
+// whose events it listens for, and after scrub.js.
+(function () {
+  function send(what, body) {
+    return fetch('/feedback/' + what, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), keepalive: true });
+  }
+
+  // One report per link and visit
+  var button = document.querySelector('.report-button');
+  var status = document.querySelector('.report-status');
+  var reported = {};
+  var shown = null;
+  document.addEventListener('aflink:details', function (event) {
+    shown = event.detail.row.id;
+    button.disabled = !!reported[shown];
+    status.textContent = '';
+  });
+  button.addEventListener('click', function () {
+    var id = shown;
+    button.disabled = reported[id] = true;
+    send('report', { match: id }).then(function (res) {
+      if (!res.ok) throw new Error(res.status);
+      if (shown === id) status.textContent = 'Thank you. We will check this link.';
+    }).catch(function () {
+      reported[id] = false;
+      if (shown !== id) return;
+      button.disabled = false;
+      status.textContent = 'The report did not go through. Try again.';
+    });
+  });
+
+  if (navigator.globalPrivacyControl) return;
+
+  var SETTLED = 1200;            // typing has stopped
+  var IDLE = 5 * 60 * 1000;
+  var visit, typing, idle;
+
+  function start() {
+    visit = { searches: [], count: 0, clicked: false, scrolled: 0, categories: [] };
+  }
+  start();
+
+  function active() {
+    visit.since = visit.since || Date.now();
+    clearTimeout(idle);
+    idle = setTimeout(finish, IDLE);
+  }
+
+  // The search as it stood when typing stopped
+  var pending = null;
+  function settle() {
+    clearTimeout(typing);
+    if (!pending) return;
+    var last = visit.searches[visit.searches.length - 1];
+    var query = aflinkScrub(pending.query);
+    if (!last || last.raw !== pending.query) {
+      visit.count++;
+      // The first words tried matter most, then where the visitor ended up
+      if (visit.searches.length === 10) visit.searches.pop();
+      visit.searches.push({ q: query, n: pending.count, raw: pending.query });
+    }
+    pending = null;
+  }
+
+  document.addEventListener('aflink:search', function (event) {
+    active();
+    clearTimeout(typing);
+    pending = event.detail.query ? event.detail : null;
+    if (pending) typing = setTimeout(settle, SETTLED);
+  });
+
+  document.addEventListener('aflink:follow', function (event) {
+    active();
+    settle();
+    visit.clicked = true;
+    visit.position = event.detail.position || null;
+    visit.seconds = Math.round((Date.now() - visit.since) / 1000);
+  });
+
+  // How far down the list, and the last categories passed
+  var headings = Array.from(document.querySelectorAll('h3.category'));
+  var list = document.getElementById('link-list');
+  var waiting = false;
+  window.addEventListener('scroll', function () {
+    if (waiting || list.hidden) return;
+    waiting = true;
+    setTimeout(function () {
+      waiting = false;
+      if (list.hidden) return;
+      active();
+      var box = list.getBoundingClientRect();
+      var far = Math.round(100 * (window.innerHeight - box.top) / box.height);
+      visit.scrolled = Math.max(visit.scrolled, Math.min(100, Math.max(0, far)));
+      var passed = headings.filter(function (h) { return h.offsetParent && h.getBoundingClientRect().top < window.innerHeight / 2; }).pop();
+      if (passed && visit.categories.indexOf(passed.textContent) < 0) visit.categories = visit.categories.concat(passed.textContent).slice(-10);
+    }, 250);
+  }, { passive: true });
+
+  function finish() {
+    clearTimeout(idle);
+    settle();
+    if (visit.since) {
+      navigator.sendBeacon('/feedback/signals', JSON.stringify({
+        searches: visit.searches.map(function (s) { return { q: s.q, n: s.n }; }),
+        count: visit.count,
+        clicked: visit.clicked,
+        position: visit.position,
+        seconds: visit.seconds,
+        scrolled: visit.scrolled,
+        categories: visit.categories
+      }));
+    }
+    start();
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') finish(); });
+})();

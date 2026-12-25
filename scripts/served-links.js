@@ -9,7 +9,7 @@ export function servedLinks({ dir = 'src/links', unofficial = false } = {}) {
     // too, because a dead domain that comes back brings its links back.
     const site = assembleLinks({ ...readLinkFiles(dir), health: {} }, {});
     return [...Object.values(site.links).flat().filter(l => !l.isDeleted), ...(unofficial ? site.unofficial : [])]
-        .map(l => withHost(l.title, absoluteUrl(l.link)));
+        .map(l => ({ contentId: l.contentId, ...withHost(l.title, absoluteUrl(l.link)) }));
 }
 
 export const withHost = (title, url) => ({ title, url, host: hostOf({ link: url }) ?? '(unparseable URL)' });

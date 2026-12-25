@@ -1,0 +1,1035 @@
+{
+  "comment": "aflink's own notes on links, keyed by contentId; a portal sync never changes them. tags: the filters above the list. terms: words people search for that the title and summary lack; searched, not shown. access.open: hosts whose links need no CAC; access.government: hosts that expect a government sign-in (a leading dot covers every host under it); access.links: one link, over its host. merged: a duplicate row, and the row that stands for both.",
+  "access": {
+    "open": [
+      "www.af.mil",
+      "www.airuniversity.af.edu",
+      "www.resilience.af.mil",
+      "www.doctrine.af.mil",
+      "www.beready.af.mil",
+      "www.housing.af.mil",
+      "www.safcn.af.mil",
+      "www.defense.gov",
+      "www.esd.whs.mil",
+      "www.dscu.mil",
+      "www.studyguides.af.mil",
+      "www.afit.edu",
+      "www.aetc.af.mil",
+      "www.travel.dod.mil",
+      "www.defensetravel.dod.mil",
+      "wageandsalary.dcpas.osd.mil",
+      "militarypay.defense.gov",
+      "www.dfas.mil",
+      "mypay.dfas.mil",
+      "www.tsp.gov",
+      "tricare.mil",
+      "www.tricare.mil",
+      "www.opm.gov",
+      "www.usafmarathon.com",
+      "www.afpc.af.mil",
+      "www.militaryonesource.mil",
+      "www.esgr.mil",
+      "www.e-publishing.af.mil",
+      "static.e-publishing.af.mil",
+      "www.apd.army.mil",
+      "mydhl.express.dhl",
+      "www.fedex.com",
+      "www.ups.com",
+      "tools.usps.com",
+      "www.dbschenker.com",
+      "www.dau.edu",
+      "www.dla.mil",
+      "quicksearch.dla.mil",
+      "daf.dodmwrlibraries.org",
+      "www.homes.mil",
+      "my.mhsgenesis.health.mil",
+      "milconnect.dmdc.osd.mil",
+      "idco.dmdc.osd.mil",
+      "legalassistance.law.af.mil",
+      "www.myairforcebenefits.us.af.mil",
+      "portal.tricare-overseas.com",
+      "top.my.site.com",
+      "ice.disa.mil",
+      "afpaas.af.mil",
+      "www.ramstein.af.mil",
+      "www.usno.navy.mil",
+      "home.cards.citidirect.com",
+      "www.usajobs.gov",
+      "www.va.gov",
+      "www.americanforcestravel.com",
+      "militarychildcare.com",
+      "www.skillbridge.mil",
+      "discover.dtic.mil",
+      "www.cyber.mil",
+      "www.amc.af.mil",
+      "af.dodlodging.net",
+      "afas.org",
+      "www.arpc.afrc.af.mil",
+      "www.hqrio.afrc.af.mil"
+    ],
+    "government": [
+      ".cce.af.mil",
+      ".csd.disa.mil",
+      ".dps.mil",
+      ".advana.data.mil",
+      ".apps.mil",
+      ".okta.mil",
+      "www.my.af.mil",
+      "intelshare.intelink.gov",
+      "envision.af.mil",
+      "genai.mil",
+      "www.genai.mil",
+      "www.milsuite.mil",
+      "leave.af.mil",
+      "go.mil"
+    ],
+    "links": {
+      "85a471aa-e338-4de8-8ddb-55b0cdd24775": "open"
+    }
+  },
+  "merged": {
+    "cC2DB2BB29F0573F8019F1469D6F0000C": "cAF17B3959F0573F0019F146E6F44000A",
+    "1f8511d5-88a4-4036-977c-822841b17392": "cAF17B3959F0573F0019F146E6F44000A",
+    "20ccdc86-ef98-4c96-b05e-45a2f988650d": "c330D98A14C2434A1014C2815779400DC",
+    "c6925EC1B25B70FB5E044080020E329A9": "c44C00E3C8F10DAEF018F10F362520000",
+    "5d93a849-1f5e-4d51-b2d3-16d9d19e1262": "c9AE79FCC963EA18E01963FF836750010",
+    "3e441b0c-69f0-4b00-9947-d3dfbf3afb7f": "c330D98A14C7C2B3E014CDD8000700F35",
+    "0465fffd-b7b2-4d82-8033-7511d53e7d53": "c330D98A151CAE9B301520FD89758014D",
+    "cDD148DB87497A937017497DB15DA000C": "77efc173-dd2a-47c7-b8bb-64be42f7ff66",
+    "684719e5-8a7a-4d6f-a04b-238537d33877": "765553eb-6b4b-41e1-8746-fd340782dfdc",
+    "e72a0cd4-2411-4c0a-b4c1-a4277edb646e": "cB891FC769302A5F1019302B162E90000",
+    "c330D98A15559F9360155A297CAEE03C3": "c12916C788C16E34C018C17112A4C0006"
+  },
+  "notes": {
+    "05dddf39-d01b-4f78-86e0-fea3346c1ce9": {
+      "terms": [
+        "epb",
+        "opb",
+        "epr",
+        "opr",
+        "evaluation",
+        "performance brief",
+        "performance report",
+        "evals",
+        "eval"
+      ]
+    },
+    "0d23bca0-f31c-427a-9ad1-1dcc65aab117": {
+      "terms": [
+        "coding",
+        "udemy",
+        "free courses"
+      ]
+    },
+    "3c28f7d2-96d7-46fb-b625-e3bec00bbea9": {
+      "terms": [
+        "outlook",
+        "teams",
+        "onedrive",
+        "sharepoint"
+      ]
+    },
+    "41de8009-05c1-4f2f-a909-47290bcbea1f": {
+      "tags": [
+        "dod-wide"
+      ],
+      "terms": [
+        "pcs",
+        "moving",
+        "movers",
+        "household goods",
+        "hhg",
+        "pcs move"
+      ]
+    },
+    "4d27d77b-4d4d-4dbb-8406-81fafa89b93a": {
+      "terms": [
+        "will",
+        "power of attorney",
+        "poa",
+        "lawyer",
+        "notary"
+      ]
+    },
+    "4f0ad81e-aa82-47fe-92be-050e1b6a437a": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "53a622a6-f6a7-4044-aef1-628de6a0c203": {
+      "tags": [
+        "dod-wide"
+      ],
+      "terms": [
+        "certificates",
+        "old email",
+        "encrypted email"
+      ]
+    },
+    "561966fe-e90d-485a-85f5-5df945ef85d7": {
+      "tags": [
+        "guard-reserve"
+      ]
+    },
+    "578022f2-4396-4eb6-8852-9e494715d87e": {
+      "terms": [
+        "telework",
+        "work from home",
+        "vdi",
+        "remote access"
+      ]
+    },
+    "77efc173-dd2a-47c7-b8bb-64be42f7ff66": {
+      "tags": [
+        "dod-wide"
+      ],
+      "terms": [
+        "send large file",
+        "file transfer",
+        "encrypted file"
+      ]
+    },
+    "8741976f-c12b-4694-8f25-459aafeff887": {
+      "tags": [
+        "dod-wide"
+      ],
+      "terms": [
+        "overseas leave",
+        "country clearance",
+        "leave overseas"
+      ]
+    },
+    "8f3d50ff-0f72-4a86-8392-eca383118240": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "a171a74d-7a26-4b56-bd59-955f5be0d7fe": {
+      "terms": [
+        "afi",
+        "dafi",
+        "regulations",
+        "instructions",
+        "forms",
+        "afman",
+        "dafman"
+      ]
+    },
+    "a5105d4f-c4f3-4007-91fa-d484d77dcf08": {
+      "terms": [
+        "help desk",
+        "computer problem",
+        "password reset",
+        "trouble ticket",
+        "it support"
+      ]
+    },
+    "a7681434-b2f8-48b8-88ea-6025dfdf5ab9": {
+      "terms": [
+        "assignments",
+        "mentor",
+        "next assignment"
+      ]
+    },
+    "af6575d0-7310-4da8-ba16-ff434682c75f": {
+      "terms": [
+        "global address list",
+        "email address"
+      ]
+    },
+    "b2fa039d-e021-428e-b1e1-349174c9d967": {
+      "tags": [
+        "dod-wide"
+      ],
+      "terms": [
+        "cac renewal",
+        "new cac",
+        "cac appointment",
+        "rapids",
+        "dependent id"
+      ]
+    },
+    "c001A94037846B9B6017846E50E9F0002": {
+      "terms": [
+        "cbt",
+        "cyber awareness",
+        "annual training",
+        "adls"
+      ]
+    },
+    "c001A94037846B9B6017846E664520006": {
+      "terms": [
+        "cbt",
+        "cyber awareness",
+        "annual training",
+        "adls"
+      ]
+    },
+    "c0ECF2BB843D4969B0143DA1102DA006A": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c0ECF2BB84AE5734F014AFEB732F50361": {
+      "tags": [
+        "dod-wide"
+      ],
+      "terms": [
+        "free tax filing",
+        "taxes",
+        "counseling",
+        "spouse",
+        "family help"
+      ]
+    },
+    "c0ECF2BB84AE5734F014AFEDA85F40375": {
+      "tags": [
+        "dod-wide"
+      ],
+      "terms": [
+        "base housing",
+        "rent",
+        "apartment",
+        "house hunting"
+      ]
+    },
+    "c0ECF2BB851EE903001521316ADDD01A2": {
+      "tags": [
+        "dod-wide"
+      ],
+      "terms": [
+        "housing allowance",
+        "rent"
+      ]
+    },
+    "c0ECF2BB857339DFC015754CA85EB003B": {
+      "tags": [
+        "guard-reserve"
+      ],
+      "terms": [
+        "reserve jobs",
+        "open positions"
+      ]
+    },
+    "c12916C787AC9990E017AC9A841820000": {
+      "terms": [
+        "pt test",
+        "fitness test",
+        "fitness assessment",
+        "pfa",
+        "pfra",
+        "pt score"
+      ]
+    },
+    "c1D231AFA7653680D0176539159A30001": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c2832F169815D983D01815DA0174F0000": {
+      "terms": [
+        "epb",
+        "opb",
+        "epr",
+        "opr",
+        "evaluation",
+        "performance brief",
+        "performance report",
+        "evals",
+        "eval"
+      ]
+    },
+    "c2981A0357647D195017648162E7D0000": {
+      "terms": [
+        "assignments",
+        "dream sheet",
+        "base of preference",
+        "equal plus"
+      ]
+    },
+    "c2D8EB9D6367962C80136AD2676A906FD": {
+      "tags": [
+        "dod-wide"
+      ],
+      "terms": [
+        "joint training",
+        "sere",
+        "annual training"
+      ]
+    },
+    "c2D8EB9D64281825001429541E9A30148": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c2D8EB9D64281825001429542AB74014A": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c2D8EB9D6439D82960143D44988741355": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c2D8EB9D6439D82960143D45011A51357": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c2D8EB9D6439D82960143D450D9A11359": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c2D8EB9D643DF92570143E4EBCC83004C": {
+      "terms": [
+        "promotion test",
+        "waps",
+        "pdg",
+        "study guide",
+        "pfe"
+      ]
+    },
+    "c2D8EB9D643DF92570143E4F26ECE0056": {
+      "terms": [
+        "shirt",
+        "first shirt",
+        "1st sgt",
+        "1st sergeant"
+      ]
+    },
+    "c2D8EB9D6440F182F01440F5AB27E0019": {
+      "tags": [
+        "dod-wide"
+      ],
+      "terms": [
+        "lodging rate",
+        "hotel rate",
+        "meal rate"
+      ]
+    },
+    "c2DA148127A103425017A1043660C0000": {
+      "terms": [
+        "muster",
+        "accountability",
+        "hurricane",
+        "evacuation"
+      ]
+    },
+    "c330D98A143D937EF0143D9CA4D9E002A": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c330D98A143D937EF0143DADB83BC005E": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c330D98A148330A54014842D98A0D0D18": {
+      "terms": [
+        "assignments",
+        "mentor",
+        "next assignment"
+      ]
+    },
+    "c330D98A14B794B63014BBCE882AB063C": {
+      "tags": [
+        "space-force"
+      ]
+    },
+    "c330D98A14C7C2B3E014CDD8000700F35": {
+      "tags": [
+        "dod-wide"
+      ],
+      "terms": [
+        "add dependent",
+        "newborn",
+        "marriage",
+        "spouse",
+        "dependents"
+      ]
+    },
+    "c330D98A150FC749601512505C67301D5": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c330D98A151CAE9B301520FD89758014D": {
+      "tags": [
+        "dod-wide"
+      ],
+      "terms": [
+        "overseas leave",
+        "country clearance",
+        "leave overseas"
+      ]
+    },
+    "c330D98A15C7ED696015CA92A651B02E5": {
+      "tags": [
+        "guard-reserve"
+      ]
+    },
+    "c330D98A15C7ED696015CB85810FA0448": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c330D98A15E3E4554015E3F306F060004": {
+      "terms": [
+        "leave request",
+        "days off",
+        "vacation",
+        "pass"
+      ]
+    },
+    "c330D98A15EF785FE016079EEE9FD1C73": {
+      "tags": [
+        "guard-reserve"
+      ],
+      "terms": [
+        "reserve jobs",
+        "open positions"
+      ]
+    },
+    "c330D98A15EF785FE01607A0E72001C82": {
+      "terms": [
+        "outprocessing",
+        "out-processing",
+        "pcs checklist"
+      ]
+    },
+    "c41A685A493D4A5B30193D55F26C2000E": {
+      "tags": [
+        "dod-wide",
+        "guard-reserve"
+      ]
+    },
+    "c44C00E3C8F10DAEF018F10F362520000": {
+      "tags": [
+        "dod-wide"
+      ],
+      "terms": [
+        "doctor appointment",
+        "medical appointment",
+        "refill",
+        "prescription",
+        "immunization records",
+        "test results",
+        "patient portal",
+        "pharmacy"
+      ]
+    },
+    "c6925EC1B37D20FB5E044080020E329A9": {
+      "tags": [
+        "dod-wide",
+        "guard-reserve"
+      ]
+    },
+    "c6925EC1B3D290FB5E044080020E329A9": {
+      "tags": [
+        "civilian"
+      ]
+    },
+    "c6925EC1B3DB20FB5E044080020E329A9": {
+      "tags": [
+        "civilian"
+      ]
+    },
+    "c6925EC1B3FD60FB5E044080020E329A9": {
+      "terms": [
+        "vred",
+        "pcars",
+        "emergency data",
+        "virtual mpf",
+        "retirement application",
+        "separation"
+      ]
+    },
+    "c6925EC1B41DB0FB5E044080020E329A9": {
+      "tags": [
+        "dod-wide"
+      ],
+      "terms": [
+        "travel voucher",
+        "tdy",
+        "travel orders",
+        "travel reimbursement",
+        "book travel"
+      ]
+    },
+    "c6925EC1B5DDC0FB5E044080020E329A9": {
+      "terms": [
+        "assignments",
+        "dream sheet",
+        "base of preference",
+        "equal plus"
+      ]
+    },
+    "c6925EC1B60440FB5E044080020E329A9": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c6925EC1B62490FB5E044080020E329A9": {
+      "terms": [
+        "tuition assistance",
+        "college",
+        "ccaf",
+        "degree"
+      ]
+    },
+    "c6925EC1B6DF50FB5E044080020E329A9": {
+      "tags": [
+        "civilian"
+      ]
+    },
+    "c6925EC1B6E830FB5E044080020E329A9": {
+      "tags": [
+        "guard-reserve"
+      ]
+    },
+    "c6925EC1B712A0FB5E044080020E329A9": {
+      "tags": [
+        "guard-reserve"
+      ],
+      "terms": [
+        "guard orders",
+        "military orders",
+        "active duty orders"
+      ]
+    },
+    "c6925EC1B73D80FB5E044080020E329A9": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c6925EC1B75010FB5E044080020E329A9": {
+      "tags": [
+        "civilian"
+      ]
+    },
+    "c6925EC1B781F0FB5E044080020E329A9": {
+      "tags": [
+        "civilian"
+      ]
+    },
+    "c6925EC1B7A130FB5E044080020E329A9": {
+      "tags": [
+        "dod-wide",
+        "civilian"
+      ],
+      "terms": [
+        "retirement savings",
+        "401k"
+      ]
+    },
+    "c6925EC1B7C700FB5E044080020E329A9": {
+      "tags": [
+        "civilian"
+      ]
+    },
+    "c6925EC1B86C80FB5E044080020E329A9": {
+      "tags": [
+        "dod-wide",
+        "guard-reserve"
+      ]
+    },
+    "c6925EC1B87CB0FB5E044080020E329A9": {
+      "tags": [
+        "civilian"
+      ]
+    },
+    "c6925EC1B8A6D0FB5E044080020E329A9": {
+      "tags": [
+        "guard-reserve"
+      ],
+      "terms": [
+        "drill",
+        "uta",
+        "idt",
+        "points",
+        "drill schedule"
+      ]
+    },
+    "c6925EC1B8B2B0FB5E044080020E329A9": {
+      "tags": [
+        "guard-reserve"
+      ],
+      "terms": [
+        "reserve orders",
+        "military orders",
+        "active duty orders"
+      ]
+    },
+    "c6925EC1B8FDA0FB5E044080020E329A9": {
+      "tags": [
+        "space-force"
+      ]
+    },
+    "c6925EC1B98880FB5E044080020E329A9": {
+      "tags": [
+        "civilian"
+      ],
+      "terms": [
+        "sf50",
+        "civilian personnel",
+        "dpmap",
+        "appraisal"
+      ]
+    },
+    "c6925EC1BA1EB0FB5E044080020E329A9": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c6925EC1BADA70FB5E044080020E329A9": {
+      "tags": [
+        "civilian"
+      ]
+    },
+    "c6925EC1BAF610FB5E044080020E329A9": {
+      "terms": [
+        "prda",
+        "personnel records",
+        "old evaluations"
+      ]
+    },
+    "c6925EC1BCF7C0FB5E044080020E329A9": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c6925EC1BEA760FB5E044080020E329A9": {
+      "tags": [
+        "dod-wide"
+      ],
+      "terms": [
+        "les",
+        "w2",
+        "w-2",
+        "pay stub",
+        "paycheck",
+        "tax form",
+        "allotment",
+        "direct deposit"
+      ]
+    },
+    "c6925EC1BFA1D0FB5E044080020E329A9": {
+      "terms": [
+        "muster",
+        "accountability",
+        "hurricane",
+        "evacuation"
+      ]
+    },
+    "c78CDB8069252B1E2019252B77B850000": {
+      "tags": [
+        "dod-wide"
+      ],
+      "terms": [
+        "niprgpt",
+        "ai",
+        "chatgpt",
+        "chatbot",
+        "gemini"
+      ]
+    },
+    "c88B4F00B2C52D7E7012C5564103B002E": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c88B4F00B39C57917013AE55DE8F63B8C": {
+      "tags": [
+        "guard-reserve"
+      ]
+    },
+    "c88B4F00B3D92481D013DA2BEE21F005D": {
+      "tags": [
+        "guard-reserve"
+      ]
+    },
+    "c88B4F00B3DF677C3013E1E28D9C8064F": {
+      "tags": [
+        "civilian"
+      ],
+      "terms": [
+        "time card",
+        "timecard",
+        "civilian leave"
+      ]
+    },
+    "c88B4F00B41D2F51E01426D2540821282": {
+      "terms": [
+        "dress and appearance",
+        "36-2903",
+        "uniform wear"
+      ]
+    },
+    "c88B4F00B42819409014294C879BF0075": {
+      "terms": [
+        "pt standards",
+        "pt charts",
+        "pt test",
+        "fitness test"
+      ]
+    },
+    "c88B4F00B42819409014294CB77330079": {
+      "terms": [
+        "pha",
+        "physical",
+        "annual physical"
+      ]
+    },
+    "c88B4F00B42819409014294D167ED0085": {
+      "tags": [
+        "civilian"
+      ]
+    },
+    "c88B4F00B42819409014294D258EE0087": {
+      "terms": [
+        "crisis line",
+        "988",
+        "mental health"
+      ]
+    },
+    "c88B4F00B42819409014294D334830089": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c88B4F00B439D7EF80143E396587109CB": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c88B4F00B448F00880144ACD167D90491": {
+      "tags": [
+        "civilian"
+      ]
+    },
+    "c896B5E1D7AED258D017AED6808900001": {
+      "terms": [
+        "certificates",
+        "old email",
+        "encrypted email"
+      ]
+    },
+    "c9AE79FCC76AF75C60176AF937A700002": {
+      "tags": [
+        "civilian"
+      ],
+      "terms": [
+        "sf50",
+        "civilian personnel",
+        "dpmap",
+        "appraisal"
+      ]
+    },
+    "cA1FBF31D25AE0DF201260E77CE82110B": {
+      "tags": [
+        "dod-wide"
+      ],
+      "terms": [
+        "travel risk",
+        "road trip"
+      ]
+    },
+    "cA4057E1F356423810135CA24BBC70A73": {
+      "tags": [
+        "guard-reserve"
+      ]
+    },
+    "cA4057E1F3679634D0136D11E20CA082D": {
+      "terms": [
+        "base housing",
+        "rent",
+        "apartment",
+        "house hunting"
+      ]
+    },
+    "cA4057E1F428205D0014294DAA34200EC": {
+      "terms": [
+        "afi",
+        "dafi",
+        "regulations",
+        "instructions",
+        "forms",
+        "afman",
+        "dafman"
+      ]
+    },
+    "cA4057E1F440888E90144094255CA0019": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "cA4057E1F448EFCC80144944784100115": {
+      "terms": [
+        "shots",
+        "immunizations",
+        "vaccine",
+        "medical readiness",
+        "dental class",
+        "pha"
+      ]
+    },
+    "cAF429CFD9302A5F4019302CBCEB50001": {
+      "terms": [
+        "promotion results",
+        "promotion list",
+        "line number",
+        "stripes"
+      ]
+    },
+    "cB8C9E057815D985101815DA2CE110000": {
+      "terms": [
+        "award",
+        "awards package",
+        "medal",
+        "decoration",
+        "achievement medal",
+        "commendation medal"
+      ]
+    },
+    "cE28A64BE92E8E60D0192E9186C4C0000": {
+      "tags": [
+        "guard-reserve"
+      ]
+    },
+    "cE28A64BE92E8E60D0192E91BB42F0004": {
+      "tags": [
+        "guard-reserve"
+      ]
+    },
+    "cE3494DD043D9330A0143DA017D9D0020": {
+      "tags": [
+        "space-force"
+      ]
+    },
+    "cE3494DD043D9330A0143DAD96CD1004E": {
+      "tags": [
+        "dod-wide"
+      ],
+      "terms": [
+        "gtc",
+        "government travel card",
+        "credit card"
+      ]
+    },
+    "cE3494DD043D9330A0143DADC65C50050": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "cE3494DD047ABF89A0147B1D3D6D9015F": {
+      "tags": [
+        "dod-wide"
+      ],
+      "terms": [
+        "sgli",
+        "soes",
+        "life insurance",
+        "gi bill transfer",
+        "teb",
+        "dependents",
+        "dd214"
+      ]
+    },
+    "cE3494DD0489DB4490148D1D1C8B30712": {
+      "terms": [
+        "certification funding",
+        "credential",
+        "cert voucher"
+      ]
+    },
+    "cE3494DD051CB1089015217E067510437": {
+      "tags": [
+        "civilian"
+      ]
+    },
+    "cE3494DD0590D665D015A299A20201694": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "cE3494DD05A4B0E17015AC836175F0652": {
+      "terms": [
+        "outlook",
+        "email",
+        "owa",
+        "webmail"
+      ]
+    },
+    "cE3494DD05C7ED435015CE520ED3407BF": {
+      "tags": [
+        "dod-wide"
+      ],
+      "terms": [
+        "separation",
+        "retirement",
+        "transition",
+        "getting out"
+      ]
+    },
+    "cEF2EBCF192587D980192588737000004": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "cF575FC8E2231B53301225643AC270321": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "cF575FC8E236E61F10123AA5ED3A81517": {
+      "tags": [
+        "guard-reserve"
+      ]
+    },
+    "cF575FC8E256A5E6A012570549557029A": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "cFE3B28A1771B9B2001771BC2401A0001": {
+      "tags": [
+        "guard-reserve"
+      ],
+      "terms": [
+        "reserve orders",
+        "military orders",
+        "active duty orders"
+      ]
+    },
+    "cFE3B28A19CE21542019CE25A25F50001": {
+      "tags": [
+        "dod-wide"
+      ],
+      "terms": [
+        "niprgpt",
+        "ai",
+        "chatgpt",
+        "chatbot",
+        "gemini"
+      ]
+    },
+    "d4354ab6-8f1a-4c12-b79c-96292cf29bcd": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "f34449ce-533e-4705-8c3e-937b7ce8aa60": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "fa167ae6-0af3-4969-b0d1-491eec80438d": {
+      "tags": [
+        "guard-reserve"
+      ]
+    }
+  }
+}

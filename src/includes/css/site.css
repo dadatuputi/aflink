@@ -832,3 +832,261 @@ section[id] {
   outline: 2px solid var(--toggle-active-bg);
   outline-offset: -2px;
 }
+
+/* Beta mark in the masthead */
+.beta-badge {
+  margin-left: 0.4rem;
+  background-color: var(--toggle-active-bg);
+  color: var(--toggle-active-ink);
+  vertical-align: middle;
+}
+
+/* All links / DoD-wide switch, then the smaller filters under it */
+.view-switch {
+  display: inline-flex;
+  margin-top: 0.9rem;
+  border: 1px solid var(--pill-bg);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.view-switch button {
+  padding: 0.4rem 1.1rem;
+  border: 0;
+  background-color: var(--card-bg);
+  color: var(--card-ink);
+  font-weight: 600;
+}
+
+.view-switch button.active,
+.view-button.active {
+  background-color: var(--pill-bg);
+  border-color: var(--pill-bg);
+  color: var(--pill-ink);
+}
+
+.view-switch button:focus-visible,
+.view-button:focus-visible,
+.link-button:focus-visible,
+.pin-link:focus-visible,
+.your-link:focus-visible,
+.your-links-actions button:focus-visible {
+  outline: 2px solid var(--input-focus-border);
+  outline-offset: -3px;
+}
+
+.view-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.7rem;
+}
+
+.view-button {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  background-color: var(--card-bg);
+  color: var(--card-ink);
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+
+.link-button,
+.your-links-actions button {
+  padding: 0.25rem 0.4rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 0.82rem;
+  text-decoration: underline;
+}
+
+/* Small marks after a title */
+.chip {
+  display: inline-block;
+  flex-shrink: 0;
+  margin-left: 0.45rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--card-border);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.chip-unconfirmed {
+  border-color: var(--overridden-red);
+  color: var(--overridden-red);
+}
+
+.chip-official {
+  background-color: var(--pill-bg);
+  color: var(--pill-ink);
+}
+
+/* Pin, opposite the edit and delete icons; a pinned row always shows its star */
+.pin-link {
+  position: absolute;
+  left: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  padding: 0.3rem 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--icon);
+  font-size: 1.05rem;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pin-link.on,
+.pin-link:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+  .link-container:hover .pin-link {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* A pinned star needs its room on a phone too */
+@media (max-width: 575.98px) {
+  .link-container:has(.pin-link.on) .link-main {
+    padding-left: 2.6rem;
+    padding-right: 2.6rem;
+  }
+}
+
+#your-links {
+  margin-top: 1rem;
+}
+
+#your-links.searching {
+  display: none;
+}
+
+#your-links-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.your-link {
+  max-width: 17rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  background-color: var(--card-bg);
+  color: var(--card-ink);
+  font-size: 0.88rem;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.your-link:hover {
+  background-color: var(--hover-bg);
+  color: var(--card-ink);
+}
+
+#pins-status {
+  overflow-wrap: anywhere;
+}
+
+#shared-pins {
+  margin: 1rem auto 0;
+}
+
+/* Text pages: access help, changes, MCP servers and the suggestion form */
+.page-text {
+  max-width: 760px;
+}
+
+.page-text.narrow {
+  max-width: 560px;
+}
+
+.page-text a:not(.view-button),
+#no-results a,
+#about a,
+#exit-modal .modal-body a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.page-text li {
+  margin-bottom: 0.5rem;
+}
+
+.plain-list {
+  list-style: disc;
+}
+
+.server code {
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+.change-list {
+  margin: 0.4rem 0 0;
+  padding: 0;
+}
+
+.change-title {
+  overflow-wrap: anywhere;
+}
+
+.form-text {
+  color: var(--muted);
+}
+
+.alert-failed {
+  border: 1px solid var(--overridden-red);
+  color: var(--overridden-red);
+}
+
+.page-text .form-label {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.view-count {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+.page-text .view-bar {
+  margin-bottom: 1.2rem;
+}
+
+@media (min-width: 992px) {
+  .navbar .nav-link {
+    white-space: nowrap;
+  }
+}
+
+/* Finger-sized controls on touch screens */
+@media (pointer: coarse) {
+  .view-switch button,
+  .view-button,
+  .link-button,
+  .your-link,
+  .your-links-actions button {
+    min-height: 44px;
+  }
+
+  .your-link {
+    line-height: 34px;
+  }
+}

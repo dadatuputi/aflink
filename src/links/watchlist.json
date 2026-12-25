@@ -1,0 +1,28 @@
+{
+  "comment": "What people type, and a link that must be among the first four suggestions. test/link-notes.test.js checks them. When a search that should work does not, add it here and a term for the link in links_notes.json.",
+  "searches": {
+    "pt test": "myFitness (myFSS)",
+    "fitness test": "myFitness (myFSS)",
+    "mypay": "myPay | Leave and Earnings Statements (LES)",
+    "les": "myPay | Leave and Earnings Statements (LES)",
+    "w2": "myPay | Leave and Earnings Statements (LES)",
+    "leave": "LeaveWeb Direct Link",
+    "travel voucher": "DTS (Defense Travel System)",
+    "per diem": "Per Diem Rates",
+    "sgli": "milConnect",
+    "vred": "vMPF (Virtual Military Personnel Flight)",
+    "pcars": "vMPF (Virtual Military Personnel Flight)",
+    "webmail": "Office 365 Webmail / OWA / E-mail",
+    "epb": "myEval (Evaluation Management)",
+    "opb": "myEval (Evaluation Management)",
+    "evals": "myEval (Evaluation Management)",
+    "medal": "myDecs (Decorations and Medals)",
+    "refill": "MHS GENESIS",
+    "pharmacy": "MHS GENESIS",
+    "gi bill": "milConnect",
+    "bah": "BAH Rate Look Up",
+    "dafi": "USAF Publications and Forms (epubs)",
+    "shirt": "USAF First Sergeant Academy (Barnes Center)",
+    "help desk": "EITaaS / Enterprise Service Desk (ESD) / Help Desk"
+  }
+}

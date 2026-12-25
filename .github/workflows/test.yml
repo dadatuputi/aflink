@@ -56,6 +56,10 @@ jobs:
       - name: Check the search worker bundles
         # What Workers Builds deploys, short of the upload
         run: npm run check -w search_worker
+      - name: Check the beta bundles
+        run: npm run beta:build && npm run check -w search_worker -- -c wrangler.beta.jsonc
+        env:
+          AFLINK_BETA: '1'
 
   browsers:
     name: getlinks.js in Chromium and Firefox
@@ -74,8 +78,11 @@ jobs:
       - name: Install Dependencies
         run: npm ci
       - name: Build site
-        # test-browser/layout.test.js checks the built page's layout
-        run: npm run dev:build
+        # test-browser/layout.test.js checks the built page's layout;
+        # beta.test.js checks the beta build
+        run: |
+          npm run dev:build
+          npm run beta:build
       - name: Find Playwright version
         id: playwright
         run: echo "version=$(node -p 'require("playwright/package.json").version')" >> $GITHUB_OUTPUT

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
+    "beta": "wrangler d1 migrations apply aflink-beta --local -c wrangler.beta.jsonc && AFLINK_BETA=1 wrangler dev -c wrangler.beta.jsonc --var TURNSTILE_SECRET:1x0000000000000000000000000000000AA",
     "deploy": "wrangler deploy",
     "check": "wrangler deploy --dry-run"
   },

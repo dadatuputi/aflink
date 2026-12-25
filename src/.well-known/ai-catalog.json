@@ -7,7 +7,7 @@
       "data": {
         "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
         "name": "us.aflink/search",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "title": "aflink: search AF links",
         "description": "Read-only search of aflink.us, a public mirror of the U.S. Air Force portal quick links.",
         "websiteUrl": "https://aflink.us",

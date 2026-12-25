@@ -4,57 +4,15 @@ html.bg-spice-brown(lang='en')
   - var pageTitle = 'Link Overrides - USAF Links'
   include includes/head.pug
 
-  //- Navigation
   +navigation
-    a.nav-link(href='#about') About
-    a.nav-link(href='#update') Update Links
-    a.nav-link(href='/tutorial') Tutorial
 
-  //- Page Content
   main
-    section#list.bg-sage.text-center
+    section.bg-sage.text-center
       .container
-        .offcenter
-          h1.h2 Active Link Overrides
-          em.d-none.d-md-block Updated #{override_date}
-      
-        if overrideEvents.length > 0
-          p #{overrideEvents.length} override#{overrideEvents.length !== 1 ? 's' : ''} currently active
-
-          //- One row per override, newest first; a link changed twice appears twice
-          div#link-list.list-group
-            each ev in overrideEvents
-              .list-group-item.list-group-item-action.border-top.link-container
-                  .col
-                      .overridden-title #{ev.beforeTitle}
-                      .overridden-link.small.text-muted.font-italic(title=ev.beforeLink) #{ev.beforeLink}
-                  if ev.isDeleted
-                      .col-1.text-center
-                          | ↛
-                          .overridden-date.small.text-muted.font-italic #{ev.date}
-                      .col
-                          .overridden-title.text-muted.font-italic Deleted
-                  else
-                      .col-1.text-center
-                          | →
-                          .overridden-date.small.text-muted.font-italic #{ev.date}
-                      .col
-                          .overridden-title #{ev.afterTitle}
-                          .overridden-link.small.text-muted.font-italic(title=ev.afterLink) #{ev.afterLink}
-
-        else
-          .no-overrides.alert.alert-info
-            p No overrides are currently active.
-            p All links are showing their original Air Force portal values.
-
-    section#about.bg-olive-drab.text-center
-      .container
-        h2 About
+        h1.h2 Link Overrides
         p.lead
-          | This list shows active link overrides for the Air Force portal. Sometimes the USAF is slow to update broken or bad links, so they can be overridden.
+          | Overrides are now part of 
+          a(href='/changes/#Correction') What changed
+          | , with everything the portal and the community added or removed.
 
-    include includes/update.pug
-
-  section#footer.bg-spice-brown.py-1.text-end
-  
   include includes/foot.pug

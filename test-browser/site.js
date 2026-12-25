@@ -6,14 +6,13 @@ import http from 'node:http'
 import path from 'node:path'
 import { chromium, firefox } from 'playwright'
 
-const SITE = '_site'
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' }
 
 export const BROWSERS = [['chromium', chromium], ['firefox', firefox]]
 
-export function serveSite () {
-  assert.ok(fs.existsSync(path.join(SITE, 'index.html')), 'run `npm run dev:build` first')
-  const root = path.resolve(SITE)
+export function serveSite (dir = '_site') {
+  assert.ok(fs.existsSync(path.join(dir, 'index.html')), 'run `npm run dev:build` first (`npm run beta:build` for _beta)')
+  const root = path.resolve(dir)
   const changed = {}   // path: body, for a page that changes while a test runs
   const server = http.createServer((req, res) => {
     let file = path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname))
@@ -29,13 +28,13 @@ export function serveSite () {
 }
 
 // Runs fn(page, site) in each browser. `path` is the page to open first (null
-// for none), `launch` holds launch options by browser name; the other options
+// for none), `dir` the build to serve, `launch` holds launch options by browser name; the other options
 // are Playwright context options.
-export function onPage (label, { path: start = '/', launch = {}, ...contextOptions }, fn) {
+export function onPage (label, { path: start = '/', dir, launch = {}, ...contextOptions }, fn) {
   for (const [name, type] of BROWSERS) {
     test(`${name}: ${label}`, async () => {
       const browser = await type.launch(launch[name])
-      const site = await serveSite()
+      const site = await serveSite(dir)
       try {
         const context = await browser.newContext(contextOptions)
         // Google Analytics never hears from a test

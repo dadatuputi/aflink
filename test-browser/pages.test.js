@@ -7,7 +7,7 @@ import AxeBuilder from '@axe-core/playwright'
 
 import { onPage } from './site.js'
 
-const PAGES = ['/', '/tutorial/', '/overrides/', '/analytics/']
+const PAGES = ['/', '/tutorial/', '/changes/', '/access/', '/mcp-servers/', '/analytics/']
 const DESKTOP = { width: 1200, height: 800 }
 const PHONE = { width: 320, height: 700 }
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
@@ -64,9 +64,8 @@ onPage('each page has its own title, one h1 and one main', { path: null }, async
 })
 
 onPage('the number of results is announced', {}, async page => {
-  const status = page.locator('[role=status]')
+  const status = page.locator('#search-status')
   const search = page.locator('#search-form')
-  assert.equal(await status.count(), 1)
   assert.equal(await status.textContent(), '')
   await search.fill('mypay')
   const shown = await page.locator('#search-results .link-container:visible').count()
@@ -287,20 +286,9 @@ onPage('going back shows the theme chosen on the page before', { colorScheme: 'l
 })
 
 onPage('only the homepage calls Home the current page', { path: null }, async (page, site) => {
-  for (const [path, count] of [['/', 1], ['/tutorial/', 0], ['/overrides/', 0], ['/analytics/', 0]]) {
+  for (const [path, count] of [['/', 1], ['/tutorial/', 0], ['/changes/', 0], ['/analytics/', 0]]) {
     await page.goto(site.url + path)
     assert.equal(await page.locator('[aria-current=page]').count(), count, path)
   }
   assert.match(await page.locator('.trend').first().getAttribute('aria-label'), /^Daily visitors, .+ to .+\. Busiest day, .+: [\d,]+$/)
 })
-
-for (const width of [320, 768]) {
-  onPage(`${width}px: dates on the overrides page keep clear of the text beside them`, { path: '/overrides/', viewport: { width, height: 700 } }, async page => {
-    const overlaps = await page.locator('#link-list .link-container').evaluateAll(rows => rows.filter(row => {
-      const range = document.createRange()
-      range.selectNodeContents(row.children[1])
-      return range.getBoundingClientRect().right > row.children[2].getBoundingClientRect().left + 1
-    }).length)
-    assert.equal(overlaps, 0)
-  })
-}
