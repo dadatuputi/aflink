@@ -56,8 +56,7 @@
 
   // Runs a change that can remove the focused button, then keeps the focus on
   // the page: on the same link's row, the given fallback or the search box
-  function keepFocus (change, fallback) {
-    const at = document.activeElement
+  function keepFocus (change, fallback, at = document.activeElement) {
     const id = at.closest('[data-id]')?.dataset.id
     change()
     if (at === document.body || (at.isConnected && at.checkVisibility())) return
@@ -146,9 +145,9 @@
     announce('views', { shown, on: chosen().length > 0 })
     return shown.length
   }
-  function changeViews () {
+  function changeViews (at) {
     let n
-    keepFocus(() => { n = drawViews(); search(); address() }, boxes[0].checkVisibility() ? boxes[0] : $('.views-open'))
+    keepFocus(() => { n = drawViews(); search(); address() }, boxes[0].checkVisibility() ? boxes[0] : $('.views-open'), at)
     if (results.hidden) $('#said').textContent = chosen().length ? $('#view-note').textContent : `All ${plural(n, 'link')}.`
   }
 
@@ -296,8 +295,9 @@
     const top = search()[0]
     if (top) $('a', hitList).click()
   })
-  viewForm.addEventListener('change', changeViews)
-  viewForm.addEventListener('reset', () => setTimeout(changeViews))
+  viewForm.addEventListener('change', () => changeViews())
+  // The reset happens after its event, and hides the button that was pressed
+  viewForm.addEventListener('reset', () => setTimeout(changeViews, 0, document.activeElement))
   $('#wider').addEventListener('click', () => {
     setViews([])
     q.value = q.value.replace(NO_CAC, ' ').trim()

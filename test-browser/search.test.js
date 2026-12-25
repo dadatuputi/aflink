@@ -62,6 +62,8 @@ onPage('the page shows the same results, in the same order, as the shared rankin
             description: row.querySelector('.summary-more')?.getAttribute('data-description') ?? '',
             terms: row.dataset.terms ?? '',
             milOnly: !!row.querySelector('.mil-only'),
+            popular: Number(row.dataset.popular) || 0,
+            unofficial: !!row.closest('#unofficial-list'),
           }, words),
         }
       }).filter(r => r.matched).sort((a, b) => b.score - a.score || a.order - b.order)
