@@ -1,0 +1,54 @@
+name: Page Check
+
+# Weekly: opens an issue for links whose page is gone from a site that still
+# answers. Changes no link. See scripts/check-pages.js.
+on:
+  schedule:
+    - cron: '53 10 * * 3'   # Wednesdays 10:53 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+# bash with pipefail: a failure before a `| tee` fails the step
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Check pages
+        run: node scripts/check-pages.js | tee -a $GITHUB_STEP_SUMMARY
+
+      - name: Open an issue when another page is gone
+        if: github.ref == 'refs/heads/master'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const fs = require('fs');
+            if (!fs.existsSync('/tmp/dead_pages.md')) return;
+            const body = fs.readFileSync('/tmp/dead_pages.md', 'utf8');
+            const labels = ['dead-page'];
+            const { data: [last] } = await github.rest.issues.listForRepo({ ...context.repo, state: 'all', labels: labels[0], per_page: 1 });
+            // Closing the issue settles the pages it names; only another one reopens the matter
+            const pages = body.split('\n').filter(line => line.startsWith('- '));
+            if (pages.every(page => last?.body?.includes(page))) return;
+            if (last?.state === 'open') {
+              await github.rest.issues.update({ ...context.repo, issue_number: last.number, body });
+            } else {
+              await github.rest.issues.create({ ...context.repo, title: 'Links whose page is gone', body, labels, assignees: ['dadatuputi'] });
+            }

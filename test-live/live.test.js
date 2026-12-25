@@ -18,8 +18,8 @@ function onLivePage (label, path, fn) {
     try {
       const context = await browser.newContext()
       const reports = []
-      // Cloudflare's tag gateway sends reports through the site's address, so a
-      // report is known by the tag's id
+      // Cloudflare's tag gateway adds a second copy of the tag, which reports
+      // through the site's address, so a report is known by the tag's id
       await context.route(url => url.searchParams.has('tid') || url.hostname.endsWith('google-analytics.com'), route => {
         const request = route.request()
         const { searchParams } = new URL(request.url())
@@ -48,11 +48,12 @@ onLivePage('search works, and ?q= fills the box', '/?q=mypay', async page => {
 })
 
 for (const path of ['/', '/tutorial/', '/overrides/', '/analytics/']) {
-  onLivePage(`${path} runs its scripts and reports a page view`, path, async (page, reports) => {
+  onLivePage(`${path} runs its scripts and counts one page view`, path, async (page, reports) => {
     await page.locator('[data-theme-choice=dark]').click()
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
+    // Long enough for a second count to show
     await page.waitForTimeout(8000)
-    assert.ok(reports.includes('page_view'), reports.join())
+    assert.deepEqual(reports.filter(event => event === 'page_view'), ['page_view'])
   })
 }
 
