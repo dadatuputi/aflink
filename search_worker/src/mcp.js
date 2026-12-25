@@ -34,7 +34,7 @@ const SEARCH_TOOL = {
   title: 'Search AF links',
   description:
     'Search aflink.us for Air Force and DoD websites by name, acronym, URL, category or purpose ' +
-    '(for example "mypay", "travel voucher", "leave"). Every word must match. Returns each link\'s ' +
+    '(for example "mypay", "travel voucher", "leave"). Every word must match; when nothing does, small misspellings are corrected. Returns each link\'s ' +
     'title, URL and category, best matches (title matches) first. Links in the UNOFFICIAL category ' +
     'are third-party sites, not run by the Air Force. milOnly marks a link said to open only from a ' +
     'government (.mil) network.',
@@ -113,9 +113,9 @@ const CORS = {
   'access-control-max-age': '86400',
 }
 
-// `search(links, term, max)` and `links` come from index.js, so the tool
-// answers from exactly the list and ranking the address-bar suggestions use.
-export function createMcp({ search, links }) {
+// `search(term, max)` comes from index.js, so the tool answers from exactly the
+// list and ranking the address-bar suggestions use.
+export function createMcp({ search }) {
   // Runs once per HTTP request; an older client's batch can hold many calls
   const handler = createMcpHandler(() => {
     let searches = 0
@@ -124,7 +124,7 @@ export function createMcp({ search, links }) {
       { instructions: INSTRUCTIONS, capabilities: { tools: { listChanged: false } } },
     )
     server.registerTool('search_links', SEARCH_TOOL, args =>
-      ++searches > 1 ? toolError('one search per request') : searchLinks(args, { search, links }))
+      ++searches > 1 ? toolError('one search per request') : searchLinks(args, search))
     return server
   }, { maxRequestBodySize: MAX_BODY_BYTES })
 
@@ -149,11 +149,12 @@ export function createMcp({ search, links }) {
 const toolError = text => ({ content: [{ type: 'text', text }], isError: true })
 
 // The SDK has checked the arguments against the tool's input schema
-function searchLinks({ query: raw, limit = DEFAULT_LIMIT }, { search, links }) {
+function searchLinks({ query: raw, limit = DEFAULT_LIMIT }, search) {
   const query = raw.trim()
   if (!query) return toolError('query must not be blank')
 
-  const results = search(links, query, limit).map(link => ({
+  const { results: found, fixed } = search(query, limit)
+  const results = found.map(link => ({
     title: link.title,
     url: link.link,
     category: link.cat,
@@ -163,7 +164,7 @@ function searchLinks({ query: raw, limit = DEFAULT_LIMIT }, { search, links }) {
   }))
 
   const text = results.length
-    ? results.map(r => `${r.title} [${r.category}]${r.milOnly ? ' (.mil network only)' : ''}\n${r.url}${r.summary ? '\n' + r.summary : ''}`).join('\n\n')
+    ? (fixed ? `No aflink.us links match "${query}". These match "${fixed}":\n\n` : '') + results.map(r => `${r.title} [${r.category}]${r.milOnly ? ' (.mil network only)' : ''}\n${r.url}${r.summary ? '\n' + r.summary : ''}`).join('\n\n')
     : `No aflink.us links match "${query}". Try fewer or different words, or an acronym.`
 
   return { content: [{ type: 'text', text }], structuredContent: { query, results }, isError: false }

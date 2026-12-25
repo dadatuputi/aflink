@@ -33,7 +33,7 @@ for (const path of PAGES) {
 for (const colorScheme of ['light', 'dark']) {
   onPage(`${colorScheme}: search results, a dead link and both dialogs have no WCAG violation`, { viewport: DESKTOP, colorScheme }, async page => {
     // Highlights in a title, in a passage of a description and in both category tags
-    for (const query of ['mypay', 'statements', 'travel', 'unofficial']) {
+    for (const query of ['mypay', 'mypya', 'statements', 'travel', 'unofficial']) {
       await page.locator('#search-form').fill(query)
       await page.locator('#search-results .main-link').first().evaluate(a => a.classList.add('dead'))
       assert.deepEqual(await violations(page), [], query)

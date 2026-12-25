@@ -92,6 +92,30 @@ onPage('a search with no match says so', {}, async page => {
   assert.equal(await visible(page, '#list p.alert-dark'), false)
 })
 
+onPage('a misspelled search shows the right spelling\'s results, and follows none of them', {}, async page => {
+  await watchClicks(page)
+  await search(page).fill('mypay')
+  const expected = await results(page).allTextContents()
+  await search(page).fill('mypya')
+  assert.equal((await page.locator('#spelling').textContent()).trim(), 'No results for mypya. Showing results for mypay.')
+  assert.ok(await visible(page, '#spelling'))
+  assert.deepEqual(await results(page).allTextContents(), expected)
+  assert.match(await page.locator('#search-status').textContent(), /^No results for mypya\. Showing mypay: \d+ results?$/)
+  assert.equal(new URL(page.url()).searchParams.get('q'), 'mypya')
+  await search(page).press('Enter')
+  assert.deepEqual(await page.evaluate(() => window.followed), [])
+  await search(page).fill('mypay')
+  assert.equal(await visible(page, '#spelling'), false)
+  await search(page).press('Enter')
+  assert.equal(await page.evaluate(() => window.followed.length), 1)
+})
+
+onPage('an old suggestion for a link that is gone does not open a similar one', { path: null }, async (page, site) => {
+  await page.goto(`${site.url}/?q=${encodeURIComponent('myPya\u200b {OTHER}')}`)
+  assert.ok(await visible(page, '#spelling'))
+  assert.equal(await page.locator('#exit-modal').evaluate(d => d.open), false)
+})
+
 // Cloudflare's Rocket Loader serves the site with a made-up type on every script
 // that does not opt out; its own loader is blocked by the page's policy
 onPage('search and ?q= work behind Rocket Loader', { path: null }, async (page, site) => {

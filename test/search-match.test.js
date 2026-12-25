@@ -5,7 +5,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 
 import '../src/includes/js/search-match.js'
-const { normalize, parseQuery, matchLink, prepareLink, matchPrepared, matchRanges } = globalThis.AflinkSearch
+const { normalize, parseQuery, matchLink, prepareLink, matchPrepared, matchRanges, speller } = globalThis.AflinkSearch
 
 const match = (link, query) => matchLink(link, parseQuery(query))
 const LINK = { title: 'Office 365 Webmail / OWA / E-mail', url: 'https://portal.office.com', category: 'AIR FORCE INFORMATION' }
@@ -141,4 +141,36 @@ test('the reported case: exact and prefix title matches beat a description match
   const ranked = links.map((l, i) => ({ l, i, s: matchLink(l, words).score }))
     .sort((a, b) => b.s - a.s || a.i - b.i).map(x => x.l.title.split(' ')[0])
   assert.deepEqual(ranked, ['UTAPS', 'UTAPSWeb', 'MyBiz+'])
+})
+
+const spell = (...links) => speller(links.map(link => prepareLink(link)))
+
+test('a query that finds nothing is respelled with the words the links use', () => {
+  const fix = spell(LINK, { title: 'myPay', summary: 'Pay statements' }, { title: 'DTS', summary: 'Travel vouchers and orders' }, { title: 'Travel Card' })
+  for (const [typed, fixed] of [
+    ['mypya', 'mypay'],                          // swapped
+    ['myppay', 'mypay'],                         // one too many
+    ['webmil', 'webmail'],                       // one missing
+    ['Trabel', 'travel'],                        // one wrong
+    ['statmenst', 'statements'],                 // two slips in a long word
+    ['travel vuochers', 'travel vouchers'],      // the right word stays as typed
+    ['trvel vochers', 'travel vouchers'],
+  ]) assert.equal(fix(typed), fixed, typed)
+})
+
+test('a query is not respelled on a weak guess', () => {
+  const fix = spell({ title: 'Help Desk' }, { title: 'myPay' }, { title: 'DTS' })
+  for (const typed of [
+    'hello',                    // two slips from "help", in a short word
+    'dst',                      // three letters fit too many acronyms
+    'mypya zzzzz',              // a word nothing is close to
+    'mypya desk',               // no link has both
+    'mypay', 'mypay desk',      // nothing is misspelled
+    'hepl dekx mypya',          // too many wrong words
+    '', '  ', 'x'.repeat(200),
+  ]) assert.equal(fix(typed), null, typed)
+})
+
+test('between equally close words, the one more links use wins', () => {
+  assert.equal(spell({ title: 'Trail' }, { title: 'Train' }, { title: 'Train yard' })('traix'), 'train')
 })

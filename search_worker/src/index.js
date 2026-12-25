@@ -16,7 +16,7 @@ import { createMcp } from './mcp.js'
 // Written by build-links.js before every deploy (wrangler's build command)
 import bundledLinks from './links.generated.js'
 
-const { parseQuery, prepareLink, matchPrepared, UNOFFICIAL_CATEGORY } = globalThis.AflinkSearch
+const { parseQuery, prepareLink, matchPrepared, speller, UNOFFICIAL_CATEGORY } = globalThis.AflinkSearch
 
 // Browsers show around ten suggestions; the rest is payload nobody reads.
 const MAX_SUGGESTIONS = 20
@@ -53,11 +53,22 @@ function entry(link, cat) {
   return { title, link: url, cat, summary, milOnly, prepared: prepareLink({ title, url, category: cat, summary, description, milOnly }) }
 }
 
-// Same matching and order as the page: best score first, ties in page order
-function search(links, term, max = MAX_SUGGESTIONS) {
+// Same matching and order as the page: best score first, ties in page order.
+// Like the page, a term that finds nothing is tried again in the spelling the
+// links use.
+function createSearch(links) {
+  const fixSpelling = speller(links.map(link => link.prepared))
+  return (term, max = MAX_SUGGESTIONS) => {
+    // matchPrepared matches everything on no words, as an empty search box should
+    if (!parseQuery(term).length) return { results: [], fixed: null }
+    const results = match(links, term, max)
+    const fixed = results.length ? null : fixSpelling(term)
+    return { results: fixed ? match(links, fixed, max) : results, fixed }
+  }
+}
+
+function match(links, term, max) {
   const words = parseQuery(term)
-  // matchPrepared matches everything on no words, as an empty search box should
-  if (!words.length) return []
   const hits = []
 
   links.forEach((link, i) => {
@@ -69,7 +80,7 @@ function search(links, term, max = MAX_SUGGESTIONS) {
   return hits.slice(0, max).map(h => h.link)
 }
 
-async function handleRequest(request, env, { links, handleMcp }) {
+async function handleRequest(request, env, { search, handleMcp }) {
   try {
     const { pathname } = new URL(request.url);
 
@@ -101,7 +112,7 @@ async function handleRequest(request, env, { links, handleMcp }) {
         return new Response("Malformed search term", { status: 400 });
       }
 
-      const results = term.length > MAX_TERM_LENGTH ? [] : search(links, term)
+      const results = term.length > MAX_TERM_LENGTH ? [] : search(term).results
 
       // Compose suggestions with a hidden space for the page javascript to parse
       let suggestions = results.map(result => `${result.title}${HIDDEN_SPACE} {${result.cat}}`)
@@ -125,11 +136,11 @@ async function handleRequest(request, env, { links, handleMcp }) {
 
 // A worker over a given links.json-shaped list; tests build their own
 export function createWorker(linksData) {
-  const links = to_entries(linksData)
-  const handleMcp = createMcp({ search, links })
+  const search = createSearch(to_entries(linksData))
+  const handleMcp = createMcp({ search })
   return {
     async fetch(request, env) {
-      return handleRequest(request, env, { links, handleMcp });
+      return handleRequest(request, env, { search, handleMcp });
     },
   };
 }
