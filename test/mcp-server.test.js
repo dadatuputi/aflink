@@ -155,6 +155,12 @@ eras('search_links honors limit, and says so when nothing matches', async era =>
   assert.match(none.content[0].text, /No aflink\.us links match/)
 })
 
+eras('search_links says when it corrected the spelling', async era => {
+  const result = await searchLinks({ query: 'forcasts' }, { era })
+  assert.equal(result.structuredContent.results[0].title, 'AFW-WEBS (Air Force Weather-Web Services)')
+  assert.match(result.content[0].text, /^No aflink\.us links match "forcasts"\. These match "forecasts":/)
+})
+
 eras('bad tool arguments come back as tool errors the model can read', async era => {
   for (const args of [{}, { query: '   ' }, { query: 'x'.repeat(201) }, { query: 'a', limit: 0 }, { query: 'a', limit: 51 }, { query: 'a', limit: 2.5 }]) {
     const result = await searchLinks(args, { era })

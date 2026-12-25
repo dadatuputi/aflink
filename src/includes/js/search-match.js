@@ -159,6 +159,81 @@
     return { matched: true, ranges: ranges, inText: inText, score: score };
   }
 
+  // Typing one of these in place of the other takes at least this many slips: a
+  // letter missing, added, wrong, or swapped with the next one (optimal string
+  // alignment distance).
+  function slips(a, b) {
+    var before = [], last = [], row = [];
+    for (var j = 0; j <= b.length; j++) row.push(j);
+    for (var i = 1; i <= a.length; i++) {
+      before = last;
+      last = row;
+      row = [i];
+      for (j = 1; j <= b.length; j++) {
+        row[j] = Math.min(last[j] + 1, row[j - 1] + 1, last[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], before[j - 2] + 1);
+      }
+    }
+    return row[b.length];
+  }
+
+  // For a search that found nothing: returns fix(query), which gives the query
+  // with its misspelled words replaced by the closest words the links use, or
+  // null when that finds nothing either. Takes every link from prepareLink; the
+  // words are read once, on the first miss.
+  function speller(prepared) {
+    var known = null;   // word: how many links use it
+
+    function readWords() {
+      known = new Map();
+      prepared.forEach(function (p) {
+        var seen = new Set();
+        [p.title, p.text].forEach(function (n) {
+          for (var from = 0, k = 1; k <= n.norm.length; k++) {
+            if (k < n.norm.length && !n.starts[k]) continue;
+            if (k - from >= SPELLING.shortest) seen.add(n.norm.slice(from, k));
+            from = k;
+          }
+        });
+        seen.forEach(function (word) { known.set(word, (known.get(word) || 0) + 1); });
+      });
+    }
+
+    function closest(word) {
+      var allowed = word.length < SPELLING.shortest ? 0 : word.length < SPELLING.long ? 1 : 2;
+      var best = null, bestSlips = allowed, bestLinks = 0;
+      if (allowed && word.length <= SPELLING.longest) known.forEach(function (links, candidate) {
+        if (Math.abs(candidate.length - word.length) > allowed) return;
+        var n = slips(word, candidate);
+        if (n < bestSlips || (n === bestSlips && links > bestLinks)) {
+          best = candidate;
+          bestSlips = n;
+          bestLinks = links;
+        }
+      });
+      return best;
+    }
+
+    var found = function (words) {
+      return prepared.some(function (p) { return matchPrepared(p, words).matched; });
+    };
+
+    return function (query) {
+      var typed = String(query == null ? "" : query).split(/\s+/).filter(Boolean);
+      var wrong = typed.filter(function (w) { return !found(parseQuery(w)); });
+      if (!wrong.length || wrong.length > SPELLING.words) return null;
+      if (!known) readWords();
+      var fixed = typed.map(function (w) { return wrong.indexOf(w) < 0 ? w : closest(normalize(w).norm); });
+      if (fixed.indexOf(null) > -1) return null;
+      fixed = fixed.join(" ");
+      return found(parseQuery(fixed)) ? fixed : null;
+    };
+  }
+
+  // One slip in a word of 4 to 7 characters, two in a longer one. The other two
+  // limits keep a pasted text from costing the worker its time.
+  var SPELLING = { shortest: 4, long: 8, longest: 30, words: 2 };
+
   // The words a .mil-only link's icon stands for, searched like its category
   var MIL_TAG = normalize("mil only");
 
@@ -243,6 +318,7 @@
     matchRanges: matchRanges,
     RANK: RANK,
     snippet: snippet,
+    speller: speller,
     // The page has no category header for unofficial rows and matches them as
     // "unofficial"; the worker labels their suggestions with this name.
     UNOFFICIAL_CATEGORY: "UNOFFICIAL"

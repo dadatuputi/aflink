@@ -79,6 +79,11 @@ test('suggests on the summary and description, as the page matches them', async 
   assert.deepEqual((await suggest('flying units')).map(s => s.title), ['AFW-WEBS (Air Force Weather-Web Services)'])
 })
 
+test('a misspelled term gets the suggestions for the right spelling', async () => {
+  assert.deepEqual(await suggest('milsiute'), await suggest('milsuite'))
+  assert.equal((await suggest('observatoins'))[0].category, 'WEATHER & TIME')
+})
+
 test('title matches come before url-only and category-only matches', async () => {
   const env = environment({ links: [{ category: 'OTHER', links: [
     { title: 'Somewhere Else', link: 'https://travel.mil' },

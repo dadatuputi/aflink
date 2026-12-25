@@ -11,6 +11,7 @@
   var heading = $('#list-heading');
   var headingText = heading.textContent;
   var noResults = $('#list p.alert-dark');
+  var spelling = $('#spelling');
   var exitDialog = $('#exit-modal');
   var detailDialog = $('#detail-modal');
 
@@ -238,12 +239,8 @@
     });
   }
 
-  // Filter links on the search box's text; returns the matches, best first
-  function search() {
-    var query = searchBox.value.trim();
-    // Every whitespace-separated word must match; see search-match.js
-    var words = parseQuery(searchBox.value.toLowerCase());
-
+  // The rows that match, best first; each row shows what matched
+  function match(words) {
     var hits = [];
     rows.forEach(function (row) {
       row.prepared = row.prepared || AflinkSearch.prepareLink({
@@ -260,13 +257,38 @@
     });
     // Best first; ties keep page order, as the worker's suggestions do
     hits.sort(function (x, y) { return y.score - x.score || x.row.order - y.row.order; });
+    return hits;
+  }
+
+  // The query in the spelling the links use, for one that finds nothing
+  var fixSpelling = null;
+
+  // Filter links on the search box's text; returns the matches to its own words,
+  // best first
+  function search() {
+    var query = searchBox.value.trim();
+    // Every whitespace-separated word must match; see search-match.js
+    var words = parseQuery(searchBox.value.toLowerCase());
+    var hits = match(words);
+    var fixed = null;
+    if (words.length && !hits.length) {
+      fixSpelling = fixSpelling || AflinkSearch.speller(rows.map(function (row) { return row.prepared; }));
+      fixed = fixSpelling(query);
+      if (fixed) {
+        words = parseQuery(fixed);
+        hits = match(words);
+      }
+    }
+    spelling.hidden = !fixed;
+    $('em', spelling).textContent = query;
+    $('strong', spelling).textContent = fixed || '';
 
     // Text-only matches fold behind a button unless nothing else matched
     var strongMin = AflinkSearch.RANK.strongPerWord * words.length;
     var strong = hits.filter(function (h) { return h.score >= strongMin; });
     var weak = hits.filter(function (h) { return h.score < strongMin; });
     if (!strong.length) { strong = weak; weak = []; }
-    moreResults.textContent = weak.length + ' more mention “' + query + '” in ' +
+    moreResults.textContent = weak.length + ' more mention “' + (fixed || query) + '” in ' +
       (weak.length === 1 ? 'its description' : 'their descriptions');
     $('em', noResults).textContent = query.toLowerCase();
     var getRow = function (h) { return h.row; };
@@ -274,9 +296,10 @@
     else show([], [], false);
 
     $('#search-status').textContent = !words.length ? '' : !hits.length ? 'No results for ' + query
-      : strong.length === 1 ? '1 result' : strong.length + ' results';
+      : (fixed ? 'No results for ' + query + '. Showing ' + fixed + ': ' : '') + (strong.length === 1 ? '1 result' : strong.length + ' results');
     updateSearchParams(searchBox.value);
-    return words.length ? hits.map(getRow) : [];
+    // A guess is only shown: Enter or a suggestion must not follow it
+    return words.length && !fixed ? hits.map(getRow) : [];
   }
 
   // `input` covers typing, pasting and dictation. Not `change`: it comes as the
