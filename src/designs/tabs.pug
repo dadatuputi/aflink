@@ -1,0 +1,38 @@
+//- Tabbed book: one subject on the page at a time, the rest on tabs at its edge
++navigation(true)
+  +search
+.book
+  nav.tabs(aria-label='Subjects')
+    a(href='#start') Start
+    each group in home.groups
+      a(href=`#${group.id}`)
+        | #{group.name} 
+        span.n= group.links.length
+  main#main.leaf(tabindex='-1')
+    .lead-in
+      +intro
+      +key
+    +views
+    +view-note
+    +results
+    #browse
+      section#start.page
+        +yours
+        .start
+          section.group(aria-labelledby='h-most')
+            header
+              h2#h-most Most opened
+            ul.links.most
+              each link in home.most
+                +row(link)
+          if home.fresh.length
+            section.group(aria-labelledby='h-new')
+              header
+                h2#h-new New
+              ul.links.new
+                each link in home.fresh
+                  +row(link)
+      each group in home.groups
+        .page
+          +group(group)
+    +about

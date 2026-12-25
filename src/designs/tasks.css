@@ -1,0 +1,68 @@
+/* By task: white, ink and one green, with task names in a book serif */
+:root, [data-bs-theme] {
+  --paper: light-dark(#fff, #16181a);
+  --ink: light-dark(#14171a, #eceeef);
+  --soft: light-dark(#4a5056, #a9b0b7);
+  --hair: light-dark(#d3d7db, #373c42);
+  --edge: light-dark(#767d84, #8a9299);
+  --rule: light-dark(#14171a, #8b939b);
+  --frame: light-dark(#f1f3f4, #22262a);
+  --accent: light-dark(#00694b, #63cda6);
+  --focus: light-dark(#00694b, #63cda6);
+  --tint: light-dark(#e6f1ec, #1d342b);
+  --mark: light-dark(#cfe6dc, #2a5344);
+  --bad: light-dark(#a8201a, #f08a7e);
+  --heading: Charter, "Bitstream Charter", "Sitka Text", Cambria, "Noto Serif", Georgia, serif;
+  --verb: 14rem;
+}
+.part > h2 { font: 700 .9375rem/1.3 var(--sans); padding: 2.5rem 0 .5rem; border-bottom: 2px solid var(--rule) }
+.part:first-child > h2 { padding-top: 1.25rem }
+.task, .group { display: grid; grid-template-columns: var(--verb) minmax(0, 1fr); padding-block: .75rem; border-bottom: 1px solid var(--hair) }
+.task h3, .group h3 { font: 700 1.3125rem/1.625rem var(--heading); text-wrap: balance; padding-right: 1rem }
+.task:target h3 { color: var(--accent) }
+.group { header { position: sticky; top: 4.25rem; align-self: start } .n { font: 400 .875rem var(--sans) } }
+.task > ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem 1.25rem; padding-top: .1875rem }
+.t { position: relative; display: grid; grid-template-columns: auto 1fr auto; column-gap: .375rem; align-items: baseline; align-content: start;
+  > a { display: contents; text-decoration: none }
+  b { grid-column: 1; font-size: 1rem; font-weight: 600; line-height: 1.25; text-decoration: underline; text-decoration-color: var(--edge); text-decoration-thickness: 1px; text-underline-offset: 3px }
+  > a:hover b { text-decoration-color: currentColor }
+  small { grid-row: 2; grid-column: 1 / -1; font-size: .875rem; line-height: 1.1875rem; color: var(--soft) }
+  .access { grid-row: 1; grid-column: 2 }
+  .more { grid-row: 1; grid-column: 3; height: 1.25rem; width: 1.375rem } }
+/* The focused link has no box of its own */
+.t:has(> a:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px }
+#task-hits { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; padding-block: .25rem .75rem; a { font: 700 1.25rem/1.4 var(--heading) } }
+
+.group .r { padding-block: .3125rem; border-top: 1px solid var(--hair); &:first-child { border-top: 0 } > a { font-weight: 600 } }
+.group .links { columns: 2; column-gap: 2.5rem; .r { break-inside: avoid } }
+
+#yours { padding-top: 1rem;
+  > div { display: grid; grid-template-columns: var(--verb) minmax(0, 1fr); padding-block: .5rem; border-bottom: 1px solid var(--hair) }
+  header { flex-direction: column; justify-content: start; gap: 0 }
+  h2 { font: 700 1.3125rem/1.625rem var(--heading); color: var(--accent) }
+  .btn { font-size: .8125rem; padding: 0 }
+  .links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .25rem 1.25rem; align-content: start }
+  .r > a { font-weight: 600 } }
+
+.contents { inset: 6.5rem 0 auto; margin-inline: auto; width: min(70rem, calc(100vw - 4rem));
+  .columns { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem 1.5rem }
+  h2 { font-size: .875rem; font-weight: 700; padding-bottom: .25rem; margin-bottom: .25rem; border-bottom: 1px solid var(--rule) }
+  li a { display: inline-block; padding-block: .1875rem; text-decoration: none; &:hover { text-decoration: underline } } }
+
+@media (max-width: 80rem) { .task > ul { grid-template-columns: repeat(4, minmax(0, 1fr)) } #yours .links { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+@media (max-width: 64rem) { :root { --verb: 11rem } .task > ul { grid-template-columns: repeat(3, minmax(0, 1fr)) } .contents .columns { grid-template-columns: repeat(3, 1fr) } #yours .links { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (max-width: 48rem) {
+  .task, .group, #yours > div { display: block }
+  .part > h2 { padding-top: 1.75rem }
+  .task h3, .group h3 { padding-bottom: .25rem }
+  .task > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem 1rem; padding: 0 }
+  .t { grid-template-columns: minmax(0, 1fr) auto; min-height: 2.75rem; padding-block: .375rem; align-content: start;
+    .access { grid-row: 3; grid-column: 1; justify-self: start; &:empty { display: none } }
+    small { grid-column: 1 }
+    .more { grid-row: 1 / 4; grid-column: 2; height: 2.75rem } }
+  .group .links { columns: 1 }
+  .group .r { align-items: center; min-height: 2.75rem }
+  .group header { position: static }
+  #yours { .links { grid-template-columns: 1fr } .r { align-items: center; min-height: 2.75rem } header { flex-direction: row; justify-content: space-between } }
+  .contents { inset: 1rem; width: auto; max-height: none; .columns { grid-template-columns: 1fr 1fr } li a { padding-block: .6875rem } }
+}

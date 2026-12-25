@@ -1,0 +1,14 @@
+[
+  { "id": "pay", "name": "Pay & travel", "categories": ["FINANCE & TRAVEL", "FINANCIAL MANAGEMENT", "TRANSPORTATION"] },
+  { "id": "personnel", "name": "Personnel & career", "categories": ["PERSONNEL", "PERSONNEL AND CAREER", "PERFORMANCE REPORTS & FEEDBACK", "MANPOWER"] },
+  { "id": "health", "name": "Health & fitness", "categories": ["HEALTH SERVICES", "FITNESS & HEALTH"] },
+  { "id": "training", "name": "Training & education", "categories": ["TRAINING", "EDUCATION TRAINING/ FORCE DEVELOPMENT"] },
+  { "id": "it", "name": "Email, IT & portals", "categories": ["COMMUNICATIONS / INFORMATION", "AF PORTAL QUICK LINKS", "AIR FORCE INFORMATION", "DEPARTMENT OF DEFENSE", "GENERAL"] },
+  { "id": "publications", "name": "Publications & news", "categories": ["PUBLICATIONS & NEWS", "PUBLIC AFFAIRS"] },
+  { "id": "logistics", "name": "Logistics & supply", "categories": ["LOGISTICS READINESS", "LOGISTICS, INSTALLATIONS & MISSION SUPPORT"] },
+  { "id": "maintenance", "name": "Maintenance & munitions", "categories": ["MAINTENANCE", "MUNITIONS"] },
+  { "id": "operations", "name": "Operations, safety & weather", "categories": ["OPERATIONS", "SAFETY", "SECURITY FORCES", "WEATHER & TIME"] },
+  { "id": "contracting", "name": "Contracting & engineering", "categories": ["ACQUISITION", "CONTRACTING", "CIVIL ENGINEER"] },
+  { "id": "community", "name": "Community additions", "categories": ["OTHER"] },
+  { "id": "unofficial", "name": "Unofficial tools", "categories": ["Unofficial"] }
+]

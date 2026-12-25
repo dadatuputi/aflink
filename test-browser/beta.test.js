@@ -1,4 +1,4 @@
-// What only the beta build has: suggestions, broken-link reports and search
+// What only the beta build has, on the current look (designs.test.js has the redesigns): suggestions, broken-link reports and search
 // signals. The worker's side is in test/feedback.test.js.
 import assert from 'node:assert/strict'
 import AxeBuilder from '@axe-core/playwright'
@@ -28,7 +28,7 @@ const leave = page => page.evaluate(() => {
 })
 const settled = page => page.waitForTimeout(1400)
 
-for (const path of ['/', '/suggest/']) {
+for (const path of ['/old/', '/suggest/']) {
   for (const colorScheme of ['light', 'dark']) {
     onPage(`beta ${path} ${colorScheme}: fits a phone, no error, no WCAG violation`, { ...beta, colorScheme, viewport: { width: 320, height: 700 } }, async (page, site) => {
       const errors = []
@@ -44,13 +44,13 @@ for (const path of ['/', '/suggest/']) {
 onPage('beta: hidden from search engines, and sends nothing to Google Analytics', beta, async (page, site) => {
   const google = []
   page.on('request', r => { if (/google/.test(r.url())) google.push(r.url()) })
-  await open(page, site, '/')
+  await open(page, site, '/old/')
   assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/)
   assert.deepEqual(google, [])
 })
 
 onPage('beta: a search that finds nothing leads to a filled-in suggestion', beta, async (page, site) => {
-  const sent = await open(page, site, '/')
+  const sent = await open(page, site, '/old/')
   await page.locator('#search-form').fill('zzqx nothing')
   await page.locator('#suggest-missing').click()
   assert.equal(await page.locator('#title').inputValue(), 'zzqx nothing')
@@ -63,7 +63,7 @@ onPage('beta: a search that finds nothing leads to a filled-in suggestion', beta
 })
 
 onPage('beta: 🗑️ opens the form on that link, and an error keeps what was typed', beta, async (page, site) => {
-  const sent = await open(page, site, '/', { ok: false, error: 'Say what should change.' })
+  const sent = await open(page, site, '/old/', { ok: false, error: 'Say what should change.' })
   const row = page.locator('#link-list .link-container').first()
   const link = row.locator('.main-link')
   const [id, title, href] = [await link.getAttribute('data-content-id'), await link.textContent(), await row.locator('.override-delete').getAttribute('href')]
@@ -78,7 +78,7 @@ onPage('beta: 🗑️ opens the form on that link, and an error keeps what was t
 })
 
 onPage('beta: a link is reported broken once', beta, async (page, site) => {
-  const sent = await open(page, site, '/')
+  const sent = await open(page, site, '/old/')
   const id = await page.locator('#link-list .main-link').first().getAttribute('data-content-id')
   await page.locator('.summary-more').first().click()
   await page.locator('.report-button').click()
@@ -88,7 +88,7 @@ onPage('beta: a link is reported broken once', beta, async (page, site) => {
 })
 
 onPage('beta: leaving sends one summary of the searches, scrubbed', beta, async (page, site) => {
-  const sent = await open(page, site, '/')
+  const sent = await open(page, site, '/old/')
   for (const query of ['zzqx', 'someone@example.com', 'mypay']) {
     await page.locator('#search-form').pressSequentially(query)
     await settled(page)
@@ -106,7 +106,7 @@ onPage('beta: leaving sends one summary of the searches, scrubbed', beta, async 
 })
 
 onPage('beta: scrolling without a search counts too', beta, async (page, site) => {
-  const sent = await open(page, site, '/')
+  const sent = await open(page, site, '/old/')
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2))
   await page.waitForTimeout(500)
   await leave(page)
@@ -117,7 +117,7 @@ onPage('beta: scrolling without a search counts too', beta, async (page, site) =
 })
 
 onPage('beta: a visit that did nothing, or asks not to be tracked, sends nothing', beta, async (page, site) => {
-  const sent = await open(page, site, '/')
+  const sent = await open(page, site, '/old/')
   await leave(page)
   await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', { value: true }))
   await page.reload()

@@ -1,0 +1,50 @@
+//- By task: what people come to do, each with its sites, then every link by subject
+mixin contents-list
+  each part in home.parts
+    div
+      h2= part.part
+      ul
+        each task in part.tasks
+          li: a(href=`#${task.id}`)= task.task
+  div
+    h2 Every link
+    ul
+      each group in home.groups
+        li: a(href=`#${group.id}`)= group.name
+
++navigation(true)
+  +search
+  button.btn.btn-outline-secondary(type='button' popovertarget='contents') Contents
+#contents.contents(popover)
+  .columns
+    +contents-list
+main#main.wrap(tabindex='-1')
+  .lead-in
+    +intro
+    +key
+  +views
+  +view-note
+  +results
+    ul#task-hits
+  +yours
+  #browse
+    each part in home.parts
+      section.part(aria-labelledby=`p-${part.id}`)
+        h2(id=`p-${part.id}`)= part.part
+        each task in part.tasks
+          .task(id=task.id data-words=task.words)
+            h3= task.task
+            ul
+              each link in task.links
+                li.t(data-id=link.id data-in=link.views.join(' ') class={ dead: link.dead })
+                  a(href=link.url)
+                    b= link.name
+                    |  
+                    small= link.about
+                  +access(link)
+                  +more(link)
+    section.part(aria-labelledby='p-every')
+      h2#p-every Every link, by subject
+      each group in home.groups
+        +group(group, 'h3')
+  +about

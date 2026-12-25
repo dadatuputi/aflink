@@ -2,7 +2,10 @@ doctype html
 html.bg-spice-brown(lang='en')
 
   - var pageTitle = 'Link Overrides - USAF Links'
-  include includes/head.pug
+  if design
+    include designs/head.pug
+  else
+    include includes/head.pug
 
   +navigation
 
@@ -15,4 +18,7 @@ html.bg-spice-brown(lang='en')
           a(href='/changes/#Correction') What changed
           | , with everything the portal and the community added or removed.
 
-  include includes/foot.pug
+  if design
+    include designs/foot.pug
+  else
+    include includes/foot.pug

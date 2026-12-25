@@ -8,6 +8,7 @@ import { readLinkFiles, assembleLinks, publishedLinks } from './scripts/assemble
 import { addCsp, OURS } from './scripts/csp.js'
 import { changeLog, groupChanges } from './scripts/change-log.js'
 import { mergeUsage } from './scripts/merge-usage.js'
+import { ACCESS, VIEWS, buildHome } from './scripts/home-view.js'
 
 const environment = process.env.NODE_ENV;
 console.log("Node environment is: " + environment)
@@ -34,6 +35,13 @@ if (beta) {
 }
 // Cloudflare's test key, which always passes, unless the build is given a real one
 const turnstileKey = process.env.TURNSTILE_SITE_KEY || "1x00000000000000000000AA";
+// The redesigns the beta compares, each with every page under its root
+const DESIGNS = [
+    { id: 'tasks', name: 'By task', root: '/' },
+    { id: 'tabs', name: 'Tabbed book', root: '/tabs/' },
+    { id: 'sheet', name: 'Index sheet', root: '/sheet/' },
+];
+const PAGE_LINK = /href="\/((?:access|analytics|changes|mcp-servers|overrides|suggest|tutorial)\b[^"]*|[?#][^"]*)?"(?! data-switch)/g;
 const NEW_DAYS = 45;       // how long the "New" filter keeps a link
 const CHANGES_DAYS = 365;  // how far back /changes goes
 const daysAgo = days => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -191,6 +199,8 @@ const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '
         options.beta = beta
         options.siteDescription = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'package.json'))).description
 
+        options.hasAnalytics = fs.existsSync(path.resolve(srcDir, 'analytics.json'))
+
         // write homepage
         // Announcements active at build time. start/end are optional; no end
         // means permanent. The nightly analytics build doubles as the clock
@@ -224,32 +234,46 @@ const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '
             hasAnalytics: !!analytics,
             announcements,
         })
-        fs.writeFileSync(path.resolve(outputDir, "index.html"), addCsp(pageHome))
+        const homeDir = path.resolve(outputDir, beta ? "old" : "")
+        fs.mkdirSync(homeDir, { recursive: true });
+        fs.writeFileSync(path.resolve(homeDir, "index.html"), addCsp(pageHome))
         console.log("Wrote homepage")
 
-        // write browser tutorial homepage
+        // the tutorial's screenshots
         const imgDir = path.resolve(srcDir, "includes/img")
         // A PNG's width and height, from its header
         const imageSize = file => {
             const png = fs.readFileSync(path.resolve(imgDir, file))
             return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) }
         }
-        const pageTutorial = pug.renderFile(path.resolve(srcDir, "tutorial.pug"), {
-            ...options,
-            imageSize,
-        })
-        const tutorialDir = path.resolve(outputDir, "tutorial")
-        fs.mkdirSync(tutorialDir, { recursive: true });
-        fs.writeFileSync(path.resolve(tutorialDir, "index.html"), addCsp(pageTutorial))
         fs.cpSync(imgDir, path.resolve(outputDir, "img"), { recursive: true })
-        console.log("Wrote tutorial")
+        console.log("Wrote tutorial images")
 
+        // A beta writes each page once for every redesign
+        const bootstrapCss = fs.readFileSync(path.resolve(process.cwd(), 'node_modules/bootstrap/dist/css/bootstrap.min.css'), 'utf8').replace(/\/\*#.*?\*\//, '');
+        const css = name => fs.readFileSync(path.resolve(srcDir, 'designs', name + '.css'), 'utf8');
         const writePage = (name, template, locals = {}, csp) => {
-            const dir = path.resolve(outputDir, name)
-            fs.mkdirSync(dir, { recursive: true });
-            fs.writeFileSync(path.resolve(dir, "index.html"), addCsp(pug.renderFile(path.resolve(srcDir, template), { ...options, ...locals }), csp))
-            console.log(`Wrote ${name} page`)
+            for (const design of beta ? DESIGNS : [null]) {
+                const dir = path.resolve(outputDir, design ? design.root.slice(1) : '', name)
+                const file = path.resolve(dir, "index.html")
+                fs.mkdirSync(dir, { recursive: true });
+                const look = design && {
+                    design,
+                    designs: DESIGNS.map(d => ({ ...d, here: name && name + '/' })),
+                    designCss: [bootstrapCss, css('base'), css(name ? 'pages' : 'home'), css(design.id)].join('\n'),
+                }
+                const html = pug.renderFile(path.resolve(srcDir, template), { ...options, ...look, ...locals })
+                fs.writeFileSync(file, addCsp(design ? html.replace(PAGE_LINK, `href="${design.root}$1"`) : html, csp))
+            }
+            console.log(`Wrote ${name || 'home'} page`)
         }
+
+        if (beta) {
+            const read = file => JSON.parse(fs.readFileSync(path.resolve(srcDir, 'designs', file)));
+            const home = buildHome({ categories: links, unofficial: links_unofficial, groups: read('groups.json'), tasks: read('tasks.json') });
+            writePage("", "designs/home.pug", { home, ACCESS, VIEWS, sync_display, sync_tooltip })
+        }
+        writePage("tutorial", "tutorial.pug", { imageSize })
 
         // write the change log, its feed, and a pointer from its old address
         const changeGroups = groupChanges(changes);
@@ -268,16 +292,11 @@ const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '
             for (const range of Object.values(analytics.ranges)) {
                 range.topLinks = mergeUsage(range.topLinks, title => titles.filter(t => t === title).length)
             }
-            const pageAnalytics = pug.renderFile(path.resolve(srcDir, "analytics.pug"), {
-                ...options,
+            writePage("analytics", "analytics.pug", {
                 analytics,
                 analytics_date: formatDate(new Date(analytics.generated)),
                 analytics_utc: new Date(analytics.generated).toISOString().replace('T', ' ').slice(0, 16) + ' UTC',
             })
-            const analyticsDir = path.resolve(outputDir, "analytics")
-            fs.mkdirSync(analyticsDir, { recursive: true });
-            fs.writeFileSync(path.resolve(analyticsDir, "index.html"), addCsp(pageAnalytics))
-            console.log("Wrote analytics page")
         }
 
         // write osdd.xml

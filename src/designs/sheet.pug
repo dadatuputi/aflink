@@ -1,0 +1,23 @@
+//- Index sheet: every link on one page, set in columns like a printed index
++navigation(true)
+  +search
+  button.btn.btn-outline-secondary.contents-open(type='button' popovertarget='contents') Contents
+main#main.wrap(tabindex='-1')
+  .lead-in
+    +intro
+    +key
+  nav#contents.contents(popover aria-label='Contents')
+    ul
+      each group in home.groups
+        li
+          a(href=`#${group.id}`)= group.name
+          |  
+          span.n= group.links.length
+  +views
+  +view-note
+  +results
+  +yours
+  #browse
+    each group in home.groups
+      +group(group)
+  +about

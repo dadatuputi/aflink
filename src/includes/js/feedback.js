@@ -7,17 +7,20 @@
     return fetch('/feedback/' + what, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), keepalive: true });
   }
 
-  // One report per link and visit
-  var button = document.querySelector('.report-button');
-  var status = document.querySelector('.report-status');
+  // One report per link and visit. The button is looked up when details open,
+  // since one layout only adds it then.
+  var button, status;
   var reported = {};
   var shown = null;
   document.addEventListener('aflink:details', function (event) {
+    button = document.querySelector('.report-button');
+    status = document.querySelector('.report-status');
     shown = event.detail.row.id;
     button.disabled = !!reported[shown];
     status.textContent = '';
   });
-  button.addEventListener('click', function () {
+  document.addEventListener('click', function (event) {
+    if (!button || event.target !== button) return;
     var id = shown;
     button.disabled = reported[id] = true;
     send('report', { match: id }).then(function (res) {
@@ -80,8 +83,8 @@
   });
 
   // How far down the list, and the last categories passed
-  var headings = Array.from(document.querySelectorAll('h3.category'));
-  var list = document.getElementById('link-list');
+  var headings = Array.from(document.querySelectorAll('h3.category, .group header :is(h2, h3)'));
+  var list = document.querySelector('#link-list, #browse');
   var waiting = false;
   window.addEventListener('scroll', function () {
     if (waiting || list.hidden) return;
@@ -94,7 +97,8 @@
       var far = Math.round(100 * (window.innerHeight - box.top) / box.height);
       visit.scrolled = Math.max(visit.scrolled, Math.min(100, Math.max(0, far)));
       var passed = headings.filter(function (h) { return h.offsetParent && h.getBoundingClientRect().top < window.innerHeight / 2; }).pop();
-      if (passed && visit.categories.indexOf(passed.textContent) < 0) visit.categories = visit.categories.concat(passed.textContent).slice(-10);
+      var name = passed && passed.firstChild.textContent.trim();
+      if (name && visit.categories.indexOf(name) < 0) visit.categories = visit.categories.concat(name).slice(-10);
     }, 250);
   }, { passive: true });
 

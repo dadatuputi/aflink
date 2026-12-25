@@ -1,0 +1,46 @@
+//- Head, header and footer of every page in the redesign; `design` is the one
+//- being built (see DESIGNS in updater.js)
+head
+  meta(charset='utf-8')
+  meta(name='viewport' content='width=device-width, initial-scale=1')
+  title= pageTitle
+  meta(name='description' content=siteDescription)
+  meta(property='og:site_name' content='aflink')
+  meta(property='og:title' content=pageTitle)
+  meta(property='og:description' content=siteDescription)
+  if beta
+    meta(name='robots' content='noindex')
+  meta(name='color-scheme' content='light dark')
+  link(rel='icon' type='image/svg+xml' href='/static/links.svg')
+  link(rel='alternate' type='application/atom+xml' title='What changed on aflink' href='/changes.xml')
+  link(rel='manifest' href='/manifest.json')
+  link(rel='apple-touch-icon' href='/icon-192.png')
+  link(rel='search' type='application/opensearchdescription+xml' title='aflink' href='/osdd.xml')
+  //- Before first paint, so the wrong theme never flashes
+  script(data-ours=ours).
+    try {
+      var saved = localStorage.getItem('aflink-theme');
+      if (saved === 'light' || saved === 'dark') document.documentElement.dataset.bsTheme = saved;
+    } catch (e) {}
+  style !{designCss}
+
+mixin navigation(home)
+  a.skip.visually-hidden-focusable(href='#main') Skip to the links
+  if designs
+    nav.compare(aria-label='Designs to compare')
+      span Beta. Compare: 
+      each d in designs
+        a(href=d.root + (d.here || '') data-switch aria-current=(d.id === design.id ? 'true' : false))= d.name
+      a(href='/old/') Current look
+  header.top
+    .wrap
+      block before
+      #{home ? 'h1' : 'p'}.brand
+        a(href='/')
+          | USAF Links 
+          span Unofficial
+      if home
+        block
+      else
+        a.back(href='/') All links
+      button#theme.btn.btn-outline-secondary(type='button' hidden) Dark

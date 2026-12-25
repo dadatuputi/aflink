@@ -2,7 +2,10 @@ doctype html
 html.bg-spice-brown(lang='en')
 
   - var pageTitle = 'Suggest a Link - USAF Links'
-  include includes/head.pug
+  if design
+    include designs/head.pug
+  else
+    include includes/head.pug
 
   +navigation
 
@@ -45,7 +48,10 @@ html.bg-spice-brown(lang='en')
         p.small.text-muted.mt-4
           | We keep what you type here and nothing about you.
 
-  include includes/foot.pug
+  if design
+    include designs/foot.pug
+  else
+    include includes/foot.pug
   script(data-ours=ours).
     var turnstileKey = !{JSON.stringify(turnstileKey)};
   script(data-ours=ours)

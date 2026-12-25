@@ -2,7 +2,10 @@ doctype html
 html.bg-spice-brown(lang='en')
 
   - var pageTitle = 'MCP Servers - USAF Links'
-  include includes/head.pug
+  if design
+    include designs/head.pug
+  else
+    include includes/head.pug
 
   +navigation
 
@@ -59,4 +62,7 @@ html.bg-spice-brown(lang='en')
           | Addresses checked against the Registry on #{day(directory.checked)}; we have not tested whether each server answers. Your
           | assistant can search this list too, with the search_mcp_servers tool on aflink’s own server.
 
-  include includes/foot.pug
+  if design
+    include designs/foot.pug
+  else
+    include includes/foot.pug

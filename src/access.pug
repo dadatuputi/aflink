@@ -2,7 +2,10 @@ doctype html
 html.bg-spice-brown(lang='en')
 
   - var pageTitle = 'Can’t Open a Site? - USAF Links'
-  include includes/head.pug
+  if design
+    include designs/head.pug
+  else
+    include includes/head.pug
 
   +navigation
 
@@ -86,4 +89,7 @@ html.bg-spice-brown(lang='en')
           a(href='/?q=help%20desk') Enterprise Service Desk
           | . aflink only lists links and can’t fix a site or an account.
 
-  include includes/foot.pug
+  if design
+    include designs/foot.pug
+  else
+    include includes/foot.pug
