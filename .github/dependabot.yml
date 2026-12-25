@@ -1,10 +1,13 @@
-# One pull request a week per ecosystem, for everything that has an update
+# One pull request a week per ecosystem, for everything that has an update. A
+# release waits a week, so a compromised one is likely pulled before we take it
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       npm:
         patterns: ['*']
@@ -12,6 +15,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ['*']
@@ -19,6 +24,8 @@ updates:
     directory: /scripts/tutorial-screenshots
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       pip:
         patterns: ['*']

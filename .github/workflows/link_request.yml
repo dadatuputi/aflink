@@ -130,7 +130,7 @@ jobs:
         # hold up every later one. Links a sync brought in may lack a summary.
         env:
           AFLINK_SYNC: '1'
-        run: npm ci && npm run dev:build && npm test
+        run: npm ci --ignore-scripts && npm run dev:build && npm test
 
       - name: Commit to master and start the deploy
         id: commit
