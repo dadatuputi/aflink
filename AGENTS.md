@@ -96,7 +96,7 @@ How the live site meets the charter's [zero trust principles](https://github.com
 - **Identity (ZT2, ZT4):** the nightly analytics pull signs in to Google with the workflow's own OIDC token; no key is
   stored. Bots commit as `github-actions[bot]`, never as a person.
 - **Least privilege (ZT3):** each workflow names its token's permissions, checkouts leave no token on disk, and
-  `npm ci --ignore-scripts` runs no package's install script.
+  npm packages run only in jobs that cannot write or publish, without their install scripts (`npm ci --ignore-scripts`).
 - **Approval (ZT5, ZT7):** a link request applies only when a maintainer closes its issue, and only as last shown to
   them. A portal submission can only open a pull request.
 - **Untrusted input (ZT1):** issue text, portal lists and Analytics rows are checked as data and never reach a shell.

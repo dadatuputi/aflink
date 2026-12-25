@@ -31,9 +31,7 @@ on:
         default: ''
 
 permissions:
-  contents: write
-  pull-requests: write
-  issues: write
+  contents: read
 
 # One submission at a time, so two pages sent back to back both land on the branch
 concurrency:
@@ -49,26 +47,39 @@ defaults:
   run:
     shell: bash
 
+# prepare makes the commit, test tries it out, publish pushes it. npm packages
+# run only in test, whose token can only read; publish takes the commit from
+# prepare, by the id of its upload, so test cannot change what is pushed.
 jobs:
-  sync:
+  prepare:
+    name: Merge the submission
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read   # is a sync pull request open
+      issues: write         # report a rejected submission
+    outputs:
+      changed: ${{ steps.stats.outputs.changed }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      source: ${{ steps.decode.outputs.source }}
+      base: ${{ steps.branch.outputs.base }}
+      old: ${{ steps.branch.outputs.old }}
+      reset_note: ${{ steps.branch.outputs.reset_note }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0   # the build reads file dates from git log
+          fetch-depth: 0   # the sync branch, and where it left master
 
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
 
-      - name: Install Dependencies
-        run: npm ci --ignore-scripts
-
       - name: Decode submission
+        id: decode
         env:
           PAYLOAD: ${{ inputs.payload }}
           PAYLOAD_ID: ${{ inputs.payload_id }}
@@ -86,14 +97,18 @@ jobs:
           SOURCE=$(jq -r '[.pages[].source] | join(",")' /tmp/incoming.json)
           [[ -z "$EXPECTED" || "$SOURCE" == "$EXPECTED" ]] || { echo "Source mismatch: $SOURCE vs $EXPECTED"; exit 1; }
           echo "SOURCE=$SOURCE" >> $GITHUB_ENV
+          echo "source=$SOURCE" >> $GITHUB_OUTPUT
           echo "Decoded $(jq '[.pages[].afpCategorizedLinksDto.links[] | length] | add' /tmp/incoming.json) links from $SOURCE"
 
       - name: Switch to the sync branch
+        id: branch
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # The branch as this run found it; publish pushes only over that
+          echo "base=$(git rev-parse -q --verify "origin/$BRANCH" || true)" >> $GITHUB_OUTPUT
           # With no pull request open, start from master. A fork can use the same branch name, so only ours count.
           OPEN=$(gh pr list --head "$BRANCH" --base master --state open --json isCrossRepository \
             --jq 'map(select(.isCrossRepository | not)) | length')
@@ -107,8 +122,8 @@ jobs:
               git merge --abort
               git checkout -B "$BRANCH" origin/master
               OLD=$(git rev-parse "origin/$BRANCH")
-              echo "OLD=$OLD" >> $GITHUB_ENV
-              echo "RESET_NOTE=Earlier commits on this branch, hand edits included, conflicted with master and were dropped. The last one was $OLD, kept on a $BRANCH-backup branch if one could be made; resubmit those pages, and copy over any summaries." >> $GITHUB_ENV
+              echo "old=$OLD" >> $GITHUB_OUTPUT
+              echo "reset_note=Earlier commits on this branch, hand edits included, conflicted with master and were dropped. The last one was $OLD, kept on a $BRANCH-backup branch if one could be made; resubmit those pages, and copy over any summaries." >> $GITHUB_OUTPUT
             fi
           else
             git checkout -B "$BRANCH" origin/master
@@ -117,8 +132,8 @@ jobs:
             if [[ -n "$LEFT" ]] && ! git merge-base --is-ancestor "$LEFT" origin/master; then
               KNOWN=$(gh pr list --head "$BRANCH" --state all --limit 200 --json headRefOid --jq "map(select(.headRefOid == \"$LEFT\")) | length")
               if [[ "$KNOWN" == 0 ]]; then
-                echo "OLD=$LEFT" >> $GITHUB_ENV
-                echo "RESET_NOTE=An earlier submission never got a pull request. Its commit was $LEFT, kept on a $BRANCH-backup branch if one could be made; resubmit those pages." >> $GITHUB_ENV
+                echo "old=$LEFT" >> $GITHUB_OUTPUT
+                echo "reset_note=An earlier submission never got a pull request. Its commit was $LEFT, kept on a $BRANCH-backup branch if one could be made; resubmit those pages." >> $GITHUB_OUTPUT
               fi
             fi
           fi
@@ -178,30 +193,24 @@ jobs:
         id: trust
         run: node scripts/check-trust.js | tee /tmp/trust.md
 
-      - name: Build and test
+      - name: List links without a summary
         if: steps.stats.outputs.changed == 'true'
-        # A pull request opened by the workflow token does not start the Test
-        # workflow, so the same checks run here before anything is pushed.
-        # New portal links have no hand-written summary yet: that rule holds
-        # for the pull request, not for the sync, which lists them instead.
-        env:
-          AFLINK_SYNC: '1'
+        # A sync does not wait for the hand-written summaries; it lists what lacks one
         run: |
-          npm run dev:build && npm test
           node --input-type=module -e '
             import fs from "node:fs";
+            import { assembleLinks, readLinkFiles } from "./scripts/assemble-links.js";
             import { code } from "./scripts/inert.js";
-            const d = JSON.parse(fs.readFileSync("_site/links.json"));
-            const missing = d.links.flatMap(c => c.links.filter(l => !l.isDeleted && !l.isDead && !l.summary).map(l => `- ${code(l.title)} (${l.contentId})`));
+            const { links } = assembleLinks(readLinkFiles("src/links"), { today: new Date().toISOString().slice(0, 10) });
+            const missing = Object.values(links).flat().filter(l => !l.isDeleted && !l.isDead && !l.summary).map(l => `- ${code(l.title)} (${l.contentId})`);
             fs.writeFileSync("/tmp/missing.md", missing.length
               ? `### ${missing.length} new link(s) need a summary in src/links/links_descriptions.json before this merges\n\n${missing.join("\n")}\n`
               : "");
           '
 
-      - name: Commit and push
+      - name: Commit
         if: steps.stats.outputs.changed == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
           DIGEST: ${{ inputs.digest }}
           PAYLOAD_ID: ${{ inputs.payload_id }}
         run: |
@@ -211,14 +220,90 @@ jobs:
             Payload-Digest="$DIGEST" Payload-Id="$PAYLOAD_ID" \
             Run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /tmp/commit-msg.txt
           git commit -F /tmp/commit-msg.txt
+          # What the other jobs need: the commits GitHub does not have yet, and the report's lists
+          mkdir -p /tmp/sync
+          git bundle create /tmp/sync/sync.bundle "$BRANCH" --not --remotes=origin
+          cp /tmp/stats.txt /tmp/trust.md /tmp/missing.md /tmp/sync/
+
+      - name: Hand over the commit
+        id: upload
+        if: steps.stats.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sync-${{ github.run_attempt }}
+          path: /tmp/sync
+
+  test:
+    name: Build and test
+    needs: prepare
+    if: needs.prepare.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0   # the build reads file dates from git log
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Take the commit
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.artifact }}
+          path: /tmp/sync
+      - name: Build and test
+        # A pull request opened by the workflow token does not start the Test
+        # workflow, so the same checks run here before anything is pushed.
+        env:
+          AFLINK_SYNC: '1'
+        run: |
+          git fetch /tmp/sync/sync.bundle "$BRANCH"
+          git checkout --detach FETCH_HEAD
+          npm ci --ignore-scripts && npm run dev:build && npm test
+
+  publish:
+    name: Open or update the pull request
+    needs: [prepare, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write        # push the sync branch
+      pull-requests: write
+      issues: write          # comment on and assign the pull request
+    env:
+      SOURCE: ${{ needs.prepare.outputs.source }}
+      RESET_NOTE: ${{ needs.prepare.outputs.reset_note }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0   # the commits the new one builds on
+      - name: Take the commit
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.artifact }}
+          path: /tmp/sync
+
+      - name: Push the sync branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ needs.prepare.outputs.base }}
+          OLD: ${{ needs.prepare.outputs.old }}
+        run: |
+          git fetch /tmp/sync/sync.bundle "$BRANCH"
           gh auth setup-git
-          if [[ -n "${OLD:-}" ]]; then
+          if [[ -n "$OLD" ]]; then
             git push origin "$OLD:refs/heads/$BRANCH-backup-$GITHUB_RUN_ID" || echo "::warning::No backup branch for $OLD"
           fi
-          git push --force-with-lease origin "$BRANCH"
+          git push --force-with-lease="$BRANCH:$BASE" origin "FETCH_HEAD:refs/heads/$BRANCH"
 
       - name: Open or update the pull request
-        if: steps.stats.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -233,12 +318,12 @@ jobs:
             echo "### Submission from \`$SOURCE\`"
             echo
             echo '```'
-            part /tmp/stats.txt "$1"
+            part /tmp/sync/stats.txt "$1"
             echo '```'
             echo
-            part /tmp/trust.md "$1"
+            part /tmp/sync/trust.md "$1"
             echo
-            part /tmp/missing.md "$1"
+            part /tmp/sync/missing.md "$1"
             if [[ -n "${RESET_NOTE:-}" ]]; then echo; echo "> $RESET_NOTE"; fi
             echo
             echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

@@ -22,16 +22,11 @@ permissions:
   contents: read
 
 jobs:
-  publish:
-    name: Publish to the MCP Registry
+  # npm packages run here, away from the key the next job holds
+  test:
+    name: Test the MCP server
     runs-on: ubuntu-latest
-    # Holds MCP_REGISTRY_KEY; deployment branches limited to master
-    environment: mcp-registry-publish
-    permissions:
-      contents: read
-    env:
-      # Pinned deliberately and verified below; bump on purpose, not to "latest"
-      MCP_PUBLISHER_VERSION: v1.8.1
+    timeout-minutes: 10
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -50,6 +45,22 @@ jobs:
           node search_worker/build-links.js
           node --test test/mcp-server.test.js
 
+  publish:
+    needs: test
+    name: Publish to the MCP Registry
+    runs-on: ubuntu-latest
+    # Holds MCP_REGISTRY_KEY; deployment branches limited to master
+    environment: mcp-registry-publish
+    permissions:
+      contents: read
+    env:
+      # Pinned deliberately and verified below; bump on purpose, not to "latest"
+      MCP_PUBLISHER_VERSION: v1.8.1
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Check the deployed endpoint answers
         run: |
           set -euo pipefail

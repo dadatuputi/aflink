@@ -21,6 +21,7 @@ jobs:
       issues: write   # say why a request was not acted on
     outputs:
       request: ${{ steps.check.outputs.request }}
+      previewed: ${{ steps.previewed.outputs.digest }}
     steps:
       - name: Check who closed the issue, and how
         id: check
@@ -47,37 +48,9 @@ jobs:
             if (label) core.setOutput('request', requests[label]);
             else core.notice('No link request label on this issue');
 
-  apply:
-    name: Apply the request
-    needs: authorize
-    if: contains(fromJSON('["add", "override", "delete"]'), needs.authorize.outputs.request)
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write   # commit to master and start the deploy
-      issues: write
-    # One commit to master at a time, in order. `queue: max` keeps every
-    # waiting run; by default a newer one would cancel it.
-    concurrency:
-      group: master-commits
-      queue: max
-    outputs:
-      unseen: ${{ steps.request.outputs.unseen }}
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: master   # the tip when this job starts, not when the issue closed
-          fetch-depth: 0   # the build reads file dates from git log
-          persist-credentials: false   # only the commit step gets the token
-
-      - name: Setup Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-
       - name: Read what the approver was shown
         id: previewed
+        if: steps.check.outputs.request != ''
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
@@ -96,13 +69,80 @@ jobs:
             const justChanged = since > 0 && closed - checks[since].at < 5 * 60_000;
             core.setOutput('digest', last && !justChanged ? last.digest : '');
 
+  # The deploy runs these tests too, so a change that fails them would hold up
+  # every later one. npm packages run here, so the token can only read, and the
+  # next job takes nothing from this one but whether it passed.
+  test:
+    name: Try the request out
+    needs: authorize
+    if: contains(fromJSON('["add", "override", "delete"]'), needs.authorize.outputs.request)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master
+          fetch-depth: 0   # the build reads file dates from git log
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Apply the request to this copy
+        env:
+          BODY: ${{ github.event.issue.body }}
+          ISSUE: ${{ github.event.issue.number }}
+          REQUEST: ${{ needs.authorize.outputs.request }}
+          PREVIEWED: ${{ needs.authorize.outputs.previewed }}
+        run: node scripts/link-request.js "$REQUEST"
+
+      - name: Build and test
+        # Links a sync brought in may lack a summary
+        env:
+          AFLINK_SYNC: '1'
+        run: npm ci --ignore-scripts && npm run dev:build && npm test
+
+  apply:
+    name: Apply the request
+    needs: [authorize, test]
+    # Also after a failed test, to say so on the issue
+    if: ${{ !cancelled() && contains(fromJSON('["add", "override", "delete"]'), needs.authorize.outputs.request) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write   # commit to master and start the deploy
+      issues: write
+    # One commit to master at a time, in order. `queue: max` keeps every
+    # waiting run; by default a newer one would cancel it.
+    concurrency:
+      group: master-commits
+      queue: max
+    outputs:
+      unseen: ${{ steps.request.outputs.unseen }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master   # the tip when this job starts, not when the issue closed
+          persist-credentials: false   # only the commit step gets the token
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
       - name: Apply the request to src/links
         id: request
         env:
           BODY: ${{ github.event.issue.body }}
           ISSUE: ${{ github.event.issue.number }}
           REQUEST: ${{ needs.authorize.outputs.request }}
-          PREVIEWED: ${{ steps.previewed.outputs.digest }}
+          PREVIEWED: ${{ needs.authorize.outputs.previewed }}
         run: node scripts/link-request.js "$REQUEST"
 
       - name: Trust check
@@ -125,12 +165,9 @@ jobs:
         if: fromJSON(steps.reputation.outputs.findings || '0') > 0
         run: exit 1
 
-      - name: Build and test
-        # The deploy runs these tests too, so a change that fails them would
-        # hold up every later one. Links a sync brought in may lack a summary.
-        env:
-          AFLINK_SYNC: '1'
-        run: npm ci --ignore-scripts && npm run dev:build && npm test
+      - name: Stop on a failed test
+        if: needs.test.result != 'success'
+        run: exit 1
 
       - name: Commit to master and start the deploy
         id: commit
