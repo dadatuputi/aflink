@@ -7,6 +7,7 @@ main#main.wrap(tabindex='-1')
     +intro
     +key
   nav#contents.contents(popover aria-label='Contents')
+    button.close.btn.btn-outline-secondary(type='button' popovertarget='contents' popovertargetaction='hide') Close
     ul
       each group in home.groups
         li

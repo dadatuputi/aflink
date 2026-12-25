@@ -197,9 +197,11 @@ build finish, and run the workflow again. The Registry refuses a version it alre
 `aflink-beta`, at https://aflink-beta.aswang.workers.dev. Its own Workers
 Builds trigger builds it on every push to the beta branch: `npm run beta:release`
 writes the site to `_beta/`, then wrangler uploads both. A beta build
-(`AFLINK_BETA=1`) differs from the site in four ways: it also lists
+(`AFLINK_BETA=1`) differs from the site in five ways: it also lists
 `src/links/links_proposed.json`, it is hidden from search engines, it sends
-nothing to Google Analytics, and it has the features below.
+nothing to Google Analytics, and it has the features below. It also shows the
+three redesigns in `src/designs/`, at `/`, `/tabs/` and `/sheet/`, with today's
+look at `/old/`.
 
 [`src/feedback.js`](src/feedback.js) takes what visitors send. Nothing in it
 changes the site by itself.

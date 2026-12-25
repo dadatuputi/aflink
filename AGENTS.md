@@ -19,6 +19,12 @@ Every pull request body carries one line naming the principles it follows, such 
   so they are plain scripts, not modules
 - `scripts/csp.js` — adds each page's Content-Security-Policy, with a hash of
   every inline script; a page that loads from a new host needs it listed there
+- `src/designs/` — the beta's three redesigns, one to be kept: By task (`/`),
+  Tabbed book (`/tabs/`) and Index sheet (`/sheet/`), each on Bootstrap 5.3.
+  `shared.pug`, `home.js`, `base.css`, `home.css` and `pages.css` serve all
+  three; `tasks.*`, `tabs.*` and `sheet.*` are one layout each. `groups.json`
+  puts every category, and each community link, under a subject; `tasks.json`
+  is the task list. `scripts/home-view.js` turns the links into what they show
 - `src/links/` — link data: `links_af.json` (portal sync), `links_other.json`
   (community `OTHER` links), `links_unofficial.json` (third-party),
   `links_override.json` (corrections and deletions, matched by `contentId`).

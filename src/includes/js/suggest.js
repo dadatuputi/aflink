@@ -1,7 +1,7 @@
 // The form on /suggest. The page's 📝 and 🗑️ open it with the link filled in.
 var turnstileWidget = null;
 function showTurnstile() {
-  turnstileWidget = turnstile.render('#turnstile', { sitekey: turnstileKey, theme: document.documentElement.dataset.theme });
+  turnstileWidget = turnstile.render('#turnstile', { sitekey: turnstileKey, theme: document.documentElement.dataset.theme || document.documentElement.dataset.bsTheme });
 }
 (function () {
   var form = document.getElementById('suggest-form');
@@ -33,6 +33,7 @@ function showTurnstile() {
   function say(text, failed) {
     status.textContent = text;
     status.className = 'mt-3 alert ' + (failed ? 'alert-failed' : 'bg-cannes-blue');
+    status.scrollIntoView({ block: 'nearest' });
   }
 
   form.addEventListener('submit', function (event) {

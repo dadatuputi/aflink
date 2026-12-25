@@ -307,16 +307,23 @@
   function clear () {
     q.value = ''
     only = null
-    search(); address()
+    search()
   }
-  $('#every').addEventListener('click', () => { setViews([]); drawViews(); clear(); q.focus() })
+  $('#every').addEventListener('click', () => { setViews([]); drawViews(); clear(); address(); $('#said').textContent = ''; q.focus() })
   // A link to a place in the list the search is hiding leaves the search first
   document.addEventListener('click', event => {
     const a = event.target.closest('a[href^="#"]')
     if (!a || event.defaultPrevented) return
     a.closest('[popover]')?.hidePopover()
     const place = document.getElementById(a.hash.slice(1))
-    if (place && !place.checkVisibility()) clear()
+    if (!place || place.checkVisibility()) return
+    // A step of its own, so that Back returns to the search
+    event.preventDefault()
+    const next = new URLSearchParams(location.search)
+    next.delete('q')
+    history.pushState(null, '', location.pathname + (next.size ? '?' + next : ''))
+    clear()
+    location.replace(a.hash)
   })
   // From the tabs: narrow the search to one group
   document.addEventListener('aflink:narrow', event => { only = event.detail.group; search(); scrollTo(0, 0) })
@@ -354,12 +361,19 @@
 
   // The buttons that need this script move to whichever details are open
   const acts = [...$('#acts').content.children]
-  $$('.details').forEach(details => details.addEventListener('beforetoggle', event => {
-    if (event.newState !== 'open') return
-    $('.acts', details).append(...acts)
-    markPin($('.pin', details))
-    announce('details', { row: linkOf(details) })
-  }))
+  $$('.details').forEach(details => {
+    details.addEventListener('beforetoggle', event => {
+      if (event.newState !== 'open') return
+      $('.acts', details).append(...acts)
+      markPin($('.pin', details))
+      announce('details', { row: linkOf(details) })
+    })
+    // Tabbing out closes them, since they would cover what has the focus
+    details.addEventListener('focusout', event => {
+      const to = event.relatedTarget
+      if (to && !details.contains(to) && !toast.contains(to)) setTimeout(() => details.matches(':popover-open') && details.hidePopover())
+    })
+  })
 
   // Keys: arrows walk the links; on a link's row, P pins it and / returns to the
   // box. Single letters work only there (WCAG 2.1.4); Ctrl+K works anywhere.
@@ -368,6 +382,7 @@
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !leaving.open) {
       event.preventDefault()
       q.focus()
+      q.select()
       return
     }
     if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing || $('.details:popover-open') || leaving.open) return
@@ -442,5 +457,7 @@
       $('.open', (same || found[0]).link.details).click()
     }
   }
+  // A reload keeps the tab a search was narrowed to
+  announce('back')
   if (matchMedia('(pointer: fine)').matches && !location.hash) q.focus({ preventScroll: true })
 })()

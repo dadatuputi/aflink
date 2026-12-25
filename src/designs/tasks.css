@@ -43,7 +43,7 @@
   .r > a { font-weight: 600 } }
 
 .contents { inset: 6.5rem 0 auto; margin-inline: auto; width: min(70rem, calc(100vw - 4rem)); max-height: calc(100dvh - 7.5rem);
-  .columns { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem 1.5rem }
+  .columns { clear: both; display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem 1.5rem }
   h2 { font-size: .875rem; font-weight: 700; padding-bottom: .25rem; margin-bottom: .25rem; border-bottom: 1px solid var(--rule) }
   li a { display: inline-block; padding-block: .1875rem; text-decoration: none; &:hover { text-decoration: underline } } }
 

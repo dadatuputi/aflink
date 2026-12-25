@@ -45,6 +45,11 @@
     "dts": "DTS (Defense Travel System)",
     "mypay": "myPay | Leave and Earnings Statements (LES)",
     "webmail": "Office 365 Webmail / OWA / E-mail",
-    "asims": "My IMR / ASIMS - Medical Readiness"
+    "asims": "My IMR / ASIMS - Medical Readiness",
+    "are my shots due": "My IMR / ASIMS - Medical Readiness",
+    "dental": "MHS GENESIS",
+    "time off": "LeaveWeb Direct Link",
+    "travel": "DTS (Defense Travel System)",
+    "portal": "Air Force Portal"
   }
 }

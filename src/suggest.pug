@@ -13,9 +13,9 @@ html.bg-spice-brown(lang='en')
     section.bg-sage
       .container.page-text.narrow
         h1.h2.text-center Suggest a link
-        p.text-center No account needed. A person checks every suggestion before anything changes on the list.
+        p#no-account.text-center No account needed. A person checks every suggestion before anything changes on the list.
         noscript
-          style #suggest-form { display: none }
+          style #suggest-form, #no-account { display: none }
           p.alert.bg-cannes-blue
             | This form needs JavaScript. 
             a(href='https://github.com/dadatuputi/aflink/issues/new/choose') Suggest it on GitHub instead

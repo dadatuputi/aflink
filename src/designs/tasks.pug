@@ -16,6 +16,7 @@ mixin contents-list
   +search
   button.btn.btn-outline-secondary(type='button' popovertarget='contents') Contents
 #contents.contents(popover)
+  button.close.btn.btn-outline-secondary(type='button' popovertarget='contents' popovertargetaction='hide') Close
   .columns
     +contents-list
 main#main.wrap(tabindex='-1')

@@ -16,20 +16,23 @@
     button = document.querySelector('.report-button');
     status = document.querySelector('.report-status');
     shown = event.detail.row.id;
-    button.disabled = !!reported[shown];
+    // Not the disabled attribute, which would drop the keyboard focus
+    button.setAttribute('aria-disabled', !!reported[shown]);
     status.textContent = '';
   });
   document.addEventListener('click', function (event) {
     if (!button || event.target !== button) return;
     var id = shown;
-    button.disabled = reported[id] = true;
+    if (reported[id]) return;
+    reported[id] = true;
+    button.setAttribute('aria-disabled', true);
     send('report', { match: id }).then(function (res) {
       if (!res.ok) throw new Error(res.status);
       if (shown === id) status.textContent = 'Thank you. We will check this link.';
     }).catch(function () {
       reported[id] = false;
       if (shown !== id) return;
-      button.disabled = false;
+      button.setAttribute('aria-disabled', false);
       status.textContent = 'The report did not go through. Try again.';
     });
   });

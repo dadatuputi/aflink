@@ -36,6 +36,9 @@ main:focus-visible, [tabindex="-1"]:focus-visible { outline: 0 }
 .wrap { max-width: var(--max); margin-inline: auto; padding-inline: var(--side) }
 .n { color: var(--soft); font-weight: 400 }
 
+/* Still focusable, so it doesn't lose the keyboard */
+.btn[aria-disabled=true] { color: var(--soft); border-color: var(--hair); cursor: default }
+
 /* Bootstrap's controls, in the page's colors */
 .btn {
   --bs-btn-font-size: .875rem; --bs-btn-padding-y: .3125rem; --bs-btn-padding-x: .75rem; --bs-btn-border-radius: 2px;
@@ -60,6 +63,8 @@ main:focus-visible, [tabindex="-1"]:focus-visible { outline: 0 }
   &:focus { background-color: var(--paper); color: var(--ink); border-color: var(--focus); box-shadow: none; outline: 2px solid var(--focus); outline-offset: 0 }
 }
 .form-control::placeholder { color: var(--soft); opacity: 1 }
+/* Forced colors drop the tick, which is a background */
+@media (forced-colors: active) { .form-check-input { appearance: auto } }
 .form-check-input:checked { background-color: var(--accent); border-color: var(--accent) }
 
 /* Header and footer */

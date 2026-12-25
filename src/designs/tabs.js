@@ -36,8 +36,11 @@
   }
 
   document.addEventListener('aflink:search', ({ detail }) => {
+    const was = found
     found = detail.words.length || detail.found.length ? detail.found : null
     if (!detail.narrowed) only = null
+    // The open tab goes back in the address, which the search had replaced
+    if (was && !found && current !== 'start') history.replaceState(history.state, '', location.pathname + location.search + '#' + current)
     mark()
   })
   document.addEventListener('aflink:views', ({ detail: { shown, on } }) => {

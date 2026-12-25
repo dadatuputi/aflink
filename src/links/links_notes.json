@@ -499,7 +499,8 @@
         "pass",
         "leave",
         "request leave",
-        "pto"
+        "pto",
+        "time off"
       ]
     },
     "c330D98A15EF785FE016079EEE9FD1C73": {
@@ -542,7 +543,8 @@
         "doctors appointment",
         "medical records",
         "sick call",
-        "dentist"
+        "dentist",
+        "dental"
       ]
     },
     "c6925EC1B37D20FB5E044080020E329A9": {
@@ -580,7 +582,8 @@
         "tdy",
         "travel orders",
         "travel reimbursement",
-        "book travel"
+        "book travel",
+        "travel"
       ]
     },
     "c6925EC1B5DDC0FB5E044080020E329A9": {
@@ -1089,6 +1092,12 @@
         "phone number",
         "phone book",
         "directory"
+      ]
+    },
+    "40e55dfc-d999-40c8-a909-6fd3b5ed1e23": {
+      "terms": [
+        "portal",
+        "portal login"
       ]
     }
   }

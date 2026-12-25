@@ -82,6 +82,10 @@ mark { padding: 0; color: var(--ink); background: var(--mark) }
   :focus-visible { outline-color: var(--paper) }
   .btn { --bs-btn-color: var(--paper); --bs-btn-hover-color: var(--paper); --bs-btn-active-color: var(--paper); min-height: 0; padding-block: 0; margin-left: .5rem } }
 
+/* Clear of the open details */
+:root:has(.details:popover-open) #toast { inset: 1rem 0 auto }
+.contents .close { position: sticky; top: 0; float: right; z-index: 1 }
+
 .contents { color: inherit; background: var(--paper); border: 1px solid var(--ink); max-height: 80dvh; overflow: auto; padding: 1rem 1.25rem }
 
 @media (max-width: 48rem) {

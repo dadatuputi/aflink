@@ -23,6 +23,7 @@
   ul { display: flex; flex-wrap: wrap; gap: .125rem 1.375rem }
   a { display: inline-block; padding-block: .1875rem; text-decoration: none; font-size: .875rem; &:hover { text-decoration: underline } }
   .n { font-size: .8125rem } }
+.contents:not(:popover-open) .close { display: none }
 .views { padding-top: .375rem }
 
 .group { padding-top: 2rem;
