@@ -25,6 +25,9 @@ workflow (`link_request.yml`, which runs `scripts/link-request.js`), not by hand
   the served set (`scripts/served-links.js`): domain allowlist on submission,
   and a malware/phishing reputation scan weekly (`link_reputation.yml`), on
   each link request as it is opened (`link_screen.yml`), and on approval
+- `scripts/check-domains.js`, `scripts/check-pages.js` — weekly: domains that no
+  longer exist (mutes, then retires their links) and pages that answer 404 or
+  410 outside .mil (opens an issue, changes nothing)
 - `scripts/link-request.js` — applies a link request, or previews it: the
   preview `link_screen.yml` posts carries a digest, and `link_request.yml`
   applies only a request whose digest was posted before the issue was closed
