@@ -46,7 +46,7 @@ jobs:
         with:
           node-version: 24
       - name: Install Dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
       - name: Build site
         # Produces _site/links.json, which the worker tests read as the real
         # contract between updater.js and the worker
@@ -72,7 +72,7 @@ jobs:
         with:
           node-version: 24
       - name: Install Dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
       - name: Build site
         # test-browser/layout.test.js checks the built page's layout
         run: npm run dev:build

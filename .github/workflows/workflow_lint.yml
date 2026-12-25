@@ -1,0 +1,28 @@
+name: Workflow Security
+
+# zizmor checks the workflows and Dependabot's settings for script injection,
+# loose permissions, unpinned actions and the like
+on:
+  push:
+    branches: ["master"]
+    paths: ['.github/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  zizmor:
+    name: Workflow security
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the workflows
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          min-severity: medium
+          advanced-security: false   # fail the check instead of uploading findings

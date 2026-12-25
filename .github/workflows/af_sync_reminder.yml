@@ -26,6 +26,8 @@ jobs:
           # Pushover requires both: the application token and the user key
           PUSHOVER_TOKEN: ${{ secrets.PUSHOVER_TOKEN }}
           PUSHOVER_USER: ${{ secrets.PUSHOVER_KEY }}
+          # Repository variable PORTAL_STALE_SINCE overrides the 90-day default
+          THRESHOLD: ${{ vars.PORTAL_STALE_SINCE || 90 }}
         run: |
           LAST=$(git log -1 --format=%ct -- src/links/links_af.json)
           # A sync that found master up to date commits nothing, so its run counts too
@@ -40,8 +42,6 @@ jobs:
           fi
           NOW=$(date +%s)
           AGE_DAYS=$(( (NOW - LAST) / 86400 ))
-          # Repository variable PORTAL_STALE_SINCE overrides the 90-day default
-          THRESHOLD=${{ vars.PORTAL_STALE_SINCE || 90 }}
           LAST_SYNC=$(date -u -d @$LAST '+%-d %B %Y')
           echo "AF links last synced $AGE_DAYS days ago on $LAST_SYNC (threshold: $THRESHOLD days)"
 
