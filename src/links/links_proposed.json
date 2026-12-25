@@ -69,7 +69,10 @@
       "terms": [
         "points",
         "reserve retirement",
-        "20 year letter"
+        "20 year letter",
+        "retirement points",
+        "point credit summary",
+        "pcars"
       ],
       "tags": [
         "guard-reserve"
@@ -149,7 +152,8 @@
         "inn",
         "tlf",
         "billeting",
-        "room"
+        "room",
+        "lodging"
       ],
       "tags": [
         "dod-wide"

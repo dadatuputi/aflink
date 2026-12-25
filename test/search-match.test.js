@@ -116,12 +116,13 @@ test('summary and description matches start at a word', () => {
   assert.ok(match({ title: 'Webmail', url: '', category: '' }, 'mail').matched)
 })
 
-test('score ranks whole title > title start > word start > inside a word > elsewhere', () => {
+test('score ranks whole title > title start > word start (or a capital inside one, myPay) > inside a word > elsewhere', () => {
   const score = (title, query, extra = {}) => match({ title, url: '', category: '', ...extra }, query).score
   assert.equal(score('myPay', 'mypay'), 100)
   assert.equal(score('UTAPS (Unit Training Assembly Processing System)', 'utap'), 90)
   assert.equal(score('Military Pay Tables', 'pay'), 70)
-  assert.equal(score('myPay | Leave and Earnings Statements', 'pay'), 40)
+  assert.equal(score('myPay | Leave and Earnings Statements', 'pay'), 70)
+  assert.equal(score('Prepay | Leave and Earnings Statements', 'pay'), 40)
   assert.equal(score('Something', 'pay', { url: 'https://pay.mil' }), 25)
   assert.equal(score('Something', 'pay', { description: 'Pay statements' }), 15)
   assert.equal(score('Something', 'pay'), 0)

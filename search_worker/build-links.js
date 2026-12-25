@@ -17,8 +17,8 @@ const linksDir = path.resolve(here, '../src/links')
 const out = path.resolve(here, 'src/links.generated.js')
 
 // What to_entries() in src/index.js reads; everything else is page display
-const slim = ({ title, link, contentId, summary, description, terms, tags, access, isDeleted, milOnly, unconfirmed }) =>
-  ({ title, link, contentId, summary, description, terms, tags, access, ...(isDeleted && { isDeleted }), ...(milOnly && { milOnly }), ...(unconfirmed && { unconfirmed }) })
+const slim = ({ title, link, contentId, summary, description, terms, tags, access, popular, isDeleted, milOnly, unconfirmed }) =>
+  ({ title, link, contentId, summary, description, terms, tags, access, popular, ...(isDeleted && { isDeleted }), ...(milOnly && { milOnly }), ...(unconfirmed && { unconfirmed }) })
 
 export function buildLinks({ today = new Date().toISOString().slice(0, 10) } = {}) {
   const published = publishedLinks(assembleLinks(readLinkFiles(linksDir), { today }), { generated: today })

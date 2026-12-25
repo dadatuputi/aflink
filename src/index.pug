@@ -9,7 +9,7 @@ mixin milOnly
 
 //- A link's row, in the official and the unofficial list
 mixin linkRow(link)
-  .list-group-item.list-group-item-action.border-top.link-container(data-tags=(link.tags || []).join(' ') data-terms=link.terms data-access=link.access data-new=!!link.isNew)
+  .list-group-item.list-group-item-action.border-top.link-container(data-tags=(link.tags || []).join(' ') data-terms=link.terms data-access=link.access data-new=!!link.isNew data-popular=link.popular)
     .link-main
       .link-title
         a.main-link(href=link.link class={'overridden': link.isOverridden, 'dead': link.isDead} data-content-id=(link.contentId) title=(link.isDead ? link.statusNote : link.isOverridden ? 'Overridden ' + link.overriddenTimestamp + '; Original: ' + link.overridden : link.title)) #{link.title}

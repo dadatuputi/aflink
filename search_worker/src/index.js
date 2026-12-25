@@ -49,9 +49,9 @@ function to_entries(linksData) {
 // does milOnly, which the page searches as "mil only". `prepared` is the text
 // matching reads, normalized once here rather than on every request.
 function entry(link, cat) {
-  const { title, link: url, contentId, summary = '', description = '', terms = '', tags = [], access, unconfirmed } = link
+  const { title, link: url, contentId, summary = '', description = '', terms = '', tags = [], access, popular, unconfirmed } = link
   const milOnly = !!link.milOnly
-  return { title, link: url, contentId, cat, summary, milOnly, tags, access, unconfirmed, prepared: prepareLink({ title, url, category: cat, summary, description, terms, milOnly }) }
+  return { title, link: url, contentId, cat, summary, milOnly, tags, access, unconfirmed, prepared: prepareLink({ title, url, category: cat, summary, description, terms, milOnly, popular, unofficial: cat === UNOFFICIAL_CATEGORY }) }
 }
 
 // Same matching and order as the page: best score first, ties in page order.

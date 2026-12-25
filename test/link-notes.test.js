@@ -57,11 +57,22 @@ test('proposed links are in a beta build only, each new to the list', () => {
 test('watchlist searches bring up their link', async () => {
   const worker = createWorker(buildLinks())
   const listed = new Set(assembled(false).map(l => l.title))
-  for (const [query, expected] of Object.entries(read('../src/links/watchlist.json').searches)) {
+  const { searches, first } = read('../src/links/watchlist.json')
+  for (const [query, expected, places] of [...Object.entries(searches).map(s => [...s, 4]), ...Object.entries(first).map(s => [...s, 1])]) {
     const res = await worker.fetch(new Request('https://worker.dev/search/' + encodeURIComponent(query)), {})
-    const titles = (await res.json())[1].slice(0, 4).map(s => s.split('\u200b')[0])
+    const titles = (await res.json())[1].slice(0, places).map(s => s.split('\u200b')[0])
     // A link that has left the list is no fault of the search
     if (listed.has(expected)) assert.ok(titles.includes(expected), `${query}: ${titles.join('; ')}`)
+  }
+})
+
+test('an unofficial link never comes before an official one that matches by name', async () => {
+  const worker = createWorker(buildLinks())
+  for (const query of ['epb', 'afi']) {
+    const res = await worker.fetch(new Request('https://worker.dev/search/' + query), {})
+    const unofficial = (await res.json())[1].map(s => s.includes('{UNOFFICIAL}'))
+    const first = unofficial.indexOf(true)
+    if (unofficial.includes(false)) assert.notEqual(first, 0, query)
   }
 })
 

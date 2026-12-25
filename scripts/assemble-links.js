@@ -28,8 +28,18 @@ export function readLinkFiles(linksDir, { beta = !!process.env.AFLINK_BETA } = {
         descriptions: read('links_descriptions.json'),
         health: exists('link_health.json') ? read('link_health.json') : {},
         notes: exists('links_notes.json') ? read('links_notes.json') : {},
+        usage: usage(path.resolve(linksDir, '../analytics.json')),
         proposed: beta && exists('links_proposed.json') ? read('links_proposed.json') : {},
     }
+}
+
+// Clicks by title over the past year, from the nightly pull
+function usage(file) {
+    const clicks = {}
+    if (!fs.existsSync(file)) return clicks
+    const { topLinks = [] } = JSON.parse(fs.readFileSync(file)).ranges?.['365'] ?? {}
+    for (const { title, clicks: n } of topLinks) clicks[title] = (clicks[title] ?? 0) + n
+    return clicks
 }
 
 const byTitle = (a, b) => {
@@ -181,6 +191,9 @@ export function assembleLinks(files, { today, formatDay = d => d.toISOString().s
         if (tags.length) described.tags = tags
         if (terms.length) described.terms = terms.join(' · ')
         if (access) described.access = access
+        // 1 to 4 by order of magnitude, so a nightly pull rarely changes it
+        const clicks = files_.usage?.[link.title] ?? files_.usage?.[marked.title]
+        if (clicks) Object.assign(described, { clicks, popular: Math.min(4, Math.max(1, Math.floor(Math.log10(clicks)))) })
         // A hand-set milOnly (true or false) wins over the marker in the title,
         // or in the portal's title when an override replaced it
         const milOnly = typeof (written.milOnly ?? link.milOnly) === 'boolean' ? written.milOnly ?? link.milOnly
@@ -260,6 +273,7 @@ export function publishedLinks({ links, unofficial }, metadata = {}) {
             ...(link.terms && { terms: link.terms }),
             ...(link.tags && { tags: link.tags }),
             ...(link.access && { access: link.access }),
+            ...(link.popular && { popular: link.popular }),
             ...(link.unconfirmed && { unconfirmed: true }),
         })),
     }

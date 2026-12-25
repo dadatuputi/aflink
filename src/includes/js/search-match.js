@@ -20,22 +20,25 @@
   // spaces dropped — so "e-mail" matches "eMail" and "af portal" matches
   // "AF Portal". Returns the normalized string plus a map from each normalized
   // character back to its index in the original, for match highlighting.
-  // starts[k] says whether normalized character k begins a word.
+  // starts[k] says whether normalized character k begins a word, humps[k]
+  // whether it is the P of "myPay" or the F of "myFitness".
   function normalize(s) {
-    var norm = "", map = [], starts = [], prev = false;
+    var norm = "", map = [], starts = [], humps = [], prev = false;
     s = s == null ? "" : String(s);
     for (var i = 0; i < s.length; i++) {
       var c = s[i].toLowerCase().normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .replace(/[^a-z0-9]/g, "");
+      var hump = i > 0 && /[a-z]/.test(s[i - 1]) && /[A-Z]/.test(s[i]);
       for (var j = 0; j < c.length; j++) {
         norm += c[j];
+        humps.push(hump && j === 0);
         map.push(i);
         starts.push(!prev && j === 0);
       }
       prev = c.length > 0;
     }
-    return { norm: norm, map: map, starts: starts };
+    return { norm: norm, map: map, starts: starts, humps: humps };
   }
 
   // First index of t in n.norm that begins a word, or -1
@@ -48,13 +51,13 @@
   }
 
   // Best title tier for t: whole title 100, title start 90, later word start
-  // 70, inside a word 40
+  // or hump 70, inside a word 40
   function titleTier(title, t) {
     if (title.norm === t) return 100;
     if (title.norm.indexOf(t) === 0) return 90;
     var best = 0, p = -1;
     while ((p = title.norm.indexOf(t, p + 1)) > -1) {
-      best = Math.max(best, title.starts[p] ? 70 : 40);
+      best = Math.max(best, title.starts[p] || title.humps[p] ? 70 : 40);
       if (best === 70) break;
     }
     return best;
@@ -63,9 +66,10 @@
   // Split a query into the words that must ALL match. A word matches on its
   // whole normalized form ("e-mail" → "email"), or failing that on all of its
   // multi-character punctuation-separated parts ("mail"; the lone "e" is
-  // dropped so single characters never match on their own).
+  // dropped so single characters never match on their own). Filler goes when
+  // other words remain: "put in for leave" searches for "leave".
   function parseQuery(value) {
-    return String(value == null ? "" : value).toLowerCase()
+    var words = String(value == null ? "" : value).toLowerCase()
       .split(/\s+/).filter(Boolean).map(function (w) {
         return {
           whole: normalize(w).norm,
@@ -73,7 +77,12 @@
             .filter(function (p) { return p.length > 1; })
         };
       }).filter(function (w) { return w.whole; });
+    var telling = words.filter(function (w) { return !FILLER.has(w.whole); });
+    return telling.length ? telling : words;
   }
+
+  var FILLER = new Set(("a an and are can could do does find for from get go how i im in is me need of on or " +
+    "please put see show take the there to use want what whats when where wheres with would").split(" "));
 
   // Does this link match every query word? A word may match the title, the
   // URL (scheme stripped), the link's category name — "education" pulls up
@@ -84,7 +93,8 @@
   // summary and description a match must start at a word, so "utap" doesn't
   // match "about: appointment".
   //
-  // link: { title, url, category, summary, description, terms, milOnly }. Returns
+  // link: { title, url, category, summary, description, terms, milOnly,
+  // popular, unofficial }; popular is 0 to 4, from the links' clicks. Returns
   // { matched, ranges, inText, score }: ranges are [start, end] index pairs
   // into the ORIGINAL title for highlighting; an empty ranges array on a
   // match means it matched only elsewhere. inText says whether some word
@@ -103,6 +113,10 @@
       cat: normalize(link.category).norm,
       mil: link.milOnly ? MIL_TAG : null,
       terms: link.terms ? normalize(link.terms) : null,
+      // Each term whole; assemble-links.js joins them with " · "
+      eachTerm: link.terms ? String(link.terms).split(" · ").map(function (t) { return normalize(t).norm; }) : [],
+      popular: link.popular || 0,
+      unofficial: !!link.unofficial,
       text: normalize(String(link.summary == null ? "" : link.summary) + " " +
         String(link.description == null ? "" : link.description))
     };
@@ -155,10 +169,15 @@
 
     if (!matched) return { matched: false, ranges: ranges, inText: inText, score: 0 };
     // Bonus when the words appear together as a phrase in the title or terms
+    var phrase = words.map(function (w) { return w.whole; }).join("");
     if (words.length > 1) {
-      var phrase = words.map(function (w) { return w.whole; }).join("");
       if (title.norm.indexOf(phrase) > -1 || (terms && indexAtWordStart(terms, phrase) > -1)) score += RANK.phrase;
     }
+    // Someone noted that this is what people mean by these very words
+    if (prepared.eachTerm.indexOf(phrase) > -1) score += RANK.wholeTerm;
+    if (words.length) score += prepared.popular * RANK.popular;
+    // An unofficial link stays below every official one whose name matches
+    if (prepared.unofficial) score = Math.min(score, RANK.strongPerWord * words.length);
     return { matched: true, ranges: ranges, inText: inText, score: score };
   }
 
@@ -249,6 +268,8 @@
     text: 15,
     partsFactor: 0.8,
     phrase: 50,
+    wholeTerm: 100,
+    popular: 4,
     // Per word; below this a row matched only in text and the page folds it
     strongPerWord: 25
   };

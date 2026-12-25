@@ -83,6 +83,7 @@ health commit bounds that to a week.
 | Change on the site | What the worker needs |
 | --- | --- |
 | How search matches or ranks (normalizing, word splitting, what fields count, `score`) | Nothing, if the change is made in `search-match.js`; the worker imports it |
+| How often each link is opened (`src/analytics.json`, pulled nightly) | Nothing. It only breaks ties between close matches, so its file is left out of the watch paths and the worker picks it up with its next build |
 | A new field or source of links (another section, another JSON file) | Add it in `assemble-links.js` (both builds pick it up); `publishedLinks()`, `build-links.js`'s `slim()` and `to_entries()` must carry it, and a new file needs a watch path |
 | A link becoming hidden on the page (a new flag like `isDeleted`) | `to_entries()` must filter it out too |
 | Renaming or restructuring `links.json` | `to_entries()` reads the new shape |

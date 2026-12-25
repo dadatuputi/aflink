@@ -320,7 +320,9 @@
         summary: row.summaryText,
         description: row.description,
         terms: row.terms,
-        milOnly: row.milOnly
+        milOnly: row.milOnly,
+        popular: Number(row.el.dataset.popular) || 0,
+        unofficial: row.category === AflinkSearch.UNOFFICIAL_CATEGORY
       });
       var result = AflinkSearch.matchPrepared(row.prepared, words);
       decorate(row, result, words);

@@ -139,7 +139,9 @@
         "movers",
         "household goods",
         "hhg",
-        "pcs move"
+        "pcs move",
+        "move",
+        "moving help"
       ]
     },
     "4d27d77b-4d4d-4dbb-8406-81fafa89b93a": {
@@ -148,7 +150,9 @@
         "power of attorney",
         "poa",
         "lawyer",
-        "notary"
+        "notary",
+        "legal",
+        "jag"
       ]
     },
     "4f0ad81e-aa82-47fe-92be-050e1b6a437a": {
@@ -246,7 +250,11 @@
         "new cac",
         "cac appointment",
         "rapids",
-        "dependent id"
+        "dependent id",
+        "id card",
+        "cac",
+        "what is a cac",
+        "lost cac"
       ]
     },
     "c001A94037846B9B6017846E50E9F0002": {
@@ -318,7 +326,11 @@
         "fitness assessment",
         "pfa",
         "pfra",
-        "pt score"
+        "pt score",
+        "pt",
+        "fitness",
+        "fitness thing",
+        "fit test"
       ]
     },
     "c1D231AFA7653680D0176539159A30001": {
@@ -481,7 +493,10 @@
         "leave request",
         "days off",
         "vacation",
-        "pass"
+        "pass",
+        "leave",
+        "request leave",
+        "pto"
       ]
     },
     "c330D98A15EF785FE016079EEE9FD1C73": {
@@ -518,7 +533,12 @@
         "immunization records",
         "test results",
         "patient portal",
-        "pharmacy"
+        "pharmacy",
+        "doctor",
+        "appointment",
+        "doctors appointment",
+        "medical records",
+        "sick call"
       ]
     },
     "c6925EC1B37D20FB5E044080020E329A9": {
@@ -577,7 +597,10 @@
         "tuition assistance",
         "college",
         "ccaf",
-        "degree"
+        "degree",
+        "tuition",
+        "ta",
+        "school"
       ]
     },
     "c6925EC1B6DF50FB5E044080020E329A9": {
@@ -597,7 +620,10 @@
       "terms": [
         "guard orders",
         "military orders",
-        "active duty orders"
+        "active duty orders",
+        "orders",
+        "arows",
+        "drill orders"
       ]
     },
     "c6925EC1B73D80FB5E044080020E329A9": {
@@ -634,6 +660,13 @@
       "tags": [
         "dod-wide",
         "guard-reserve"
+      ],
+      "terms": [
+        "tricare",
+        "health insurance",
+        "insurance",
+        "trs",
+        "tricare plans"
       ]
     },
     "c6925EC1B87CB0FB5E044080020E329A9": {
@@ -650,7 +683,9 @@
         "uta",
         "idt",
         "points",
-        "drill schedule"
+        "drill schedule",
+        "rut",
+        "point credit summary"
       ]
     },
     "c6925EC1B8B2B0FB5E044080020E329A9": {
@@ -660,7 +695,8 @@
       "terms": [
         "reserve orders",
         "military orders",
-        "active duty orders"
+        "active duty orders",
+        "arowsr"
       ]
     },
     "c6925EC1B8FDA0FB5E044080020E329A9": {
@@ -713,7 +749,12 @@
         "paycheck",
         "tax form",
         "allotment",
-        "direct deposit"
+        "direct deposit",
+        "pay",
+        "my pay",
+        "drill pay",
+        "guard pay",
+        "reserve pay"
       ]
     },
     "c6925EC1BFA1D0FB5E044080020E329A9": {
@@ -873,7 +914,9 @@
         "vaccine",
         "medical readiness",
         "dental class",
-        "pha"
+        "pha",
+        "asims",
+        "imr"
       ]
     },
     "cAF429CFD9302A5F4019302CBCEB50001": {
