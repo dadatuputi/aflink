@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # commit to master and start the deploy
   id-token: write   # sign in to Google Cloud as this workflow
 
 # One commit to master at a time, in order, with the link workflows
@@ -22,9 +22,6 @@ defaults:
 jobs:
   pull:
     runs-on: ubuntu-latest
-    environment:   # holds DEPLOY_KEY; master only
-      name: master-bots
-      deployment: false
     timeout-minutes: 15
     steps:
       - name: Checkout Repository
@@ -32,7 +29,7 @@ jobs:
         with:
           ref: ${{ github.ref }}   # the tip when this run starts, not when it was queued
           fetch-depth: 0   # clicks are matched against every title a link has had
-          persist-credentials: false   # only the commit step gets the key
+          persist-credentials: false   # only the commit step gets the token
 
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -60,5 +57,5 @@ jobs:
 
       - name: Commit analytics.json and start the deploy
         env:
-          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          GH_TOKEN: ${{ github.token }}
         run: scripts/commit-and-push.sh <(echo 'Update analytics data') src/analytics.json

@@ -124,11 +124,8 @@ jobs:
     if: needs.capture.outputs.captured == 'true' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    environment:   # holds DEPLOY_KEY; master only
-      name: master-bots
-      deployment: false
     permissions:
-      contents: read
+      contents: write   # commit to master and start the deploy
     concurrency:
       group: master-commits
       queue: max
@@ -152,5 +149,5 @@ jobs:
           done
       - name: Commit the images and start the deploy
         env:
-          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          GH_TOKEN: ${{ github.token }}
         run: scripts/commit-and-push.sh <(echo 'Update tutorial screenshots') src/includes/img .github/demo.gif scripts/tutorial-screenshots/browsers.json

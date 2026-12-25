@@ -112,7 +112,7 @@ A new one needs a line here with its reason.
 | `GITHUB_DISPATCH_TOKEN` in the search worker | ZT4 | GitHub gives a Cloudflare Worker no short-lived sign-in | This repository, Actions only, expires yearly |
 | `MCP_REGISTRY_KEY` | ZT4 | The Registry proves a domain name with a key pair | `mcp-registry-publish` environment, master only |
 | `SAFE_BROWSING_KEY`, `VT_API_KEY`, `PUSHOVER_TOKEN`, `PUSHOVER_KEY` | ZT4 | These services offer only stored keys | Look-ups and alerts; none can change the site |
-| `DEPLOY_KEY`, with which the bots push to master past the required checks | ZT4, C7 | A personal repository cannot exempt the Actions bot itself from them | `master-bots` environment, master only; no job that runs npm packages has it; link requests are tested before the commit, and the deploy tests everything before it publishes |
+| Bots push to master without a pull request or required checks | C6, C7 | A personal repository cannot exempt the Actions bot from required checks | Link requests are tested before the commit; the deploy tests everything before it publishes |
 
 ## Names
 
