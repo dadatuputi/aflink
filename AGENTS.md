@@ -2,7 +2,117 @@
 
 Read the charter first: https://github.com/dadatuputi/tools/blob/main/charter/CHARTER.md
 
+aflink is a static mirror of the USAF portal quick links, built with pug + node
+(`updater.js`) and published to GitHub Pages by `.github/workflows/build.yml`.
+Link data lives in `src/links/*.json` and is edited by the issue-driven
+workflow (`link_request.yml`, which runs `scripts/link-request.js`), not by hand.
+
 Every pull request body carries one line naming the principles it follows, such as `Charter: C1, C2, ZT4 (reason)`.
+
+## Layout
+
+- `updater.js` — the build: applies overrides, renders every page, writes
+  `links.json`
+- `src/index.pug`, `src/includes/` — the site; JS and CSS under
+  `src/includes/js|css` are inlined into the page by `src/includes/foot.pug`
+  and `head.pug`, or by the one page that needs them,
+  so they are plain scripts, not modules
+- `scripts/csp.js` — adds each page's Content-Security-Policy, with a hash of
+  every inline script; a page that loads from a new host needs it listed there
+- `src/links/` — link data: `links_af.json` (portal sync), `links_other.json`
+  (community `OTHER` links), `links_unofficial.json` (third-party),
+  `links_override.json` (corrections and deletions, matched by `contentId`)
+- `search_worker/` — the Cloudflare Worker behind address-bar autocomplete,
+  and the public read-only MCP server at `/mcp` (`src/mcp.js`); `server.json`
+  is its MCP Registry entry, published by hand with `mcp_publish.yml`
+- `scripts/check-trust.js`, `scripts/scan-reputation.js` — link audits over
+  the served set (`scripts/served-links.js`): domain allowlist on submission,
+  and a malware/phishing reputation scan weekly (`link_reputation.yml`), on
+  each link request as it is opened (`link_screen.yml`), and on approval
+- `scripts/check-domains.js`, `scripts/check-pages.js` — weekly: domains that no
+  longer exist (mutes, then retires their links) and pages that answer 404 or
+  410 outside .mil (opens an issue, changes nothing)
+- `scripts/link-request.js` — applies a link request, or previews it: the
+  preview `link_screen.yml` posts carries a digest, and `link_request.yml`
+  applies only a request whose digest was posted before the issue was closed
+- `scripts/inert.js` — wrap any text from a link or a request in `code()` or
+  `cell()` before it goes in a comment, issue or pull request
+- `test/` — `npm test` (node's test runner, no dependencies);
+  `test-browser/` — `npm run test:browser` (Playwright, Chromium and
+  Firefox): `getlinks.js` against a mock portal, and layout, accessibility
+  and behavior checks on the built `_site/` (not screenshots)
+- `test-live/` — `npm run test:live`: search, suggestions, each page
+  with its Analytics tag, and the MCP server on the live site, behind
+  Cloudflare; `live_check.yml` runs it after each deploy and daily
+- `scripts/tutorial-screenshots/` — re-captures the browser screenshots in
+  `src/tutorial.pug` (`src/includes/img/`, light and `-dark`) and the README's
+  `.github/demo.gif` on a Windows runner; run the "Tutorial Screenshots"
+  workflow by hand, don't edit the images
+
+## Search is two implementations of one behavior
+
+The page filters links client-side; the search worker answers the browser's
+address-bar suggestion requests and MCP `search_links` calls. A suggestion is
+resolved by loading the page with it as the query, so **the worker must see
+the site the way the page does** — same visible links, same matching rules.
+When they drift, suggestions appear for links the page cannot find, or point
+at the wrong row.
+
+Two seams hold them together:
+
+- `src/includes/js/search-match.js` — the matching rules and the ranking
+  score, shared: the page inlines it, the worker imports it. Change matching
+  or ranking **here**, never in one copy.
+- `scripts/assemble-links.js` — the link list, assembled from `src/links/`
+  for both `updater.js` (the site and `links.json`) and
+  `search_worker/build-links.js` (bundled into the worker when Workers Builds
+  deploys it). The worker reads it in the `links.json` shape, so anything the
+  page shows has to be derivable from that, including the `unofficial` list
+  and the `isDeleted` flag the page filters on. A new file the worker is built
+  from needs a Workers Builds watch path (see `search_worker/README.md`).
+
+So: **a change to what the page lists or how it searches is not finished until
+the worker matches it.** `search_worker/README.md` has the specifics and a
+table of which changes need what; `npm test` checks both ends, including the
+`links.json` the build really produces.
+
+## Working here
+
+- `npm run dev:build` builds into `_site/`; `npm run dev:serve` also serves it
+  on :4000. `npm test` bundles the worker's links and runs the tests (build
+  the site first — two tests read `_site/links.json`).
+- Don't hand-edit `docs/` or `_site/`; both are build output and gitignored.
+- `src/analytics.json` is written by the nightly analytics workflow.
+- Bot commits that change links carry their metadata as git trailers, not in
+  the subject: `Issue`, `Content-Id`, `Change`, `Portal-Source` (one per
+  page), `Payload-Digest`, `Payload-Id`, `Run`. Build the message with
+  `scripts/commit-message.sh` (or `sync-commit-message.sh` for portal syncs)
+  and read it back with `git log --format='%(trailers:key=Content-Id,valueonly)'`.
+
+## Zero trust here
+
+How the live site meets the charter's [zero trust principles](https://github.com/dadatuputi/tools/blob/main/charter/ZERO-TRUST.md):
+
+- **Identity (ZT2, ZT4):** the nightly analytics pull signs in to Google with the workflow's own OIDC token; no key is
+  stored. Bots commit as `github-actions[bot]`, never as a person.
+- **Least privilege (ZT3):** each workflow names its token's permissions, checkouts leave no token on disk, and
+  `npm ci --ignore-scripts` runs no package's install script.
+- **Approval (ZT5, ZT7):** a link request applies only when a maintainer closes its issue, and only as last shown to
+  them. A portal submission can only open a pull request.
+- **Untrusted input (ZT1):** issue text, portal lists and Analytics rows are checked as data and never reach a shell.
+- **Watching (ZT11):** a failed deploy or live check sends a Pushover alert; `workflow_lint.yml` fails a pull request that
+  loosens a workflow.
+
+### Known exceptions
+
+A new one needs a line here with its reason.
+
+| Exception | Principle | Why it stays | Limits |
+| --- | --- | --- | --- |
+| `GITHUB_DISPATCH_TOKEN` in the search worker | ZT4 | GitHub gives a Cloudflare Worker no short-lived sign-in | This repository, Actions only, expires yearly |
+| `MCP_REGISTRY_KEY` | ZT4 | The Registry proves a domain name with a key pair | `mcp-registry-publish` environment, master only |
+| `SAFE_BROWSING_KEY`, `VT_API_KEY`, `PUSHOVER_TOKEN`, `PUSHOVER_KEY` | ZT4 | These services offer only stored keys | Look-ups and alerts; none can change the site |
+| Bots push to master without a pull request or required checks | C6, C7 | A personal repository cannot exempt the Actions bot from required checks | Link requests are tested before the commit; the deploy tests everything before it publishes |
 
 ## Names
 
