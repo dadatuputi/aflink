@@ -9,22 +9,58 @@ const SITE = process.env.SITE_URL || 'https://aflink.us'
 // Browsers that added aflink before November 2026 still ask the second one
 const SUGGEST = ['https://api.aflink.us/search/{searchTerms}', 'https://aflink-autocomplete.aswang.workers.dev/search/{searchTerms}']
 
-test('search works, and ?q= fills the box', async () => {
-  const browser = await chromium.launch()
-  try {
-    const context = await browser.newContext()
-    // Not a visitor: keep Google Analytics out, by its own address or through Cloudflare
-    await context.route(/googletagmanager\.com|google-analytics\.com|\/cdn-cgi\/zaraz\//, route => route.abort())
-    const page = await context.newPage()
-    await page.goto(`${SITE}/?q=mypay`)
-    const top = page.locator('#search-results .main-link').first()
-    await top.filter({ hasText: /mypay/i }).waitFor()
-    assert.equal(await page.locator('#search-form').inputValue(), 'mypay')
-    await page.locator('#search-form').fill('travel')
-    await top.filter({ hasText: /travel/i }).waitFor()
-  } finally {
-    await browser.close()
-  }
+// Opens a page of the live site and runs fn(page, reports). `reports` lists the
+// events the page has for Google Analytics; none is sent, because this is not a
+// visitor.
+function onLivePage (label, path, fn) {
+  test(label, async () => {
+    const browser = await chromium.launch()
+    try {
+      const context = await browser.newContext()
+      const reports = []
+      // Cloudflare's tag gateway sends reports through the site's address, so a
+      // report is known by the tag's id
+      await context.route(url => url.searchParams.has('tid') || url.hostname.endsWith('google-analytics.com'), route => {
+        const request = route.request()
+        const { searchParams } = new URL(request.url())
+        // An event is named in the address, or several in the body, one to a line
+        for (const event of [searchParams, ...(request.postData() ?? '').split('\n').map(line => new URLSearchParams(line))]) {
+          if (event.has('en')) reports.push(event.get('en'))
+        }
+        // The tag sends a report that fails a second time, so each one gets the usual answer
+        return route.fulfill({ status: 204 })
+      })
+      const page = await context.newPage()
+      await page.goto(SITE + path)
+      await fn(page, reports)
+    } finally {
+      await browser.close()
+    }
+  })
+}
+
+onLivePage('search works, and ?q= fills the box', '/?q=mypay', async page => {
+  const top = page.locator('#search-results .main-link').first()
+  await top.filter({ hasText: /mypay/i }).waitFor()
+  assert.equal(await page.locator('#search-form').inputValue(), 'mypay')
+  await page.locator('#search-form').fill('travel')
+  await top.filter({ hasText: /travel/i }).waitFor()
+})
+
+for (const path of ['/', '/tutorial/', '/overrides/', '/analytics/']) {
+  onLivePage(`${path} runs its scripts and reports a page view`, path, async (page, reports) => {
+    await page.locator('[data-theme-choice=dark]').click()
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
+    await page.waitForTimeout(8000)
+    assert.ok(reports.includes('page_view'), reports.join())
+  })
+}
+
+onLivePage('a link click is counted once', '/?q=mypay', async (page, reports) => {
+  await page.evaluate(() => document.addEventListener('click', event => event.preventDefault()))
+  await page.locator('#search-results .main-link').first().click()
+  await page.waitForTimeout(8000)
+  assert.deepEqual(reports.filter(event => event === 'link_click'), ['link_click'], reports.join())
 })
 
 test('the site gives browsers the first suggestion address', async () => {
@@ -41,3 +77,17 @@ for (const template of SUGGEST) {
     assert.match(suggestions[0], /mypay/i)
   })
 }
+
+test('the MCP server answers a search', async () => {
+  const res = await fetch('https://api.aflink.us/mcp', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'search_links', arguments: { query: 'mypay' } } }),
+    signal: AbortSignal.timeout(20_000),
+  })
+  const body = await res.text()
+  assert.equal(res.status, 200, body)
+  // The answer comes as JSON or as one server-sent event
+  const { result } = JSON.parse(body.match(/^data: (.*)$/m)?.[1] ?? body)
+  assert.match(result.structuredContent.results[0].title, /mypay/i)
+})

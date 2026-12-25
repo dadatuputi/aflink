@@ -1,8 +1,9 @@
 name: Live Check
 
-# Tries search and address-bar suggestions on the live site after each deploy,
-# and daily: the search worker deploys on its own, and Cloudflare's settings
-# change what visitors get without any deploy.
+# Tries search, address-bar suggestions, every page with its Google Analytics
+# tag and the MCP server on the live site after each deploy, and daily: the
+# search worker deploys on its own, and Cloudflare's settings change what
+# visitors get without any deploy.
 on:
   workflow_run:
     workflows: ['Build Site']
@@ -21,7 +22,7 @@ concurrency:
 
 jobs:
   check:
-    name: Search and suggestions on the live site
+    name: The live site
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -42,7 +43,8 @@ jobs:
         # Again after two minutes: the worker's own deploy may still be running
         run: npm run test:live || { sleep 120; npm run test:live; }
       - name: Report a broken site via Pushover
-        if: failure() || cancelled()   # a job that times out is cancelled
+        # A job that times out is cancelled. A run from a branch alerts nobody
+        if: (failure() || cancelled()) && github.ref == 'refs/heads/master'
         env:
           PUSHOVER_TOKEN: ${{ secrets.PUSHOVER_TOKEN }}
           PUSHOVER_USER: ${{ secrets.PUSHOVER_KEY }}
@@ -50,8 +52,8 @@ jobs:
           curl -sf \
             --form-string "token=$PUSHOVER_TOKEN" \
             --form-string "user=$PUSHOVER_USER" \
-            --form-string "title=aflink: search is broken on the live site" \
-            --form-string "message=Search or address-bar suggestions failed on aflink.us. The run says which." \
+            --form-string "title=aflink: something is broken on the live site" \
+            --form-string "message=Search, suggestions, a page, Google Analytics or the MCP server failed the live check. The run says which." \
             --form-string "url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             --form-string "url_title=Open the failed run" \
             https://api.pushover.net/1/messages.json
