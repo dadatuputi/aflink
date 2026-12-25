@@ -214,15 +214,14 @@ The dataset's rows are told apart by `blob1`:
 | `blob1` | Other columns |
 | --- | --- |
 | `report` | `blob2` content id |
-| `visit` | `blob2` visit, `blob3` categories scrolled to, `double1` searches, `double2` clicked (1 or 0), `double3` position of the link clicked, `double4` seconds to the click, `double5` percent scrolled |
-| `search` | `blob2` visit, `blob3` query (empty if it was withheld), `double1` step, `double2` results |
+| `visit` | `blob2` categories scrolled to, `blob3` its searches as JSON (`q` is null if the text was withheld, `n` is the number of results), `double1` searches, `double2` clicked (1 or 0), `double3` position of the link clicked, `double4` seconds to the click, `double5` percent scrolled, `double6` searches that found nothing |
 
-Searches that found nothing, most common first, through the
-[SQL API](https://developers.cloudflare.com/analytics/analytics-engine/sql-api/):
+Visits with a search that found nothing, through the
+[SQL API](https://developers.cloudflare.com/analytics/analytics-engine/sql-api/)
+(it can miss a visit now and then, so read it for patterns, not totals):
 
 ```sql
-SELECT blob3 AS query, SUM(_sample_interval) AS times FROM aflink_beta
-WHERE blob1 = 'search' AND double2 = 0 AND blob3 != '' GROUP BY query ORDER BY times DESC LIMIT 50
+SELECT timestamp, blob3 FROM aflink_beta WHERE blob1 = 'visit' AND double6 > 0 ORDER BY timestamp DESC LIMIT 200
 ```
 
 Suggestions waiting for review (`closer_look` marks a site outside .mil and

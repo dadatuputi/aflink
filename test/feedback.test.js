@@ -99,11 +99,7 @@ test('signals keep scrubbed searches and nothing about the visitor', async () =>
     count: 3, clicked: true, position: 2, seconds: 9, scrolled: 400, categories: ['PERSONNEL', 7],
     searches: [{ q: 'PT  Test', n: 0 }, { q: 'someone@example.com', n: 0 }, { q: '123-45-6789', n: 4 }], extra: 'dropped',
   })
-  const visit = points[0][1]
-  assert.deepEqual(points, [
-    ['visit', visit, 'personnel', 3, 1, 2, 9, 100],
-    ['search', visit, 'pt test', 1, 0], ['search', visit, '', 2, 0], ['search', visit, '', 3, 4],
-  ])
+  assert.deepEqual(points, [['visit', 'personnel', '[{"q":"pt test","n":0},{"q":null,"n":0},{"q":null,"n":4}]', 3, 1, 2, 9, 100, 2]])
 })
 
 test('the site worker, which has no storage, says so', async () => {

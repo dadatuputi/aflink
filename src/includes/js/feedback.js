@@ -101,7 +101,7 @@
   function finish() {
     clearTimeout(idle);
     settle();
-    if (visit.since) {
+    if (visit.count || visit.clicked || visit.scrolled) {
       navigator.sendBeacon('/feedback/signals', JSON.stringify({
         searches: visit.searches.map(function (s) { return { q: s.q, n: s.n }; }),
         count: visit.count,
