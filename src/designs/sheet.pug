@@ -18,6 +18,12 @@ main#main.wrap(tabindex='-1')
   +results
   +yours
   #browse
+    section.group(aria-labelledby='h-most')
+      header
+        h2#h-most Most opened
+      ul.links
+        each link in home.most
+          +row(link)
     each group in home.groups
       +group(group)
   +about

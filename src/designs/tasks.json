@@ -53,7 +53,7 @@
       { "id": "c44C00E3C8F10DAEF018F10F362520000", "name": "MHS GENESIS", "about": "Appointments, refills" },
       { "id": "c6925EC1B86C80FB5E044080020E329A9", "name": "TRICARE plans", "about": "Compare coverage" },
       { "id": "8f3d50ff-0f72-4a86-8392-eca383118240", "name": "MyCare", "about": "Referrals overseas" },
-      { "id": "4f0ad81e-aa82-47fe-92be-050e1b6a437a", "name": "Overseas claims", "about": "File and track" }
+      { "id": "4f0ad81e-aa82-47fe-92be-050e1b6a437a", "name": "MyCare claims", "about": "File and track" }
     ] },
     { "task": "Send a file", "words": "transfer share large files", "links": [
       { "id": "77efc173-dd2a-47c7-b8bb-64be42f7ff66", "name": "DoD SAFE", "about": "Up to 8 GB, anyone" },

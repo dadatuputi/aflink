@@ -16,7 +16,7 @@
   --bs-link-color: var(--ink);
   --bs-link-hover-color: var(--ink);
   --bs-heading-color: var(--ink);
-  --sans: system-ui, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
   --heading: var(--sans);
   --side: 2rem;
   --max: 90rem;

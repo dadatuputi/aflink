@@ -27,6 +27,11 @@ test('links with one name show their address, with the path on one site', () => 
   assert.deepEqual(home.groups[0].links.map(l => l.where).sort(), ['ams.af.mil', 'my.af.mil/x', 'my.af.mil/y'])
 })
 
+test('of two links with one name, the one the portal dropped says so', () => {
+  const home = build([link('a', 'AMS', 'https://a.af.mil/', { statusNote: 'Removed from the AF Portal since May' }), link('b', 'AMS', 'https://b.af.mil/'), link('c', 'C', 'https://c.mil/', { statusNote: 'Removed from the AF Portal since May' })])
+  assert.deepEqual(home.links.map(l => l.dropped), [true, false, false, false])
+})
+
 test('a deleted link is left out, and a task drops a link that is gone', () => {
   const tasks = [{ part: 'P', tasks: [{ task: 'Go', words: '', links: [{ id: 'a', name: 'A', about: '' }, { id: 'gone', name: 'G', about: '' }] }, { task: 'Empty', words: '', links: [{ id: 'gone' }] }] }]
   const home = build([link('a', 'A', 'https://a.mil/'), link('b', 'B', 'https://b.mil/', { isDeleted: true })], tasks)

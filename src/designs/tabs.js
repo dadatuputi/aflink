@@ -10,6 +10,7 @@
   let found = null     // the results, while searching
   let only = null      // the tab the results are narrowed to
   let counts = {}
+  let viewing = false  // a view hides some links, so Start holds all that are left
 
   function mark () {
     for (const tab of tabs) {
@@ -17,15 +18,16 @@
       const on = found ? id === (only || 'start') : id === current
       if (on) tab.setAttribute('aria-current', 'true')
       else tab.removeAttribute('aria-current')
-      if (id === 'start') { tab.firstChild.textContent = found ? 'All results ' : 'Start '; continue }
+      if (id === 'start') { tab.firstChild.textContent = found ? 'All results ' : viewing ? 'All shown ' : 'Start '; continue }
       const n = found ? found.filter(link => link.group === nameOf(tab)).length : counts[id]
       tab.classList.toggle('none', !n)
       tab.querySelector('.n').textContent = n
     }
   }
   function open (id) {
-    current = tabs.some(tab => idOf(tab) === id) ? id : 'start'
-    for (const page of pages) page.hidden = page.id !== current && !page.querySelector(`[id="${current}"].group`)
+    current = id
+    const all = viewing && id === 'start'
+    for (const page of pages) page.hidden = all ? page.id === 'start' : page.id !== id && !page.querySelector(`[id="${id}"].group`)
     mark()
   }
   function narrow () {
@@ -38,26 +40,40 @@
     if (!detail.narrowed) only = null
     mark()
   })
-  document.addEventListener('aflink:views', ({ detail: { shown } }) => {
+  document.addEventListener('aflink:views', ({ detail: { shown, on } }) => {
+    if (on !== viewing) {
+      viewing = on
+      open(on ? 'start' : current)
+    }
     counts = Object.fromEntries(tabs.map(tab => [idOf(tab), shown.filter(link => link.group === nameOf(tab)).length]))
     mark()
   })
-  addEventListener('hashchange', () => { if (!location.hash.startsWith('#pins=')) go(location.hash.slice(1)) })
+  // The tab in the address; null for another place on the page, such as #about
+  function fromAddress () {
+    const id = location.hash.slice(1) || 'start'
+    return tabs.some(tab => idOf(tab) === id) ? id : null
+  }
   function go (id) {
+    if (!id) return
     if (!found) { open(id); scrollTo(0, 0); return }
     only = id === 'start' ? null : id
     narrow()
     mark()
   }
+  addEventListener('hashchange', () => { if (found || fromAddress() !== current) go(fromAddress()) })
   document.querySelector('.tabs').addEventListener('click', event => {
     const tab = event.target.closest('a')
     if (!tab) return
     event.preventDefault()
-    if (!found) history.pushState(null, '', location.search + tab.hash)
+    if (tab.hash !== (location.hash || '#start')) history.pushState(null, '', location.search + tab.hash)
     go(idOf(tab))
   })
-  addEventListener('popstate', () => open(location.hash.slice(1)))
+  document.addEventListener('aflink:back', () => {
+    const id = fromAddress()
+    if (found) go(id)
+    else if (id) open(id)
+  })
 
   document.documentElement.classList.add('tabbed')
-  open(location.hash.slice(1))
+  open(fromAddress() || 'start')
 })()

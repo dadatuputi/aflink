@@ -5,29 +5,16 @@
   }))
   const list = document.getElementById('task-hits')
   document.addEventListener('aflink:search', ({ detail: { words } }) => {
+    const enough = AflinkSearch.RANK.strongPerWord * words.length
     const found = !words.length ? [] : tasks
       .map(task => ({ ...task, ...AflinkSearch.matchPrepared(task.prepared, words) }))
-      .filter(task => task.matched && !task.el.hidden)
+      .filter(task => task.matched && task.score >= enough && !task.el.hidden)
       .sort((a, b) => b.score - a.score).slice(0, 4)
     list.hidden = !found.length
     list.replaceChildren(...found.map(({ el }) => {
       const li = document.createElement('li')
-      const a = Object.assign(document.createElement('a'), { href: '#' + el.id, textContent: el.querySelector('h3').textContent })
-      // The task sits in the list the search is hiding
-      a.addEventListener('click', event => {
-        event.preventDefault()
-        document.dispatchEvent(new CustomEvent('aflink:clear'))
-        el.scrollIntoView()
-        el.querySelector('a').focus({ preventScroll: true })
-      })
-      li.append(a)
+      li.append(Object.assign(document.createElement('a'), { href: '#' + el.id, textContent: el.querySelector('h3').textContent }))
       return li
     }))
-  })
-  const contents = document.getElementById('contents')
-  contents.addEventListener('click', event => {
-    if (!event.target.closest('a')) return
-    document.dispatchEvent(new CustomEvent('aflink:clear'))
-    contents.hidePopover()
   })
 })()

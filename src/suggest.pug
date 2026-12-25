@@ -12,10 +12,14 @@ html.bg-spice-brown(lang='en')
   main
     section.bg-sage
       .container.page-text.narrow
-        h1.h2.text-center Suggest a Link
+        h1.h2.text-center Suggest a link
         p.text-center No account needed. A person checks every suggestion before anything changes on the list.
         noscript
-          p.alert.bg-cannes-blue This form needs JavaScript.
+          style #suggest-form { display: none }
+          p.alert.bg-cannes-blue
+            | This form needs JavaScript. 
+            a(href='https://github.com/dadatuputi/aflink/issues/new/choose') Suggest it on GitHub instead
+            | , which needs an account.
         form#suggest-form(novalidate)
           .mb-3
             label.form-label(for='kind') What would you like to do?

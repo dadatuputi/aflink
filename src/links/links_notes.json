@@ -141,7 +141,8 @@
         "hhg",
         "pcs move",
         "move",
-        "moving help"
+        "moving help",
+        "ship furniture"
       ]
     },
     "4d27d77b-4d4d-4dbb-8406-81fafa89b93a": {
@@ -254,7 +255,9 @@
         "id card",
         "cac",
         "what is a cac",
-        "lost cac"
+        "lost cac",
+        "military id",
+        "new id"
       ]
     },
     "c001A94037846B9B6017846E50E9F0002": {
@@ -538,7 +541,8 @@
         "appointment",
         "doctors appointment",
         "medical records",
-        "sick call"
+        "sick call",
+        "dentist"
       ]
     },
     "c6925EC1B37D20FB5E044080020E329A9": {
@@ -916,7 +920,8 @@
         "dental class",
         "pha",
         "asims",
-        "imr"
+        "imr",
+        "shot record"
       ]
     },
     "cAF429CFD9302A5F4019302CBCEB50001": {
@@ -1035,6 +1040,11 @@
     "cF575FC8E256A5E6A012570549557029A": {
       "tags": [
         "dod-wide"
+      ],
+      "terms": [
+        "retired pay",
+        "retirement pay",
+        "retiree pay"
       ]
     },
     "cFE3B28A1771B9B2001771BC2401A0001": {
@@ -1072,6 +1082,13 @@
     "fa167ae6-0af3-4969-b0d1-491eec80438d": {
       "tags": [
         "guard-reserve"
+      ]
+    },
+    "c6925EC1BA2BC0FB5E044080020E329A9": {
+      "terms": [
+        "phone number",
+        "phone book",
+        "directory"
       ]
     }
   }

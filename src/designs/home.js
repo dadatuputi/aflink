@@ -24,6 +24,7 @@
     const link = {
       id: details.id.slice(2), details, order, category, group, terms, access, summary,
       in: details.dataset.in.split(' '),
+      dropped: 'dropped' in details.dataset,
       official: details.dataset.official === 'true',
       title: $('h2', details).textContent,
       url: $('.url', details).getAttribute('href'),
@@ -53,18 +54,38 @@
     try { localStorage.setItem('aflink-' + name, JSON.stringify(list)) } catch {}
   }
 
-  // Toast, with Undo where there is something to undo
+  // Runs a change that can remove the focused button, then keeps the focus on
+  // the page: on the same link's row, the given fallback or the search box
+  function keepFocus (change, fallback) {
+    const at = document.activeElement
+    const id = at.closest('[data-id]')?.dataset.id
+    change()
+    if (at === document.body || (at.isConnected && at.checkVisibility())) return
+    const same = id && $$(`[data-id="${CSS.escape(id)}"] > a, .hit[data-id="${CSS.escape(id)}"] a`)
+    const next = [...(same || []), fallback].find(el => el?.checkVisibility()) || q
+    next.focus()
+  }
+
+  // Toast. One with Undo stays until it is dismissed or something else is clicked
   const toast = $('#toast')
   let hiding
+  const hush = () => keepFocus(() => toast.hidePopover(), focusBefore)
+  let focusBefore = null
   function say (text, undo) {
-    $('span', toast).textContent = text
-    const button = $('button', toast)
-    button.hidden = !undo
-    button.onclick = () => { undo(); toast.hidePopover() }
+    const [undoButton, dismiss] = $$('button', toast)
+    undoButton.hidden = dismiss.hidden = !undo
+    undoButton.onclick = () => { undo(); hush() }
+    dismiss.onclick = hush
+    if (!toast.contains(document.activeElement)) focusBefore = document.activeElement
     toast.showPopover()
+    // Set once it shows, so that it is read out
+    $('span', toast).textContent = text
     clearTimeout(hiding)
-    hiding = setTimeout(() => toast.hidePopover(), 6000)
+    if (!undo) hiding = setTimeout(hush, 6000)
   }
+  document.addEventListener('click', event => {
+    if (toast.matches(':popover-open') && !toast.contains(event.target)) toast.hidePopover()
+  }, true)
 
   function togglePin (link) {
     const before = read('pins')
@@ -80,7 +101,8 @@
     row.hidden = false
     return row
   }
-  function drawYours () {
+  const drawYours = () => keepFocus(fillYours)
+  function fillYours () {
     const pins = read('pins')
     const recent = read('recent').filter(id => !pins.includes(id)).slice(0, RECENT)
     for (const [box, ids] of [[$('#pinned'), pins], [$('#recent'), recent]]) {
@@ -97,7 +119,6 @@
     const on = read('pins').includes(link.id)
     button.textContent = on ? 'Unpin' : 'Pin'
     button.setAttribute('aria-label', `${on ? 'Unpin' : 'Pin'} ${link.title}`)
-    button.setAttribute('aria-pressed', on)
   }
 
   // Views: the page's CSS hides rows; this counts them and filters the search.
@@ -114,7 +135,7 @@
     const shown = links.filter(inViews)
     $('#view-note').textContent = `${viewNames()} only: ${plural(shown.length, 'link')}.`
     $('.views-open').textContent = chosen().length ? `Filter (${chosen().length})` : 'Filter'
-    for (const group of $$('.group, .task', browse)) {
+    for (const group of $$('.group, .task, .part', browse)) {
       const n = $$('li[data-id]', group).filter(li => inViews(byId.get(li.dataset.id))).length
       group.hidden = !n
       const count = $('.n', group)
@@ -122,7 +143,13 @@
       const listed = $(`.contents a[href="#${group.id}"] + .n`)
       if (listed) listed.textContent = n
     }
-    announce('views', { shown })
+    announce('views', { shown, on: chosen().length > 0 })
+    return shown.length
+  }
+  function changeViews () {
+    let n
+    keepFocus(() => { n = drawViews(); search(); address() }, boxes[0].checkVisibility() ? boxes[0] : $('.views-open'))
+    if (results.hidden) $('#said').textContent = chosen().length ? $('#view-note').textContent : `All ${plural(n, 'link')}.`
   }
 
   // Search
@@ -160,7 +187,7 @@
     // A link found by its description shows the words that matched
     const part = !ranges.length && inText && (S.snippet(link.summary, words) || S.snippet(link.description, words))
     highlight($('.sum', li), part ? part.text : link.summary, part ? part.ranges : [])
-    $('.host', li).textContent = link.host
+    $('.host', li).textContent = link.host + (link.dropped ? ', dropped by the portal' : '')
     const access = $('.access', li)
     access.textContent = link.official ? WORD[link.access] || '' : 'Unofficial'
     access.classList.add(link.official ? `is-${link.access || 'unknown'}` : 'is-unofficial')
@@ -196,11 +223,13 @@
     // Links that only mention the words fold away under the rest
     const enough = S.RANK.strongPerWord * words.length
     const strong = found.filter(hit => hit.score >= enough)
+    // What the tabs count: the same links that show before "more"
+    const closest = list => list.some(hit => hit.score >= enough) ? list.filter(hit => hit.score >= enough) : list
     const weak = strong.length ? found.filter(hit => hit.score < enough) : []
     hitList.replaceChildren(...(strong.length ? strong : found).map(hit => hitRow(hit, words)))
     if (weak.length) {
       const more = document.createElement('li')
-      const button = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn-link', textContent: `${weak.length} more mention it` })
+      const button = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn-link', textContent: `Show ${weak.length} more that mention it` })
       button.onclick = () => {
         const rows = weak.map(hit => hitRow(hit, words))
         more.replaceWith(...rows)
@@ -214,8 +243,9 @@
     const first = found[0]?.link.title
     $('#found').textContent = !on ? '' :
       (fixed ? `Nothing for “${query}”. Showing “${fixed}”: ` : '') +
-      (found.length ? `${plural(strong.length || found.length, 'link')}${where ? ` in ${where}` : ''}.${fixed ? '' : ` Enter opens ${first}.`}`
+      (found.length ? `${plural(strong.length || found.length, 'link')}${where ? ` in ${where}` : ''}${weak.length ? `, and ${weak.length} more that mention it` : ''}.`
         : `Nothing for “${query}”${where ? ` in ${where}` : ''}.`)
+    if (found.length && !fixed) $('#found').append(Object.assign(document.createElement('span'), { className: 'enter', textContent: ` Enter opens ${first}.` }))
     $('#nothing').hidden = !on || found.length > 0
     $('#wider').hidden = !elsewhere
     $('#wider').textContent = `Show ${plural(elsewhere, 'link')} from the full list`
@@ -228,7 +258,7 @@
     browse.hidden = on
     document.documentElement.classList.toggle('searching', on)
     if (on !== was) scrollTo(0, 0)
-    announce('search', { query: typed, count: fixed ? 0 : found.length + elsewhere, words, found: (fixed ? found : all).map(hit => hit.link), narrowed: !!only })
+    announce('search', { query: typed, count: fixed ? 0 : found.length + elsewhere, words, found: closest(fixed ? found : all).map(hit => hit.link), narrowed: !!only })
     // A guess at the spelling is shown, but Enter must not follow it
     return fixed ? [] : found
   }
@@ -239,15 +269,17 @@
     const next = new URLSearchParams()
     if (q.value.trim()) next.set('q', q.value)
     if (chosen().length) next.set('view', chosen().map(box => box.value).join(','))
-    const url = location.pathname + (next.size ? '?' + next : '') + (q.value.trim() ? '' : location.hash)
+    const url = location.pathname + (next.size ? '?' + next : '') + (q.value.trim() && !only ? '' : location.hash)
     history[push ? 'pushState' : 'replaceState']({ searching: !!q.value.trim() }, '', url)
   }
   addEventListener('popstate', () => {
     const now = new URLSearchParams(location.search)
     q.value = now.get('q') || ''
     setViews((now.get('view') || '').split(','))
+    only = null
     drawViews()
     search()
+    announce('back')
   })
 
   q.addEventListener('input', () => {
@@ -264,20 +296,29 @@
     const top = search()[0]
     if (top) $('a', hitList).click()
   })
-  viewForm.addEventListener('change', () => { drawViews(); search(); address() })
-  viewForm.addEventListener('reset', () => setTimeout(() => { drawViews(); search(); address() }))
+  viewForm.addEventListener('change', changeViews)
+  viewForm.addEventListener('reset', () => setTimeout(changeViews))
   $('#wider').addEventListener('click', () => {
     setViews([])
     q.value = q.value.replace(NO_CAC, ' ').trim()
     drawViews(); search(); address(); q.focus()
   })
 
-  // From the layouts: leave the search, or narrow it to one group
-  document.addEventListener('aflink:clear', () => {
-    if (!q.value) return
+  function clear () {
     q.value = ''
+    only = null
     search(); address()
+  }
+  $('#every').addEventListener('click', () => { setViews([]); drawViews(); clear(); q.focus() })
+  // A link to a place in the list the search is hiding leaves the search first
+  document.addEventListener('click', event => {
+    const a = event.target.closest('a[href^="#"]')
+    if (!a || event.defaultPrevented) return
+    a.closest('[popover]')?.hidePopover()
+    const place = document.getElementById(a.hash.slice(1))
+    if (place && !place.checkVisibility()) clear()
   })
+  // From the tabs: narrow the search to one group
   document.addEventListener('aflink:narrow', event => { only = event.detail.group; search(); scrollTo(0, 0) })
 
   // Following a link: a click is counted, remembered, and answered at once,
@@ -320,12 +361,20 @@
     announce('details', { row: linkOf(details) })
   }))
 
-  // Keys: arrows walk the links; on a link, P pins it and / returns to the box
+  // Keys: arrows walk the links; on a link's row, P pins it and / returns to the
+  // box. Single letters work only there (WCAG 2.1.4); Ctrl+K works anywhere.
   const walk = () => $$('#yours [data-id] > a, #browse [data-id] > a, #hits a').filter(a => a.checkVisibility())
   document.addEventListener('keydown', event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !leaving.open) {
+      event.preventDefault()
+      q.focus()
+      return
+    }
     if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing || $('.details:popover-open') || leaving.open) return
-    const at = event.target.closest('[data-id] > a, .hit a')
-    if (event.key === 'Escape' && q.value && (at || event.target === q)) {
+    const at = $('a', event.target.closest('[data-id]') || $('template'))
+    if (event.key === 'Escape' && toast.matches(':popover-open')) {
+      hush()
+    } else if (event.key === 'Escape' && q.value && (at || event.target === q)) {
       event.preventDefault()
       q.value = ''
       search(); address(); q.focus()
@@ -338,11 +387,8 @@
     } else if (at && event.key === '/') {
       event.preventDefault()
       q.focus()
-    } else if (at && event.key.toLowerCase() === 'p') {
-      const { id } = linkOf(at)
-      const mine = at.closest('#yours')
-      togglePin(byId.get(id))
-      if (mine) (walk()[0] || q).focus()
+    } else if (event.key.toLowerCase() === 'p' && at && linkOf(at)) {
+      togglePin(linkOf(at))
     }
   })
 
@@ -366,8 +412,8 @@
     const box = $('#shared-pins')
     const [add, skip] = $$('button', box)
     $('p', box).textContent = `This link carries ${plural(added.length, 'pin')}: ${added.map(id => byId.get(id).title).join(', ')}.`
-    add.onclick = () => { write('pins', [...read('pins'), ...added]); box.hidden = true; drawYours() }
-    skip.onclick = () => { box.hidden = true }
+    add.onclick = () => keepFocus(() => { write('pins', [...read('pins'), ...added]); box.hidden = true; fillYours() })
+    skip.onclick = () => keepFocus(() => { box.hidden = true })
     box.hidden = false
   }
   addEventListener('hashchange', offerShared)

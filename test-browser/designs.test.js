@@ -68,7 +68,7 @@ for (const [name, root] of Object.entries(DESIGNS)) {
   onPage(`${name}: search, arrow keys, Escape, Back and Enter`, beta, async (page, site) => {
     await open(page, site, root)
     await page.locator('#q').pressSequentially('pay')
-    assert.match(await page.locator('#found').textContent(), /links\. Enter opens myPay/)
+    assert.match(await page.locator('#found').textContent(), /links.*\. Enter opens myPay/)
     assert.equal(await page.locator('#browse').isVisible(), false)
     await page.keyboard.press('ArrowDown')
     assert.match(await page.evaluate(() => document.activeElement.textContent), /^myPay/)
@@ -83,6 +83,37 @@ for (const [name, root] of Object.entries(DESIGNS)) {
     await page.locator('#q').fill('mypay')
     await page.keyboard.press('Enter')
     await page.waitForURL(/mypay\.dfas\.mil/)
+  })
+
+  onPage(`${name}: About works from a search, and the focus is never lost`, beta, async (page, site) => {
+    await open(page, site, root)
+    const focused = () => page.evaluate(() => document.activeElement.closest('[data-id]')?.dataset.id || document.activeElement.id)
+    await page.locator('#q').fill('pay')
+    await page.locator('footer').scrollIntoViewIfNeeded()
+    await page.locator('.intro a[href="#about"]').click()
+    assert.equal(await page.locator('#about').isVisible(), true)
+    assert.equal(await page.locator('#browse').isVisible(), true)
+    await page.locator('#browse [data-id] > a').first().focus()
+    const id = await focused()
+    await page.keyboard.press('p')
+    await page.locator('#pinned [data-id] > a').focus()
+    await page.keyboard.press('p')
+    assert.equal(await focused(), id)
+    await page.locator('#toast').getByRole('button', { name: 'Undo' }).press('Enter')
+    assert.equal(await focused(), id)
+    await page.getByRole('checkbox', { name: 'DoD-wide' }).check()
+    assert.match(await page.locator('#said').textContent(), /^DoD-wide only: \d+ links\.$/)
+    await page.locator('.view-note button').press('Enter')
+    assert.match(await page.locator('#said').textContent(), /^All \d+ links\.$/)
+    assert.equal(await focused(), 'v-dod-wide')
+  })
+
+  onPage(`${name}: plain phrases find their link`, beta, async (page, site) => {
+    await open(page, site, root)
+    for (const [phrase, link] of [['ask for leave', /^LeaveWeb/], ['move my stuff', /DPS|Personal Property/], ['book a doctor', /^MHS GENESIS/], ['military id', /^ID Card/], ['retired pay', /^DFAS/]]) {
+      await page.locator('#q').fill(phrase)
+      assert.match(await page.locator('#hits a').first().textContent(), link, phrase)
+    }
   })
 
   onPage(`${name}: the views filter the search, combine, and are in the address`, beta, async (page, site) => {
@@ -162,6 +193,34 @@ onPage('tasks: a search shows the matching task, which leads back to it', beta, 
   assert.equal(await page.locator('#q').inputValue(), '')
 })
 
+onPage('tasks: the arrow keys reach a task’s links, and each shows its focus', beta, async (page, site) => {
+  await open(page, site, '/')
+  await page.locator('#q').press('ArrowDown')
+  const box = await page.locator('.t > a').first().evaluate(a => ({ on: a === document.activeElement, width: a.getBoundingClientRect().width }))
+  assert.ok(box.on && box.width > 40, JSON.stringify(box))
+})
+
+for (const [name, root] of [['tasks', '/'], ['sheet', '/sheet/']]) {
+  onPage(`${name}: Contents fits a phone, and leaves a search`, { ...beta, viewport: { width: 390, height: 600 } }, async (page, site) => {
+    await open(page, site, root)
+    await page.locator('#q').fill('pay')
+    await page.locator('[popovertarget=contents]').click()
+    const { top, bottom } = await page.locator('#contents').evaluate(el => el.getBoundingClientRect().toJSON())
+    assert.ok(top >= 0 && bottom <= 600, `${top} to ${bottom}`)
+    await page.locator('#contents a[href="#health"]').click()
+    assert.equal(await page.locator('#contents').isVisible(), false)
+    assert.equal(await page.locator('#q').inputValue(), '')
+    assert.ok(await page.locator('#health h2, #health h3').first().evaluate(el => el.getBoundingClientRect().top < 300))
+  })
+}
+
+onPage('tabs: a view puts every link it leaves on one page', beta, async (page, site) => {
+  await open(page, site, '/tabs/')
+  await page.getByRole('checkbox', { name: 'DoD-wide' }).check()
+  const n = Number((await page.locator('#view-note').textContent()).match(/\d+/)[0])
+  assert.equal(await page.locator('#browse .group .links li').filter({ visible: true }).count(), n)
+})
+
 onPage('tabs: a tab opens its page, and narrows a search', beta, async (page, site) => {
   await open(page, site, '/tabs/')
   const tab = page.locator('.tabs').getByRole('link', { name: /^Health/ })
@@ -175,4 +234,7 @@ onPage('tabs: a tab opens its page, and narrows a search', beta, async (page, si
   assert.ok(n > 0)
   await tab.click()
   assert.match(await page.locator('#found').textContent(), /in Health & fitness/)
+  await page.goBack()
+  assert.doesNotMatch(await page.locator('#found').textContent(), /in Health/)
+  assert.equal(await page.locator('#q').inputValue(), 'fitness')
 })

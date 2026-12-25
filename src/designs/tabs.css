@@ -12,42 +12,49 @@
   --tint: light-dark(#f4f5f6, #202427);
   --mark: light-dark(#f8d9d5, #5c2a25);
   --bad: light-dark(#a8201a, #f08a7e);
-  --sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
   --tabs: 14.5rem;
 }
-body:has(.book) { max-width: 90rem; margin-inline: auto; background: var(--frame) }
+body { max-width: 90rem; margin-inline: auto; background: var(--frame) }
 .top .wrap { padding-right: 0; > #theme { margin-right: 1rem } }
 .book { display: grid; grid-template-columns: minmax(0, 1fr) var(--tabs); align-items: start }
 .leaf { grid-area: 1 / 1; background: var(--paper); min-height: calc(100dvh - 3.5rem); padding: 0 var(--side) 2rem }
 .leaf .lead-in { padding-top: 1rem }
 .tabs { grid-area: 1 / 2; position: sticky; top: 3.5rem; max-height: calc(100dvh - 3.5rem); overflow: auto; scroll-target-group: auto;
-  a { position: relative; display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 2.75rem; padding: .25rem 1rem; text-decoration: none; border: solid var(--rule); border-width: 0 0 1px 1px;
-    &:hover { background: light-dark(#dfe3e6, #32373c) }
+  a { position: relative; display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 2.75rem; padding: .25rem 1rem; text-decoration: none; margin: 0 .75rem .25rem 0; border: 1px solid var(--rule); border-radius: 0 6px 6px 0; background: var(--tint);
+    &:not([aria-current]):hover { background: light-dark(#dfe3e6, #32373c) }
     &:focus-visible { outline-offset: -3px } }
-  :is([aria-current], :target-current) { background: var(--paper); font-weight: 700; border-left-color: transparent; box-shadow: inset 4px 0 var(--accent) } }
-/* One unknown selector would drop the rule above where :target-current is new */
+}
+/* Without the script; where :target-current is unknown, only this rule is lost */
+:root:not(.tabbed) .tabs :target-current { background: var(--paper); font-weight: 700; border-left-color: transparent; box-shadow: inset 4px 0 var(--accent) }
 .tabs [aria-current] { background: var(--paper); font-weight: 700; border-left-color: transparent; box-shadow: inset 4px 0 var(--accent) }
 .searching .tabs { .n { color: var(--accent); font-weight: 700 } .none, .none .n { color: var(--soft); font-weight: 400 } }
 
 .group header { display: flex; align-items: baseline; padding: 1.5rem 0 .375rem; border-bottom: 2px solid var(--ink); h2 { font-size: 1.375rem; font-weight: 700; line-height: 1.2 } .n { font-size: 1rem } }
-.links { columns: 2; column-gap: 2.5rem; column-rule: 1px solid var(--rule) }
-.r { min-height: 1.75rem; padding-block: .25rem; border-bottom: 1px solid var(--hair); break-inside: avoid; line-height: 1.25rem; color: var(--soft);
+.links { columns: 2; column-gap: 2.5rem }
+.links .r { padding-block: .375rem; border-bottom: 1px solid var(--hair); break-inside: avoid; line-height: 1.25rem; color: var(--soft);
   > a { text-decoration: none; color: inherit; b { font-weight: 500; color: var(--ink) } &:not(:has(b)) { font-weight: 500; color: var(--ink) } &:hover { text-decoration: underline } } }
 .start { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.5rem; .links { columns: 1 } .group h2 { font-size: 1.125rem } }
-.start > :only-child { grid-column: 1 / -1; .links { columns: 2 } }
+.start > :only-child, .start:has(> [hidden]) > .group { grid-column: 1 / -1; .links { columns: 2 } }
 #yours { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.5rem; padding-top: 1rem; header { border-bottom: 2px solid var(--ink) } h2 { font-size: 1.125rem; font-weight: 700; line-height: 1.75rem } .links { columns: 1 } .btn { padding-block: 0; font-size: .8125rem } }
 .compare, .foot { background: var(--frame) }
 .compare { color: var(--ink); border-bottom: 1px solid var(--rule) }
 .foot { margin-top: 0 }
+/* Red is for the open tab and the hits */
+.btn-primary, .btn-request { --bs-btn-bg: var(--ink); --bs-btn-border-color: var(--ink); --bs-btn-hover-bg: var(--soft); --bs-btn-hover-border-color: var(--soft) }
+/* The other pages are a leaf of the book too */
+main:not(.leaf) { padding-inline: var(--side); .container { max-width: 50rem; margin-inline: 0; background: var(--paper) } }
 
-@media (max-width: 64rem) { .links, .start > :only-child .links { columns: 1 } .start, #yours { grid-template-columns: 1fr } :root { --tabs: 11rem } .tabs a { padding-inline: .75rem } }
+@media (max-width: 64rem) { .links, .start > .group .links { columns: 1 } .start, #yours { grid-template-columns: 1fr } :root { --tabs: 11rem } .tabs a { padding-inline: .75rem } }
 @media (max-width: 48rem) {
   .top .wrap { padding-right: var(--side); > #theme { margin-right: 0 } }
-  .book { grid-template-columns: minmax(0, 1fr) 5.75rem }
-  .leaf { padding-inline: .75rem }
+  .book { grid-template-columns: minmax(0, 1fr) 6.25rem }
+  .leaf { padding-inline: 1rem .75rem }
+  main:not(.leaf) { padding-inline: 0 }
   .tabs { top: 3.5rem; max-height: calc(100dvh - 3.5rem);
-    a { flex-direction: column; align-items: start; justify-content: center; gap: 0; padding: .25rem .375rem .25rem .625rem; font-size: .75rem; line-height: .9375rem; min-height: 3rem; text-align: left } }
-  .r { min-height: 2.75rem; align-items: center; flex-wrap: wrap; padding: .25rem 2rem .25rem 0; column-gap: .5rem; align-content: center;
+    a { flex-direction: column; align-items: start; justify-content: center; gap: 0; padding: .25rem .375rem .25rem .625rem; margin: 0 .25rem .25rem 0; font-size: .75rem; line-height: .9375rem; text-align: left; hyphens: auto; overflow-wrap: anywhere } }
+  :root:not(.searching) .tabs .n { display: none }
+  .searching .tabs .none { display: none }
+  .links .r { min-height: 2.75rem; align-items: center; flex-wrap: wrap; padding: .25rem 2rem .25rem 0; gap: 0 .5rem; align-content: center;
     > a { flex-basis: 100% } .more { position: absolute; right: 0; top: 0; margin-right: -.5rem } }
   .group h2 { font-size: 1.125rem }
   .hit { padding-inline: .5rem }

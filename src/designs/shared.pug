@@ -43,7 +43,7 @@ mixin group(group, heading = 'h2')
 
 //- Opens without JavaScript; home.js adds Pin, Copy and Report broken
 mixin details(link)
-  aside.details(popover id=`d-${link.id}` aria-labelledby=`t-${link.id}` data-category=link.category data-group=link.group data-terms=link.terms data-in=link.views.join(' ') data-access=link.access data-popular=link.popular data-official=String(link.official) data-summary=link.summary)
+  aside.details(popover id=`d-${link.id}` aria-labelledby=`t-${link.id}` data-category=link.category data-group=link.group data-terms=link.terms data-in=link.views.join(' ') data-access=link.access data-popular=link.popular data-official=String(link.official) data-dropped=link.dropped data-summary=link.summary)
     h2(id=`t-${link.id}`)= link.title
     a.url(href=link.url)= link.url
     .acts
@@ -60,6 +60,9 @@ mixin details(link)
       if !link.official
         dt Source
         dd Third party. Not a DoD site, and not endorsed.
+      if link.access === 'mil'
+        dt At home
+        dd: a(href='/access/') Can’t open a site?
       if link.note
         dt Status
         dd= link.note
@@ -75,6 +78,8 @@ mixin intro
   p.intro
     | An unofficial index of #{home.links.length} Air Force and DoD sites. It never asks you to log in. 
     a(href='#about') About
+    |  
+    a(href='/access/') Can’t open a site?
   button.btn.btn-outline-secondary.views-open(type='button' popovertarget='views') Filter
 
 mixin key
@@ -105,11 +110,14 @@ mixin views
           input.form-check-input(type='checkbox' name='view' value=view.id id=`v-${view.id}` autocomplete='off')
           |  #{view.name} 
           span.n= view.count
-      button.btn.btn-link.reset(type='reset') Show all
+      .ends
+        button.btn.btn-outline-secondary(type='reset') Show all
+        button.btn.btn-primary(type='button' popovertarget='views' popovertargetaction='hide') Done
+    +key
 
 mixin view-rules
   style.
-    !{home.views.map(v => `:root:has(#v-${v.id}:checked) :is(li[data-in]:not([data-in~="${v.id}"]), .group:not(:has(li[data-in~="${v.id}"])), .task:not(:has(li[data-in~="${v.id}"])))`).join(',')} { display: none }
+    !{home.views.map(v => `:root:has(#v-${v.id}:checked) :is(li[data-in]:not([data-in~="${v.id}"]), .group:not(:has(li[data-in~="${v.id}"])), .part:not(:has(li[data-in~="${v.id}"])), .task:not(:has(li[data-in~="${v.id}"])))`).join(',')} { display: none }
 
 mixin view-note
   .view-note
@@ -119,13 +127,17 @@ mixin view-note
       button.btn.btn-link(type='reset' form='views') Show all
 
 mixin results
-  section#results(hidden aria-label='Search results')
+  p#said.visually-hidden(role='status')
+  section#results(hidden aria-labelledby='h-results')
+    h2#h-results.visually-hidden Search results
     p#found(role='status')
     block
     ul#hits.hits
     #nothing(hidden)
       button#wider.btn.btn-outline-secondary(type='button') Search all links
       a#suggest-missing.btn.btn-outline-secondary(href=(beta ? '/suggest/' : 'https://github.com/dadatuputi/aflink/issues/new?template=01_link_add.yaml')) Suggest a link
+      button#every.btn.btn-outline-secondary(type='button') See every link
+      a.btn.btn-link(href='/access/') Can’t open a site?
 
 mixin yours
   #shared-pins.shared-pins(hidden)
@@ -169,7 +181,7 @@ mixin home-end
   each link in home.links
     +details(link)
   template#acts
-    button.btn.btn-outline-secondary.pin(type='button' aria-pressed='false') Pin
+    button.btn.btn-outline-secondary.pin(type='button') Pin
     button.btn.btn-outline-secondary.copy(type='button') Copy address
     if beta
       button.btn.btn-outline-secondary.report-button(type='button') Report broken
@@ -181,7 +193,7 @@ mixin home-end
         p.sum
       span.host
       span.access
-      button.pin(type='button' aria-pressed='false') Pin
+      button.pin(type='button') Pin
       button.more(type='button') ···
   dialog#leaving(aria-labelledby='leaving-title')
     h2#leaving-title(tabindex='-1' autofocus)
@@ -194,6 +206,7 @@ mixin home-end
   #toast(popover='manual' role='status')
     span
     button.btn.btn-link(type='button' hidden) Undo
+    button.btn.btn-link(type='button' hidden) Dismiss
   script(data-ours=ours)
     include ../includes/js/search-match.js
   if beta

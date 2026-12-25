@@ -66,6 +66,7 @@ function viewLink (link, category, official) {
     terms: link.terms || '',
     meta: link.detailMeta,
     note: link.statusNote || '',
+    dropped: false,
     dead: !!link.isDead,
     unconfirmed: !!link.unconfirmed,
     clicks: link.clicks || 0,
@@ -86,8 +87,10 @@ export function buildHome ({ categories, unofficial, groups, tasks }) {
   for (const same of Map.groupBy(listed, l => lower(printed(l))).values()) {
     if (same.length < 2) continue
     for (const link of same) {
+      // Of two with one name, the row says which the portal no longer lists
+      link.dropped = /^Removed from/.test(link.note)
       const sameSite = same.some(other => other !== link && other.host === link.host)
-      link.where = sameSite ? link.host + new URL(link.url).pathname.replace(/\/$/, '') : link.host
+      link.where = (sameSite ? link.host + new URL(link.url).pathname.replace(/\/$/, '') : link.host) + (link.dropped ? ', dropped by the portal' : '')
     }
   }
 
@@ -96,8 +99,10 @@ export function buildHome ({ categories, unofficial, groups, tasks }) {
   const extra = [...new Set(listed.map(l => l.category))].filter(c => !placed.has(c))
   if (extra.length) console.log(`Not in src/designs/groups.json: ${extra.join(', ')}`)
   const all = [...groups, ...extra.map(c => ({ id: lower(c).replace(/[^a-z]+/g, '-'), name: c, categories: [c] }))]
+  // Community links come without a subject, so groups.json names theirs
+  const placedIn = new Map(groups.flatMap(g => (g.links || []).map(link => [link, g.id])))
   const shown = all.map(({ id, name, categories: names }) => {
-    const links = listed.filter(l => names.includes(l.category)).sort(byName)
+    const links = listed.filter(l => placedIn.has(l.id) ? placedIn.get(l.id) === id : names.includes(l.category)).sort(byName)
     for (const link of links) link.group = name
     return { id, name, links }
   }).filter(g => g.links.length)
