@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write   # commit to master and start the deploy
+  contents: read
   issues: write
 
 # One commit to master at a time, in order, with the link workflows
@@ -25,13 +25,16 @@ defaults:
 jobs:
   check:
     runs-on: ubuntu-latest
+    environment:   # holds DEPLOY_KEY; master only
+      name: master-bots
+      deployment: false
     timeout-minutes: 15
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.ref }}   # the tip when this run starts, not when it was queued
-          persist-credentials: false   # only the commit step gets the token
+          persist-credentials: false   # only the commit step gets the key
 
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -59,5 +62,5 @@ jobs:
 
       - name: Commit link health and start the deploy
         env:
-          GH_TOKEN: ${{ github.token }}
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
         run: scripts/commit-and-push.sh <(echo 'Update link health') src/links/link_health.json

@@ -11,8 +11,6 @@ on:
       - '.git/**'
     branches: ["master"]
   workflow_dispatch:
-  repository_dispatch:
-    types: [build]
 
 permissions:
   contents: read

@@ -61,7 +61,7 @@ test('npm packages never run in a job that can write', () => {
       if (!/\bnpm (ci|install|run|test)\b|\bnpx\b/.test(text.replace(/#.*/g, ''))) continue
       installs++
       assert.doesNotMatch(access, /: write/, `${name} in ${file}`)
-      assert.doesNotMatch(text, /MCP_REGISTRY_KEY/, `${name} in ${file}`)
+      assert.doesNotMatch(text, /MCP_REGISTRY_KEY|DEPLOY_KEY/, `${name} in ${file}`)
     }
   }
   assert.ok(installs >= 7, `only ${installs} jobs found`)
@@ -74,21 +74,27 @@ test('the sync pushes the commit it made, not one the tests could change', () =>
   assert.match(publish.text, /needs: \[prepare, test\]\n/)
 })
 
-test('commit-and-push.sh commits on master only, then starts the deploy', t => {
+test('commit-and-push.sh commits on master only, with the deploy key', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'commit-and-push-'))
   t.after(() => fs.rmSync(dir, { recursive: true }))
   const git = (...args) => execFileSync('git', ['-C', `${dir}/work`, '-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { encoding: 'utf8' }).trim()
   fs.mkdirSync(`${dir}/bin`)
-  // Stands in for gh: notes its arguments, and fails a dispatch if told to
-  fs.writeFileSync(`${dir}/bin/gh`, `#!/bin/sh\necho "$*" >> ${dir}/gh\ncase "$1" in api) exit \${DISPATCH_STATUS:-0};; esac\n`, { mode: 0o755 })
+  execFileSync('ssh-keygen', ['-q', '-t', 'ed25519', '-N', '', '-f', `${dir}/key`])
+  const key = file => fs.readFileSync(`${dir}/${file}`, 'utf8')
+  // ssh stands in for GitHub: notes the key and host file it is given, then runs git on the local remote
+  fs.writeFileSync(`${dir}/bin/ssh`, `#!/bin/bash
+    [[ $1 == -G ]] && exit
+    { ssh-add -L; for a in "$@"; do [[ $a == UserKnownHostsFile=* ]] && cat "\${a#*=}"; done; echo "$*"; } > ${dir}/ssh
+    exec git-receive-pack ${dir}/remote.git\n`, { mode: 0o755 })
+  fs.writeFileSync(`${dir}/bin/curl`, `#!/bin/sh\necho '{"ssh_keys":["ssh-ed25519 HOSTKEY"]}'\n`, { mode: 0o755 })
   execFileSync('git', ['init', '-q', '--bare', '-b', 'master', `${dir}/remote.git`])
   execFileSync('git', ['init', '-q', '-b', 'master', `${dir}/work`])
   git('remote', 'add', 'origin', `${dir}/remote.git`)
   fs.writeFileSync(`${dir}/message`, 'Bot data\n')
   const commit = (value, env = {}) => {
     fs.writeFileSync(`${dir}/work/data.json`, value)
-    for (const file of ['gh', 'output']) fs.writeFileSync(`${dir}/${file}`, '')
-    execFileSync(path.resolve('scripts/commit-and-push.sh'), [`${dir}/message`, 'data.json'], { cwd: `${dir}/work`, env: { ...process.env, PATH: `${dir}/bin:${process.env.PATH}`, GITHUB_REPOSITORY: 'o/r', GITHUB_OUTPUT: `${dir}/output`, ...env }, stdio: 'pipe' })
+    for (const file of ['ssh', 'output']) fs.writeFileSync(`${dir}/${file}`, '')
+    execFileSync(path.resolve('scripts/commit-and-push.sh'), [`${dir}/message`, 'data.json'], { cwd: `${dir}/work`, env: { ...process.env, PATH: `${dir}/bin:${process.env.PATH}`, GITHUB_REPOSITORY: 'o/r', GITHUB_OUTPUT: `${dir}/output`, DEPLOY_KEY: key('key'), ...env }, stdio: 'pipe' })
     return git('ls-remote', 'origin', 'master').split('\t')[0]
   }
   git('commit', '-q', '--allow-empty', '-m', 'start')
@@ -96,26 +102,32 @@ test('commit-and-push.sh commits on master only, then starts the deploy', t => {
   const pushed = commit('1')
   assert.equal(pushed, git('rev-parse', 'HEAD'))
   assert.equal(git('log', '-1', '--format=%an'), 'github-actions[bot]')
-  const read = file => fs.readFileSync(`${dir}/${file}`, 'utf8')
-  assert.equal(read('gh'), 'auth setup-git\napi repos/o/r/dispatches -f event_type=build\n')
-  assert.equal(read('output'), 'committed=true\n')
+  assert.ok(key('ssh').startsWith(key('key.pub').trim()))
+  assert.match(key('ssh'), /^github\.com ssh-ed25519 HOSTKEY$/m)
+  assert.match(key('ssh'), /StrictHostKeyChecking=yes.*git@github\.com .*'o\/r\.git'/)
+  assert.equal(key('output'), 'committed=true\n')
   assert.equal(commit('1'), pushed)
-  assert.equal(read('gh') + read('output'), '', 'nothing changed, so nothing to deploy')
+  assert.equal(key('ssh') + key('output'), '', 'nothing changed, so nothing to push')
 
-  // A push that went through counts, whatever happens to the deploy
-  assert.throws(() => commit('1b', { DISPATCH_STATUS: '1' }))
-  assert.equal(read('output'), 'committed=true\n')
-  const saved = git('rev-parse', 'HEAD')
-  assert.equal(git('ls-remote', 'origin', 'master').split('\t')[0], saved)
+  assert.throws(() => commit('1b', { DEPLOY_KEY: '' }))
+  assert.equal(key('output'), '', 'no key, so nothing saved')
+  assert.equal(git('ls-remote', 'origin', 'master').split('\t')[0], pushed)
 
   git('checkout', '-q', '-b', 'feature')
   git('commit', '-q', '--allow-empty', '-m', 'unreviewed')
-  assert.equal(commit('2'), saved)
-  assert.equal(read('gh') + read('output'), '')
+  assert.equal(commit('2'), pushed)
+  assert.equal(key('ssh') + key('output'), '')
 })
 
-test('only commit-and-push.sh starts the deploy', () => {
-  for (const file of all) assert.doesNotMatch(workflow(file.slice(0, -4)), /createDispatchEvent|\/dispatches/, file)
+test('only the jobs that commit to master hold the deploy key', () => {
+  for (const file of all) {
+    for (const [name, { text, access }] of Object.entries(jobs(file.slice(0, -4)))) {
+      const commits = /commit-and-push\.sh/.test(text)
+      assert.equal(/secrets\.DEPLOY_KEY/.test(text), commits, `${name} in ${file}`)
+      assert.equal(/name: master-bots\n/.test(text), commits, `${name} in ${file}`)
+      if (commits) assert.doesNotMatch(access, /contents: write/, `${name} in ${file}`)
+    }
+  }
 })
 
 // Runs a step's shell block with stand-ins for the programs in `bin`

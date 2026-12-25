@@ -114,8 +114,11 @@ jobs:
     if: ${{ !cancelled() && contains(fromJSON('["add", "override", "delete"]'), needs.authorize.outputs.request) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    environment:   # holds DEPLOY_KEY; master only
+      name: master-bots
+      deployment: false
     permissions:
-      contents: write   # commit to master and start the deploy
+      contents: read
       issues: write
     # One commit to master at a time, in order. `queue: max` keeps every
     # waiting run; by default a newer one would cancel it.
@@ -129,7 +132,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: master   # the tip when this job starts, not when the issue closed
-          persist-credentials: false   # only the commit step gets the token
+          persist-credentials: false   # only the commit step gets the key
 
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -172,7 +175,7 @@ jobs:
       - name: Commit to master and start the deploy
         id: commit
         env:
-          GH_TOKEN: ${{ github.token }}
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
         run: scripts/commit-and-push.sh /tmp/commit-msg.txt src/links
 
       - name: Report on the issue
