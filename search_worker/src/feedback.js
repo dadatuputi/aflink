@@ -127,8 +127,9 @@ async function report (body, env, request, byId) {
 
 const whole = (value, max) => Number.isFinite(value) ? Math.max(0, Math.min(max, Math.round(value))) : 0
 
-// blob1 is the kind; README.md lists the other columns
-const record = (env, kind, blobs, doubles = []) => env.SIGNALS.writeDataPoint({ indexes: [kind], blobs: [kind, ...blobs], doubles })
+// blob1 is the kind; README.md lists the other columns. The index is what rows
+// are sampled by, so it is the visit (or the link): a visit stays whole.
+const record = (env, kind, blobs, doubles = []) => env.SIGNALS.writeDataPoint({ indexes: [blobs[0]], blobs: [kind, ...blobs], doubles })
 
 async function signals (body, env, request) {
   await slowDown(env.SIGNAL_LIMIT, request)

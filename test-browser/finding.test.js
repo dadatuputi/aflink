@@ -38,6 +38,7 @@ onPage('every filter opens from its address and counts its rows', { path: null }
     const button = page.locator(`[data-view=${view}]`)
     assert.equal(await button.getAttribute('aria-pressed'), 'true')
     assert.ok(await rows(page).count() > 0, view)
+    assert.notEqual(await page.locator('#list-heading').textContent(), 'Official Links')
     assert.equal(await button.locator('.view-count').textContent(), ` ${await rows(page).count()}`)
   }
   await page.goto(`${site.url}/?view=nonsense`)

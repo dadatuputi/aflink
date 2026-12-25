@@ -5,6 +5,7 @@
 import { execFileSync } from 'node:child_process'
 import { hasContactInfo } from '../search_worker/src/contact-info.js'
 import { milOnlyMarker } from './assemble-links.js'
+import { absoluteUrl } from './link-status.js'
 
 const FILES = {
   'links_af.json': { source: 'AF Portal', read: data => Object.values(data.afpCategorizedLinksDto.links).flat() },
@@ -36,12 +37,12 @@ export function compare (source, history) {
   for (const { date, links } of history) {
     const now = new Map(links.filter(l => l.contentId && l.title && l.link && !hasContactInfo(l.title)).map(l => [l.contentId, l]))
     if (before) {
-      const add = (kind, link, extra) => events.push({ date, source, kind, id: link.contentId, title: named(link), url: link.link, ...extra })
+      const add = (kind, link, extra) => events.push({ date, source, kind, id: link.contentId, title: named(link), url: absoluteUrl(link.link), ...extra })
       for (const [id, link] of now) {
         const old = before.get(id)
         if (!old) add('added', link)
         else {
-          if (named(old) !== named(link) || old.link !== link.link) add('changed', link, { oldTitle: named(old), oldUrl: old.link })
+          if (named(old) !== named(link) || old.link !== link.link) add('changed', link, { oldTitle: named(old), oldUrl: absoluteUrl(old.link) })
           if (link.deprecatedSince && !old.deprecatedSince) add('dropped', link)
         }
       }
@@ -62,9 +63,9 @@ export function changeLog (overrideEvents, { since, listed = new Set() }) {
     kind: e.isDeleted ? 'removed' : 'changed',
     id: e.contentId,
     title: e.isDeleted ? e.beforeTitle : e.afterTitle,
-    url: e.isDeleted ? e.beforeLink : e.afterLink,
+    url: absoluteUrl(e.isDeleted ? e.beforeLink : e.afterLink),
     oldTitle: e.beforeTitle,
-    oldUrl: e.beforeLink,
+    oldUrl: absoluteUrl(e.beforeLink),
   }))
   return Object.entries(FILES)
     .flatMap(([name, { source, read }]) => compare(source, versions(name, read)))

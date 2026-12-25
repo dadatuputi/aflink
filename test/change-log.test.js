@@ -29,6 +29,7 @@ test('a name with contact details never reaches the log', () => {
 test('the repository\'s own history gives a log, newest first, grouped by day', () => {
   const events = changeLog([], { since: '2026-01-01' })
   assert.ok(events.length)
+  assert.deepEqual(events.filter(e => !/^https?:/.test(e.url)), [])
   assert.deepEqual(events.map(e => e.date), events.map(e => e.date).sort().reverse())
   assert.equal(groupChanges(events).reduce((n, g) => n + (g.events ?? g.items).length, 0), events.length)
 })

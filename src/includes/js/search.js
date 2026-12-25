@@ -104,11 +104,11 @@
     return name === 'all' || (name === 'open' ? row.open && !row.milOnly : name === 'new' ? row.isNew : row.tags.indexOf(name) > -1);
   }
   var viewNote = $('#view-note');
-  var VIEW_NAMES = { 'dod-wide': 'DoD-wide', 'guard-reserve': 'Guard and Reserve', civilian: 'civilian', 'space-force': 'Space Force', open: 'no-CAC', 'new': 'new' };
+  var VIEW_NAMES = { 'dod-wide': 'DoD-wide', 'guard-reserve': 'Guard and Reserve', civilian: 'Civilian', 'space-force': 'Space Force', open: 'No-CAC', 'new': 'New' };
   function markView() {
     viewNote.hidden = view === 'all';
-    if (view !== 'all') $('#view-note-text').textContent = 'Only the ' + countIn(view) + ' ' + VIEW_NAMES[view] + ' links are shown or searched.';
-    headingText = view === 'dod-wide' ? 'DoD-wide Links' : headingAll;
+    if (view !== 'all') $('#view-note-text').textContent = 'Only the ' + countIn(view) + ' ' + VIEW_NAMES[view] + ' links are shown and searched.';
+    headingText = view === 'all' ? headingAll : VIEW_NAMES[view] + ' Links';
     $$('[data-view]', views).forEach(function (button) {
       var on = button.dataset.view === view;
       button.classList.toggle('active', on);

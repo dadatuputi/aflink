@@ -26,7 +26,7 @@ function site ({ human = true, ...env } = {}) {
   const handle = createFeedback(LINKS)
   const DB = database()
   const points = []
-  const SIGNALS = { writeDataPoint: p => points.push([...p.blobs, ...p.doubles]) }
+  const SIGNALS = { writeDataPoint: p => { assert.deepEqual(p.indexes, [p.blobs[1]]); points.push([...p.blobs, ...p.doubles]) } }
   globalThis.fetch = async () => Response.json({ success: human })
   const send = async (action, body, { origin = SITE, ip = '192.0.2.1' } = {}) => {
     const res = await handle(new Request(`${SITE}/feedback/${action}`, {
