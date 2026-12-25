@@ -42,8 +42,36 @@ test('a link request is approved, scanned and tested before it is committed', ()
   const text = workflow('link_request')
   assert.match(text, /if \(reason !== 'completed'\) return refuse/)
   assert.match(text, /\['admin', 'write'\]\.includes\(data\.permission\)/)
-  const at = ['getCollaboratorPermissionLevel', 'scripts/link-request.js "$REQUEST"', 'node scripts/scan-reputation.js', 'name: Stop on a flagged link', 'npm run dev:build && npm test', 'scripts/commit-and-push.sh'].map(s => text.indexOf(s))
+  const at = ['getCollaboratorPermissionLevel', 'npm run dev:build && npm test', 'name: Apply the request to src/links', 'node scripts/scan-reputation.js', 'name: Stop on a flagged link', "if: needs.test.result != 'success'", 'scripts/commit-and-push.sh'].map(s => text.indexOf(s))
   assert.ok(at.every((n, i) => n > (at[i - 1] ?? 0)), `out of order: ${at}`)
+})
+
+// The jobs of a workflow by name; a job that lists no permissions has the workflow's
+const jobs = name => {
+  const [top, body] = workflow(name).split(/^jobs:\n/m)
+  return Object.fromEntries(body.split(/^(?= {2}[\w-]+:\n)/m).slice(body.startsWith('  ') ? 0 : 1)
+    .filter(job => /^ {2}[\w-]+:\n/.test(job))
+    .map(job => [job.match(/^ {2}([\w-]+):/)[1], { text: job, access: job.match(/^ {4}permissions:.*\n(?: {6}.*\n)*/m)?.[0] ?? top.match(/^permissions:.*\n(?: {2}.*\n)*/m)[0] }]))
+}
+
+test('npm packages never run in a job that can write', () => {
+  let installs = 0
+  for (const file of all) {
+    for (const [name, { text, access }] of Object.entries(jobs(file.slice(0, -4)))) {
+      if (!/\bnpm (ci|install|run|test)\b|\bnpx\b/.test(text.replace(/#.*/g, ''))) continue
+      installs++
+      assert.doesNotMatch(access, /: write/, `${name} in ${file}`)
+      assert.doesNotMatch(text, /MCP_REGISTRY_KEY/, `${name} in ${file}`)
+    }
+  }
+  assert.ok(installs >= 7, `only ${installs} jobs found`)
+})
+
+test('the sync pushes the commit it made, not one the tests could change', () => {
+  const { prepare, test: tried, publish } = jobs('portal_sync')
+  assert.match(prepare.text, /artifact: \$\{\{ steps\.upload\.outputs\.artifact-id \}\}/)
+  for (const job of [tried, publish]) assert.match(job.text, /artifact-ids: \$\{\{ needs\.prepare\.outputs\.artifact \}\}/)
+  assert.match(publish.text, /needs: \[prepare, test\]\n/)
 })
 
 test('commit-and-push.sh commits on master only, then starts the deploy', t => {
@@ -110,7 +138,7 @@ test('a portal submission of any size the worker accepts is decoded', t => {
   fs.writeFileSync(`${dir}/payload`, large)
   const say = runStep(t, 'portal_sync', 'Decode submission', {
     tmp: dir, bin: { curl: `cat ${dir}/payload` },
-    env: { WORKER: 'https://worker.example.com', PAYLOAD: '', PAYLOAD_ID: 'a'.repeat(32), EXPECTED: '', GITHUB_ENV: `${dir}/env` },
+    env: { WORKER: 'https://worker.example.com', PAYLOAD: '', PAYLOAD_ID: 'a'.repeat(32), EXPECTED: '', GITHUB_ENV: `${dir}/env`, GITHUB_OUTPUT: `${dir}/output` },
   })
   assert.match(say, /Decoded \d+ links from index:manageApplications/)
 })
@@ -208,9 +236,10 @@ test('the portal sync comment is inert and fits, however many links came in', t 
     }
     fs.writeFileSync(`${dir}/check.mjs`, fs.readFileSync('scripts/check-trust.js', 'utf8').replaceAll('/tmp/', `${dir}/`).replaceAll("'./", `'${path.resolve('scripts')}/`))
     fs.writeFileSync(`${dir}/trust.md`, execFileSync(process.execPath, ['check.mjs'], { cwd: dir, stdio: ['ignore', 'pipe', 'ignore'] }))
-    fs.writeFileSync(`${dir}/links.json`, JSON.stringify({ links: [{ links: list(count).afpCategorizedLinksDto.links.A }] }))
-    const [, script] = stepBlock('portal_sync', 'Build and test', 'run').match(/ -e '\n([\s\S]*)'/)
-    execFileSync(process.execPath, ['--input-type=module', '-e', script.replace('/tmp/', `${dir}/`).replace('_site/links.json', `${dir}/links.json`)])
+    const [, script] = stepBlock('portal_sync', 'List links without a summary', 'run').match(/ -e '\n([\s\S]*)'/)
+    execFileSync(process.execPath, ['--input-type=module', '-e', script.replace('/tmp/', `${dir}/`).replaceAll('"./', `"${process.cwd()}/`)], { cwd: dir })
+    fs.mkdirSync(`${dir}/sync`, { recursive: true })
+    for (const name of ['stats.txt', 'trust.md', 'missing.md']) fs.copyFileSync(`${dir}/${name}`, `${dir}/sync/${name}`)
     fs.writeFileSync(`${dir}/summary`, '')
     runStep(t, 'portal_sync', 'Open or update the pull request', {
       tmp: dir, bin: { gh: '[[ "$2" == list ]] && echo 5 || true' },

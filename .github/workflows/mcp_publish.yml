@@ -22,7 +22,31 @@ permissions:
   contents: read
 
 jobs:
+  # npm packages run here, away from the key the next job holds
+  test:
+    name: Test the MCP server
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Install Dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Test the MCP endpoint and server.json
+        run: |
+          node search_worker/build-links.js
+          node --test test/mcp-server.test.js
+
   publish:
+    needs: test
     name: Publish to the MCP Registry
     runs-on: ubuntu-latest
     # Holds MCP_REGISTRY_KEY; deployment branches limited to master
@@ -37,19 +61,6 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Setup Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-
-      - name: Install Dependencies
-        run: npm ci
-
-      - name: Test the MCP endpoint and server.json
-        run: |
-          node search_worker/build-links.js
-          node --test test/mcp-server.test.js
-
       - name: Check the deployed endpoint answers
         run: |
           set -euo pipefail
