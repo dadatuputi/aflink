@@ -90,17 +90,20 @@ mixin key
       span.sign.is-open(aria-hidden='true')
       |  no CAC needed
 
-//- Shown once home.js can answer it
+//- Shown when scripts run, with the cursor in it before the rest of the page
+//- arrives; home.js searches for whatever was typed by then
 mixin search
-  form.search(role='search' hidden)
+  form.search(role='search')
     button#scope.chip(type='button' hidden)
     input#q(type='search' aria-label=`Search ${home.links.length} Air Force and DoD sites` placeholder=`Search ${home.links.length} Air Force and DoD sites` autocomplete='off' autocapitalize='off' spellcheck='false' enterkeyhint='go')
+  script(data-ours=ours).
+    if (matchMedia('(pointer: fine)').matches && !location.hash) document.getElementById('q').focus({ preventScroll: true })
 
 //- The boxes work without JavaScript, through the :has() rules below
 mixin views
   form#views.views
     .set(role='group' aria-label='Show only')
-      p#found(role='status')
+      p#found
       each view in home.views
         label.view.chip
           input.visually-hidden(type='checkbox' name='view' value=view.id id=`v-${view.id}` autocomplete='off')
@@ -126,6 +129,7 @@ mixin results
       ul#task-hits.chips(hidden)
       button.btn.btn-link#copy-pins(type='button' hidden) Copy a link to my saved links
     ul#hits.hits
+    +key
     #nothing(hidden)
       button#wider.btn.btn-outline-secondary(type='button') Search all links
       a#suggest-missing.btn.btn-outline-secondary(href=(beta ? '/suggest/' : 'https://github.com/dadatuputi/aflink/issues/new?template=01_link_add.yaml')) Suggest a link

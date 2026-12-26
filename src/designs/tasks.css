@@ -16,5 +16,6 @@
   --gold: light-dark(#b98a00, #ffcf40);
   --glow: rgb(255 207 64 / .3);
   --mark: light-dark(rgb(255 207 64 / .55), rgb(255 207 64 / .28));
+  --halo: light-dark(transparent, rgb(255 255 255 / .7));
   --bad: light-dark(#a8201a, #f08a7e);
 }
