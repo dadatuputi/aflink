@@ -451,7 +451,11 @@ onPage('a link takes "Did it work?", shows its reports, and leaving sends one su
   assert.deepEqual([votes[1].undo, votes[1].token], [true, 't2'])
   await check(page, 1280)
   await page.keyboard.press('Escape')
-  await hit.locator('.what > a').click({ modifiers: ['ControlOrMeta'] })
+  // A click that would open a tab, without the tab: browsers differ in what the page behind then hears
+  await hit.locator('.what > a').evaluate(a => {
+    a.addEventListener('click', event => event.preventDefault(), { once: true })
+    a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }))
+  })
   await page.evaluate(() => {
     Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true })
     document.dispatchEvent(new Event('visibilitychange'))
