@@ -87,7 +87,7 @@
 
   // How far down the list, and the last categories passed
   var headings = Array.from(document.querySelectorAll('h3.category, .group header :is(h2, h3)'));
-  var list = document.querySelector('#link-list, #browse');
+  var list = document.querySelector('#link-list, #hits');
   var waiting = false;
   window.addEventListener('scroll', function () {
     if (waiting || list.hidden) return;
@@ -97,6 +97,7 @@
       if (list.hidden) return;
       active();
       var box = list.getBoundingClientRect();
+      if (!box.height) return;
       var far = Math.round(100 * (window.innerHeight - box.top) / box.height);
       visit.scrolled = Math.max(visit.scrolled, Math.min(100, Math.max(0, far)));
       var passed = headings.filter(function (h) { return h.offsetParent && h.getBoundingClientRect().top < window.innerHeight / 2; }).pop();

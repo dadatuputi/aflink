@@ -1,45 +1,53 @@
-//- By task: what people come to do, each with its sites, then every link by subject
-mixin contents-list
-  div
-    h2 Every link
-    ul
-      each group in home.groups
-        li: a(href=`#${group.id}`)= group.name
-  each part in home.parts
-    div
-      h2= part.part
-      ul
-        each task in part.tasks
-          li: a(href=`#${task.id}`)= task.task
-
+//- The homepage: a search box, with the saved, most opened and task lists below
+//- it. A search, a task or "All links" fills one list (#results). Without
+//- JavaScript the same page lists every link under #browse.
 +navigation(true)
-  +search
-  button.btn.btn-outline-secondary(type='button' popovertarget='contents') Contents
-#contents.contents(popover)
-  button.close.btn.btn-outline-secondary(type='button' popovertarget='contents' popovertargetaction='hide') Close
-  .columns
-    +contents-list
-main#main.wrap(tabindex='-1')
-  .lead-in
-    +intro
-    +key
-  +views
-  +view-note
-  +results
-    ul#task-hits
-  +yours
+main#main(tabindex='-1')
+  .first
+    .hero
+      h1.brand
+        img(src='/static/usaf.svg' alt='' width='98' height='52')
+        |  USAF Links 
+        span Unofficial
+      +search
+      p.hint Type to filter. Enter opens the top result.
+    +views
+    +view-note
+    +results
+    #dock.dock
+      +yours
+      section#most(aria-labelledby='h-most')
+        h2#h-most Most opened
+        ul
+          each link in home.most
+            +short(link)
+      section(aria-labelledby='h-tasks')
+        h2#h-tasks Browse by task
+        ul.chips
+          each task in home.parts[0].tasks
+            li: a.chip(href=`#${task.id}` data-task=task.id)= task.task
+          li: button.chip.quiet(type='button' popovertarget='contents') #{home.parts.slice(1).reduce((n, part) => n + part.tasks.length, 0)} more
+          li: a.chip.quiet(href='#p-every' data-task='all') All links, A to Z
+      +key
+  #contents.contents(popover aria-label='More tasks')
+    button.close.btn.btn-outline-secondary(type='button' popovertarget='contents' popovertargetaction='hide') Close
+    .columns
+      each part in home.parts.slice(1)
+        div
+          h2= part.part
+          ul
+            each task in part.tasks
+              li: a(href=`#${task.id}` data-task=task.id)= task.task
   #browse
     each part in home.parts
       section.part(aria-labelledby=`p-${part.id}`)
         h2(id=`p-${part.id}`)= part.part
         each task in part.tasks
-          .task.hue(style=`--h:${task.hue}` id=task.id data-words=task.words)
-            h3
-              != icon(task.icon)
-              = task.task
-            ul
+          section.task(id=task.id data-words=task.words aria-labelledby=`h-${task.id}`)
+            h3(id=`h-${task.id}`)= task.task
+            ul.links
               each link in task.links
-                li.t(data-id=link.id data-in=link.views.join(' ') class={ dead: link.dead })
+                li.r(data-id=link.id data-in=link.views.join(' ') class={ dead: link.dead })
                   a(href=link.url)
                     b= link.name
                     |  

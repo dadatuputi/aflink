@@ -26,21 +26,19 @@ head
 
 mixin navigation(home)
   a.skip.visually-hidden-focusable(href='#main') Skip to the links
-  if designs
-    nav.compare(aria-label='Designs to compare')
-      span Beta. Compare: 
-      each d in designs
-        a(href=d.root + (d.here || '') data-switch aria-current=(d.id === design.id ? 'true' : false))= d.name
-      a(href='/old/') Current look
-  header.top
+  header.top(class={ home })
     .wrap
-      block before
-      #{home ? 'h1' : 'p'}.brand
+      p.brand
         a(href='/')
-          | USAF Links 
+          img(src='/static/usaf.svg' alt='' width='49' height='26')
+          |  USAF Links 
           span Unofficial
-      if home
-        block
-      else
+      if !home
         a.back(href='/') All links
-      button#theme.btn.btn-outline-secondary(type='button' hidden) Dark
+      button.btn.btn-outline-secondary.menu-open(type='button' popovertarget='menu') Menu
+      nav#menu(popover aria-label='Help')
+        a(href=(home ? '#about' : '/#about')) About
+        a(href='/access/') Can’t open a site?
+        if beta
+          a(href='/suggest/') Suggest a link
+        button#theme.btn.btn-outline-secondary(type='button' hidden) Dark

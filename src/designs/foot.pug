@@ -1,15 +1,14 @@
 footer.foot
   .wrap
     nav(aria-label='More')
-      a(href='/access/') Can’t open a site?
-      if beta
-        a(href='/suggest/') Suggest a link
       a(href='/tutorial/') Search from the address bar
       a(href='/changes/') What changed
       a(href='/mcp-servers/') MCP servers
       if hasAnalytics
         a(href='/analytics/') Usage
       a(href='https://github.com/dadatuputi/aflink') Source code
+      if beta
+        a(href='/old/') The current site’s look
     p Unofficial. Not run or endorsed by the Air Force or the Department of Defense.
 script(data-ours=ours)
   include theme.js

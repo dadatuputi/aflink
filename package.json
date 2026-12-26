@@ -27,7 +27,6 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "bootstrap": "^5.3.9",
-    "bootstrap-icons": "1.13.2",
     "jstransformer-clean-css": "^2.1.0",
     "playwright": "^1.49.0",
     "pug": "^3.0.3"

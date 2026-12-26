@@ -1,14 +1,21 @@
-//- Pieces the three homepages share. A link's facts are in its details
+//- Pieces of the redesigned homepage. A link's facts are in its details
 //- (+details), which home.js reads; every other list only points at them.
 
+//- Only the exceptions carry a sign; most links need a CAC
 mixin access(link)
   if !link.official
     span.access.is-unofficial Unofficial
-  else if link.access
-    span.access(class=`is-${link.access}`)= ACCESS[link.access].word
+  else if link.access === 'mil' || link.access === 'open'
+    span.sign(class=`is-${link.access}` role='img' aria-label=ACCESS[link.access].sign data-tip=ACCESS[link.access].sign)
+
+//- A link by its short name, for the lists under the search box
+mixin short(link)
+  li(data-id=link.id)
+    a(href=link.url)= link.short
+    +access(link)
 
 mixin more(link)
-  button.more(type='button' popovertarget=`d-${link.id}` aria-label=`Details, ${link.title}`) ···
+  button.more(type='button' popovertarget=`d-${link.id}` aria-label=`Details, ${link.title}`) Details
 
 mixin name(link)
   if link.head
@@ -30,10 +37,9 @@ mixin row(link)
     +more(link)
 
 mixin group(group, heading = 'h2')
-  section.group.hue(style=`--h:${group.hue}` id=group.id aria-labelledby=`h-${group.id}`)
+  section.group(id=group.id aria-labelledby=`h-${group.id}`)
     header
       #{heading}(id=`h-${group.id}`)
-        != icon(group.icon)
         = group.name
         |  
         span.n= group.links.length
@@ -42,25 +48,9 @@ mixin group(group, heading = 'h2')
       each link in group.links
         +row(link)
 
-//- The first site for each everyday task, for people who don't know the names
-mixin quick
-  section.group.quick(aria-labelledby='h-quick')
-    header
-      h2#h-quick Every day
-    ul
-      each task in home.parts[0].tasks.slice(0, 8)
-        - const link = task.links[0]
-        li.hue(style=`--h:${task.hue}` data-id=link.id data-in=link.views.join(' ') class={ dead: link.dead })
-          a(href=link.url)
-            != icon(task.icon)
-            span
-              b= task.task
-              |  
-              small= link.name
-
-//- Opens without JavaScript; home.js adds Pin, Copy and Report broken
+//- Opens without JavaScript; home.js adds Save, Copy and Report broken
 mixin details(link)
-  aside.details(popover id=`d-${link.id}` aria-labelledby=`t-${link.id}` data-category=link.category data-group=link.group data-terms=link.terms data-in=link.views.join(' ') data-access=link.access data-popular=link.popular data-official=String(link.official) data-dropped=link.dropped data-summary=link.summary)
+  aside.details(popover id=`d-${link.id}` aria-labelledby=`t-${link.id}` data-category=link.category data-group=link.group data-terms=link.terms data-in=link.views.join(' ') data-access=link.access data-popular=link.popular data-official=String(link.official) data-dropped=link.dropped data-summary=link.summary data-short=link.short data-where=link.where)
     h2(id=`t-${link.id}`)= link.title
     a.url(href=link.url)= link.url
     .acts
@@ -91,45 +81,31 @@ mixin details(link)
       a(href=link.deletion) Ask to remove it
       button.close(type='button' popovertarget=`d-${link.id}` popovertargetaction='hide') Close
 
-mixin intro
-  p.intro
-    | An unofficial index of #{home.links.length} Air Force and DoD sites. It never asks you to log in. 
-    a(href='#about') About
-    |  
-    a(href='/access/') Can’t open a site?
-  button.btn.btn-outline-secondary.views-open(type='button' popovertarget='views') Filter
-
 mixin key
   p.key
     span
-      b.access.is-open No CAC
-      |  opens without a military ID card
+      span.sign.is-mil(aria-hidden='true')
+      |  government network only
     span
-      b.access.is-cac CAC
-      |  needs one
-    span
-      b.access.is-mil .mil only
-      |  needs a government network
-    span.unknown No label: not known
+      span.sign.is-open(aria-hidden='true')
+      |  no CAC needed
 
 //- Shown once home.js can answer it
 mixin search
   form.search(role='search' hidden)
-    input#q.form-control(type='search' aria-label='Search links' placeholder='Try “leave” or “LES”' autocomplete='off' autocapitalize='off' spellcheck='false' enterkeyhint='go')
+    button#scope.chip(type='button' hidden)
+    input#q(type='search' aria-label=`Search ${home.links.length} Air Force and DoD sites` placeholder=`Search ${home.links.length} Air Force and DoD sites` autocomplete='off' autocapitalize='off' spellcheck='false' enterkeyhint='go')
 
 //- The boxes work without JavaScript, through the :has() rules below
 mixin views
-  form#views.views(popover)
-    .set(role='group' aria-labelledby='views-label')
-      span#views-label.label Show only
+  form#views.views
+    .set(role='group' aria-label='Show only')
+      p#found(role='status')
       each view in home.views
-        label.view
-          input.form-check-input(type='checkbox' name='view' value=view.id id=`v-${view.id}` autocomplete='off')
+        label.view.chip
+          input.visually-hidden(type='checkbox' name='view' value=view.id id=`v-${view.id}` autocomplete='off')
           |  #{view.name} 
           span.n= view.count
-      .ends
-        button.btn.btn-outline-secondary(type='reset') Show all
-        button.btn.btn-primary(type='button' popovertarget='views' popovertargetaction='hide') Done
 
 mixin view-rules
   style.
@@ -145,32 +121,33 @@ mixin view-note
 mixin results
   p#said.visually-hidden(role='status')
   section#results(hidden aria-labelledby='h-results')
-    h2#h-results.visually-hidden Search results
-    p#found(role='status')
-    block
+    h2#h-results.visually-hidden Links
+    .found
+      ul#task-hits.chips(hidden)
+      button.btn.btn-link#copy-pins(type='button' hidden) Copy a link to my saved links
     ul#hits.hits
     #nothing(hidden)
       button#wider.btn.btn-outline-secondary(type='button') Search all links
       a#suggest-missing.btn.btn-outline-secondary(href=(beta ? '/suggest/' : 'https://github.com/dadatuputi/aflink/issues/new?template=01_link_add.yaml')) Suggest a link
-      button#every.btn.btn-outline-secondary(type='button') See every link
+      button#every.btn.btn-outline-secondary(type='button') Clear the search
       a.btn.btn-link(href='/access/') Can’t open a site?
 
 mixin yours
   #shared-pins.shared-pins(hidden)
     p
-    button.btn.btn-primary(type='button') Add to my pins
+    button.btn.btn-primary(type='button') Save them here
     button.btn.btn-outline-secondary(type='button') No thanks
-  section#yours(hidden aria-label='Your links')
-    div#pinned
+  #yours(hidden)
+    section#pinned(aria-labelledby='h-saved')
       header
-        h2 Pinned
-        button.btn.btn-link#copy-pins(type='button') Copy a link to my pins
-      ul.links
-    div#recent
+        h2#h-saved Saved
+        a.btn.btn-link(href='#saved' data-task='saved') Edit
+      ul
+    section#recent(aria-labelledby='h-recent')
       header
-        h2 Recent
+        h2#h-recent Recent
         button.btn.btn-link#clear-recent(type='button') Clear
-      ul.links
+      ul
 
 mixin about
   section#about.about
@@ -180,10 +157,11 @@ mixin about
       | you can find them from anywhere. The Air Force and the DoD don’t run or endorse it. Opening a link takes you to that
       | site, which may ask for a CAC or a password. This one never does.
     p
-      | “No CAC”, “CAC” and “.mil only” are what the portal or a visitor told us; we don’t test them. 
+      | The two signs, for a government network only and for no CAC needed, are what the portal or a visitor told us; we
+      | don’t test them. A link without a sign needs a CAC, or nobody has told us. 
       a(href='/access/') Can’t open a site?
     p
-      | Your pins and recent links stay in this browser. 
+      | Your saved and recent links stay in this browser. 
       span(title=sync_tooltip) The portal’s links last changed #{sync_display}.
     if beta
       p
@@ -197,7 +175,7 @@ mixin home-end
   each link in home.links
     +details(link)
   template#acts
-    button.btn.btn-outline-secondary.pin(type='button') Pin
+    button.btn.btn-outline-secondary.pin(type='button') Save
     button.btn.btn-outline-secondary.copy(type='button') Copy address
     if beta
       button.btn.btn-outline-secondary.report-button(type='button') Report broken
@@ -206,11 +184,12 @@ mixin home-end
     li.hit
       .what
         a
+        span.access
         p.sum
       span.host
-      span.access
-      button.pin(type='button') Pin
-      button.more(type='button') ···
+      kbd.enter Enter
+      button.btn.btn-outline-secondary.pin(type='button') Save
+      button.btn.btn-outline-secondary.more(type='button') Details
   dialog#leaving(aria-labelledby='leaving-title')
     h2#leaving-title(tabindex='-1' autofocus)
       | Opening #[span]

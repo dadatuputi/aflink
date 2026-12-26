@@ -35,11 +35,9 @@ if (beta) {
 }
 // Cloudflare's test key, which always passes, unless the build is given a real one
 const turnstileKey = process.env.TURNSTILE_SITE_KEY || "1x00000000000000000000AA";
-// The redesigns the beta compares, each with every page under its root
+// The beta's redesign, with every page under its root
 const DESIGNS = [
     { id: 'tasks', name: 'By task', root: '/' },
-    { id: 'tabs', name: 'Tabbed book', root: '/tabs/' },
-    { id: 'sheet', name: 'Index sheet', root: '/sheet/' },
 ];
 const PAGE_LINK = /href="\/((?:access|analytics|changes|mcp-servers|overrides|suggest|tutorial)\b[^"]*|[?#][^"]*)?"(?! data-switch)/g;
 const NEW_DAYS = 45;       // how long the "New" filter keeps a link
@@ -249,7 +247,7 @@ const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '
         fs.cpSync(imgDir, path.resolve(outputDir, "img"), { recursive: true })
         console.log("Wrote tutorial images")
 
-        // A beta writes each page once for every redesign
+        // A beta writes each page in the redesign
         const bootstrapCss = fs.readFileSync(path.resolve(process.cwd(), 'node_modules/bootstrap/dist/css/bootstrap.min.css'), 'utf8').replace(/\/\*#.*?\*\//, '');
         const css = name => fs.readFileSync(path.resolve(srcDir, 'designs', name + '.css'), 'utf8');
         const writePage = (name, template, locals = {}, csp) => {
@@ -259,7 +257,6 @@ const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '
                 fs.mkdirSync(dir, { recursive: true });
                 const look = design && {
                     design,
-                    designs: DESIGNS.map(d => ({ ...d, here: name && name + '/' })),
                     designCss: [bootstrapCss, css('base'), css(name ? 'pages' : 'home'), css(design.id)].join('\n'),
                 }
                 const html = pug.renderFile(path.resolve(srcDir, template), { ...options, ...look, ...locals })
@@ -271,9 +268,7 @@ const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '
         if (beta) {
             const read = file => JSON.parse(fs.readFileSync(path.resolve(srcDir, 'designs', file)));
             const home = buildHome({ categories: links, unofficial: links_unofficial, groups: read('groups.json'), tasks: read('tasks.json') });
-            // An icon as an SVG that takes the color of the text beside it
-            const icon = name => name ? fs.readFileSync(path.resolve(process.cwd(), `node_modules/bootstrap-icons/icons/${name}.svg`), 'utf8').replace(/<svg.*?>/s, '<svg class="icon" viewBox="0 0 16 16" aria-hidden="true">').replace(/\s*\n\s*/g, '') : '';
-            writePage("", "designs/home.pug", { home, icon, ACCESS, VIEWS, sync_display, sync_tooltip })
+            writePage("", "designs/home.pug", { home, ACCESS, VIEWS, sync_display, sync_tooltip })
         }
         writePage("tutorial", "tutorial.pug", { imageSize })
 

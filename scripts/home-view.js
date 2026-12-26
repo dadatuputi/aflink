@@ -11,9 +11,9 @@ export const VIEWS = [
   { id: 'new', name: 'New' },
 ]
 export const ACCESS = {
-  open: { word: 'No CAC', long: 'Opens without a CAC, as far as we know. It may still ask for a username.' },
+  open: { word: 'No CAC', sign: 'No CAC needed', long: 'Opens without a CAC, as far as we know. It may still ask for a username.' },
   cac: { word: 'CAC', long: 'Needs a CAC or another government login.' },
-  mil: { word: '.mil only', long: 'Marked .mil only: it may open only on a government network.' },
+  mil: { word: '.mil only', sign: 'Government network only', long: 'Marked .mil only: it may open only on a government network.' },
 }
 
 const plain = text => String(text ?? '').replace(/\*\*|\u200b/g, '').trim()
@@ -98,13 +98,13 @@ export function buildHome ({ categories, unofficial, groups, tasks }) {
   const placed = new Set(groups.flatMap(g => g.categories))
   const extra = [...new Set(listed.map(l => l.category))].filter(c => !placed.has(c))
   if (extra.length) console.log(`Not in src/designs/groups.json: ${extra.join(', ')}`)
-  const all = [...groups, ...extra.map(c => ({ hue: 0, id: lower(c).replace(/[^a-z]+/g, '-'), name: c, categories: [c] }))]
+  const all = [...groups, ...extra.map(c => ({ id: lower(c).replace(/[^a-z]+/g, '-'), name: c, categories: [c] }))]
   // Community links come without a subject, so groups.json names theirs
   const placedIn = new Map(groups.flatMap(g => (g.links || []).map(link => [link, g.id])))
-  const shown = all.map(({ id, name, hue, icon, categories: names }) => {
+  const shown = all.map(({ id, name, categories: names }) => {
     const links = listed.filter(l => placedIn.has(l.id) ? placedIn.get(l.id) === id : names.includes(l.category)).sort(byName)
-    for (const link of links) Object.assign(link, { group: name, hue })
-    return { id, name, hue, icon, links }
+    for (const link of links) link.group = name
+    return { id, name, links }
   }).filter(g => g.links.length)
 
   const byId = new Map(listed.map(l => [l.id, l]))
@@ -115,15 +115,19 @@ export function buildHome ({ categories, unofficial, groups, tasks }) {
       const gone = task.links.filter(l => !byId.has(l.id))
       if (gone.length) console.log(`Task "${task.task}": no longer listed: ${gone.map(l => l.name).join(', ')}`)
       return { ...task, id: lower(task.task).replace(/[^a-z]+/g, '-'), links: task.links.filter(l => byId.has(l.id)).map(l => ({ ...byId.get(l.id), name: l.name, about: l.about })) }
-    }).filter(task => task.links.length).map(task => ({ ...task, hue: task.links[0].hue })),
+    }).filter(task => task.links.length),
   }))
+
+  // The name a task gives a link, or its acronym, for lists with no room for the title
+  const named = new Map(tasks.flatMap(part => part.tasks.flatMap(task => task.links.map(l => [l.id, l.name]))))
+  for (const link of listed) link.short = named.get(link.id) || link.head || link.title
 
   const seen = new Set()
   return {
     links: listed,
     groups: shown,
     parts,
-    most: listed.filter(l => l.official && l.clicks).sort(byClicks).filter(l => !seen.has(l.title) && seen.add(l.title)).slice(0, 24),
+    most: listed.filter(l => l.official && l.clicks).sort(byClicks).filter(l => !seen.has(l.short) && seen.add(l.short)).slice(0, 7),
     fresh: listed.filter(l => l.views.includes('new')).sort(byName),
     views: VIEWS.map(v => ({ ...v, count: listed.filter(l => l.views.includes(v.id)).length })),
   }

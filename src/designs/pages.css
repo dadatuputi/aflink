@@ -48,7 +48,7 @@ code { color: inherit; overflow-wrap: anywhere }
   .bar { grid-column: 1; height: 6px; background: var(--accent) }
   .n { grid-area: 1 / 2 / 3; text-align: right; color: var(--ink) } }
 
-img { border: 1px solid var(--edge); max-width: 100%; height: auto }
+main img { border: 1px solid var(--edge); max-width: 100%; height: auto }
 .theme-img-dark { display: none !important }
 [data-bs-theme=dark] { .theme-img-light { display: none !important } .theme-img-dark { display: block !important } }
 @media (prefers-color-scheme: dark) { :root:not([data-bs-theme]) { .theme-img-light { display: none !important } .theme-img-dark { display: block !important } } }
