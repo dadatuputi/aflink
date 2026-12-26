@@ -9,8 +9,11 @@ browser discovers via [`osdd.xml`](../src/osdd.xml.pug).
 ## How a suggestion round trips
 
 1. The browser calls `GET /search/{searchTerms}` while the user types.
-2. The worker answers `["<term>", ["<title>​ {CATEGORY}", ...]]` — the
-   title, a zero-width space, then the category.
+2. The worker answers `["<term>", ["<title>​ {CATEGORY}", ...], [], [], {...}]`:
+   each suggestion is the title, a zero-width space, then the category. The last
+   part scores them for Chrome (`google:suggestrelevance`), which otherwise
+   shows three at most and counts a repeated past search as one of them. Firefox
+   ignores it.
 3. Picking one loads `aflink.us/?q=<that whole string>`.
 4. The page ([`src/includes/js/search.js`](../src/includes/js/search.js)) sees
    the zero-width space, searches on the title, finds the row whose title *and*
