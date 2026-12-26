@@ -114,6 +114,19 @@ test('caps the list a browser will never show all of', async () => {
   assert.equal((await suggest('travel', env)).length, 20)
 })
 
+test('scores the suggestions for Chrome, best first and under what the user typed', async () => {
+  const many = Array.from({ length: 50 }, (_, i) => ({ title: `Travel Form ${i}`, link: 'https://dts.mil' }))
+  const { worker } = environment({ links: [{ category: 'OTHER', links: many }] })
+  const [, suggestions, descriptions, urls, extra] = await (await worker.fetch(new Request('https://worker.dev/search/travel'))).json()
+  assert.deepEqual([descriptions, urls], [[], []])
+  const scores = extra['google:suggestrelevance']
+  // Chrome ignores the scores unless there is one for each suggestion
+  assert.equal(scores.length, suggestions.length)
+  assert.ok(scores.every((score, i) => i === 0 || score < scores[i - 1]), scores.join())
+  // 1300 is the typed text; 920 is a page in Chrome's history that was not typed
+  assert.ok(scores[0] < 1300 && scores.at(-1) > 920, scores.join())
+})
+
 test('answers from the bundled links without fetching anything', async () => {
   const env = environment()
   await suggest('weather', env)

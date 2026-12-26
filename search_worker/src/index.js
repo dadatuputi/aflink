@@ -22,6 +22,9 @@ const { parseQuery, prepareLink, matchPrepared, speller, UNOFFICIAL_CATEGORY } =
 const MAX_SUGGESTIONS = 20
 // A longer term gets no suggestions
 const MAX_TERM_LENGTH = 200
+// Chrome's scale: without scores it shows three suggestions at most, and puts
+// a visited page above them. Typed text scores 1300 and has to stay on top.
+const TOP_RELEVANCE = 1250
 // Zero-width space separating the title from the category in a suggestion
 const HIDDEN_SPACE = '​'
 
@@ -117,7 +120,9 @@ async function handleRequest(request, env, { search, handleMcp }) {
       // Compose suggestions with a hidden space for the page javascript to parse
       let suggestions = results.map(result => `${result.title}${HIDDEN_SPACE} {${result.cat}}`)
       // The term goes back exactly as sent: Chrome drops a response whose echo differs
-      return new Response(JSON.stringify([term, suggestions]), {
+      const relevance = suggestions.map((_, i) => TOP_RELEVANCE - i)
+      // The two empty lists are descriptions and URLs, which come before the scores
+      return new Response(JSON.stringify([term, suggestions, [], [], { "google:suggestrelevance": relevance }]), {
         status: 200,
         headers: {
           "content-type": "application/json;charset=UTF-8",
