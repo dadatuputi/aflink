@@ -108,7 +108,8 @@ for (const [name, root] of Object.entries(DESIGNS)) {
     await page.getByRole('checkbox', { name: 'DoD-wide' }).check()
     assert.match(await page.locator('#said').textContent(), /^DoD-wide only: \d+ links\.$/)
     await page.locator('.view-note button').press('Enter')
-    assert.match(await page.locator('#said').textContent(), /^All \d+ links\.$/)
+    // Said just after the reset, not during it
+    await page.locator('#said', { hasText: /^All \d+ links\.$/ }).waitFor({ state: 'attached' })
     assert.equal(await focused(), 'v-dod-wide')
   })
 
