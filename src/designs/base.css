@@ -1,0 +1,122 @@
+/* Every page of the redesign: Bootstrap 5.3 with its variables set from a few
+   colors that each design names in its own file. light-dark() follows the
+   system, or the Light/Dark button through data-bs-theme. */
+:root, [data-bs-theme] {
+  --bs-body-bg: var(--paper);
+  --bs-body-color: var(--ink);
+  --bs-secondary-color: var(--soft);
+  --bs-tertiary-bg: var(--frame);
+  --bs-border-color: var(--hair);
+  --bs-border-radius: 6px;
+  --bs-border-radius-sm: 6px;
+  --bs-border-radius-lg: 6px;
+  --bs-body-font-family: var(--sans);
+  --bs-body-font-size: 1rem;
+  --bs-body-line-height: 1.5;
+  --bs-link-color: var(--ink);
+  --bs-link-hover-color: var(--ink);
+  --bs-heading-color: var(--ink);
+  --sans: "Segoe UI", -apple-system, "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+  --heading: var(--sans);
+  --side: 2rem;
+  --max: 90rem;
+}
+:root { color-scheme: light dark; scroll-padding-top: 5.5rem }
+[data-bs-theme=light] { color-scheme: light }
+[data-bs-theme=dark] { color-scheme: dark }
+[hidden]:not([hidden=until-found]) { display: none !important }
+@media (prefers-reduced-motion: no-preference) { :root { scroll-behavior: auto } }
+
+ul { list-style: none; margin: 0; padding: 0 }
+h1, h2, h3, p, dl, dd { margin: 0 }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; text-decoration-color: var(--edge) }
+a:hover { color: inherit; text-decoration-color: currentColor }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; box-shadow: none }
+main:focus-visible, [tabindex="-1"]:focus-visible { outline: 0 }
+.wrap { max-width: var(--max); margin-inline: auto; padding-inline: var(--side) }
+.n { color: var(--soft); font-weight: 400 }
+
+/* Still focusable, so it doesn't lose the keyboard */
+.btn[aria-disabled=true] { color: var(--soft); border-color: var(--hair); cursor: default }
+
+/* Bootstrap's controls, in the page's colors */
+.btn {
+  --bs-btn-font-size: .875rem; --bs-btn-padding-y: .3125rem; --bs-btn-padding-x: .75rem; --bs-btn-border-radius: 6px;
+  transition: none; white-space: nowrap;
+  &:focus-visible { box-shadow: none; outline: 3px solid var(--focus) }
+}
+.btn-outline-secondary {
+  --bs-btn-color: var(--ink); --bs-btn-bg: transparent; --bs-btn-border-color: var(--edge);
+  --bs-btn-hover-color: var(--ink); --bs-btn-hover-bg: var(--frame); --bs-btn-hover-border-color: var(--ink);
+  --bs-btn-active-color: var(--ink); --bs-btn-active-bg: var(--frame); --bs-btn-active-border-color: var(--ink);
+  --bs-btn-disabled-color: var(--soft); --bs-btn-disabled-border-color: var(--hair);
+}
+.btn-primary {
+  --bs-btn-color: var(--paper); --bs-btn-bg: var(--accent); --bs-btn-border-color: var(--accent);
+  --bs-btn-hover-color: var(--paper); --bs-btn-hover-bg: var(--ink); --bs-btn-hover-border-color: var(--ink);
+  --bs-btn-active-color: var(--paper); --bs-btn-active-bg: var(--ink); --bs-btn-active-border-color: var(--ink);
+  --bs-btn-disabled-color: var(--paper); --bs-btn-disabled-bg: var(--soft); --bs-btn-disabled-border-color: var(--soft);
+}
+.btn-link { --bs-btn-color: var(--ink); --bs-btn-hover-color: var(--ink); --bs-btn-active-color: var(--ink); --bs-btn-padding-x: .25rem; text-underline-offset: .2em }
+.form-control, .form-check-input {
+  background-color: var(--paper); color: var(--ink); border-color: var(--edge); transition: none;
+  &:focus { background-color: var(--paper); color: var(--ink); border-color: var(--focus); box-shadow: none; outline: 2px solid var(--focus); outline-offset: 0 }
+}
+.form-control::placeholder { color: var(--soft); opacity: 1 }
+/* Forced colors drop the tick, which is a background */
+@media (forced-colors: active) { .form-check-input { appearance: auto } }
+.form-check-input:checked { background-color: var(--accent); border-color: var(--accent) }
+
+/* A link's sign: a government network only, or no CAC needed */
+.sign { position: relative; display: inline-block; width: .9375rem; height: .9375rem; margin-left: .375rem; vertical-align: -.125em; color: var(--soft);
+  &::before { content: ""; position: absolute; inset: 0; background: currentColor; mask: var(--sign) center / contain no-repeat }
+  &.is-mil { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cmask id='m'%3E%3Crect width='16' height='16' fill='%23fff'/%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.05' stroke-linecap='round' stroke-linejoin='round' d='M4.05 8.65V6.03M4.05 7.08a1.1 1.1 0 0 1 2.21 0v1.57M6.25 7.08a1.1 1.1 0 0 1 2.21 0v1.57M9.93 8.65V6.03M11.51 8.65v-4.3'/%3E%3Ccircle cx='9.93' cy='4.87' r='.4'/%3E%3C/mask%3E%3Crect x='.9' y='1.5' width='14.2' height='10' rx='1.3' mask='url(%23m)'/%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.3' stroke-linecap='round' d='M5.5 14.3h5M8 11.5v2.8'/%3E%3C/svg%3E") }
+  &.is-open { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.2 12.6H2.6a1.3 1.3 0 0 1-1.3-1.3V4.700a1.3 1.3 0 0 1 1.3-1.3h7.600M13.600 3.600a1.3 1.3 0 0 1 1.100 1.300v6.400a1.3 1.3 0 0 1-1.300 1.300H8.200'/%3E%3Cpath d='M3.200 14.600 13 1.400' stroke-width='1.5'/%3E%3C/svg%3E") }
+  &.is-reported { color: var(--bad); --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 1.9 1.3 13.6h13.4zM8 6.4v3.4M8 11.7v.1'/%3E%3C/svg%3E") }
+  &[data-tip]:hover::after { content: attr(data-tip); position: absolute; z-index: 4; left: 50%; bottom: calc(100% + .375rem); translate: -50%; padding: .1875rem .5rem; border-radius: 4px; font: 400 .8125rem/1.4 var(--sans); white-space: nowrap; color: var(--paper); background: var(--ink) } }
+.access.is-unofficial { margin-left: .375rem; font: 600 .75rem/1.25 var(--sans); white-space: nowrap; border: 1px dashed currentColor; border-radius: 4px; padding: 1px 6px }
+
+/* Header and footer */
+.skip:focus { position: absolute; z-index: 9; padding: .75rem 1rem; background: var(--paper) }
+.top { color: var(--ink);
+  .wrap { display: flex; align-items: center; gap: 1rem; height: 4rem } }
+/* The roundel's navy disc needs an edge on a dark page */
+.brand img { filter: drop-shadow(0 0 .5px var(--halo)) drop-shadow(0 0 .5px var(--halo)) }
+.brand { display: flex; align-items: center; gap: .625rem; font: 700 1.25rem/1 var(--heading); letter-spacing: -.01em; white-space: nowrap; color: inherit;
+  a { display: flex; align-items: center; gap: .625rem; text-decoration: none }
+  span { font: 600 .75rem/1 var(--sans); letter-spacing: 0; color: var(--soft); border: 1px solid var(--edge); border-radius: 4px; padding: 3px 7px } }
+.top .back { margin-left: .5rem; white-space: nowrap }
+.menu-open { display: none; margin-left: auto }
+#menu { position: static; inset: auto; display: flex; align-items: center; gap: 1.375rem; margin: 0 0 0 auto; padding: 0; border: 0; overflow: visible; color: inherit; background: none; font-size: .875rem;
+  a { color: var(--soft); text-decoration: none; &:hover { color: var(--ink); text-decoration: underline } } }
+.foot { border-top: 1px solid var(--rule); margin-top: 3rem; padding-block: 1.25rem 2rem; font-size: .875rem; color: var(--soft);
+  nav { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-bottom: .75rem }
+  a { color: var(--ink); padding-block: .25rem } }
+
+@media (max-width: 48rem) {
+  :root, [data-bs-theme] { --side: 1rem }
+  .btn { min-height: 2.75rem; display: inline-flex; align-items: center }
+  .foot a, .top .back { display: inline-block; padding-block: .75rem }
+  .menu-open { display: inline-flex }
+  #menu:not(:popover-open) { display: none }
+  #menu:popover-open { position: fixed; inset: 3.75rem 1rem auto auto; flex-direction: column; align-items: stretch; gap: 0; padding: .5rem 1rem; border: 1px solid var(--edge); border-radius: 10px; background: var(--card); box-shadow: 0 8px 28px rgb(0 0 0 / .3); font-size: 1rem;
+    a { padding-block: .75rem; color: var(--ink) }
+    #theme { margin-block: .5rem } }
+}
+@media (max-width: 26rem) {
+  .top .wrap { gap: .5rem }
+  .top .brand { font-size: 1rem; a { gap: .375rem } img { width: 34px; height: auto } span { font-size: .6875rem; padding: 2px 5px } }
+  .top .back { display: none }
+  .menu-open { padding-inline: .5rem }
+}
+
+/* Votes: a server's star and report, and how a link went */
+.votes { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .625rem }
+.vote { display: inline-flex; align-items: center; gap: .375rem; min-height: 2rem; padding: .1875rem .75rem; border: 1px solid var(--edge); border-radius: 999px; background: none; color: var(--ink); font: 400 .8125rem/1.45 var(--sans);
+  &:hover { background: var(--frame) }
+  &[aria-disabled='true'] { opacity: .6 }
+  .n { font-weight: 600; font-variant-numeric: tabular-nums; &:empty { display: none } }
+  &[aria-pressed='true'] { background: var(--frame); border-color: var(--ink); font-weight: 600 }
+  &[data-kind='star'][aria-pressed='true'] .icon { fill: var(--gold); stroke: var(--gold) } }
+.server .vote[data-kind='down'] { color: var(--soft); &[aria-pressed='true'] { color: var(--ink) } }
+@media (pointer: coarse) { .vote { min-height: 2.75rem } }

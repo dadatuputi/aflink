@@ -11,7 +11,8 @@ const PHONE = new RegExp([
   String.raw`(?<![\d.-])\d{3}[-.]\d{4}(?![\d.-])`,
 ].join('|'), 'i')
 
-export const hasContactInfo = text => EMAIL.test(text) || PHONE.test(text)
+export const hasEmail = text => EMAIL.test(text)
+export const hasContactInfo = text => hasEmail(text) || PHONE.test(text)
 
 // Phrases that start the contact boilerplate; everything from there is cut.
 const LEAD = new RegExp(String.raw`(?:` + [

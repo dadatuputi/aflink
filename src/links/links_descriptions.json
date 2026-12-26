@@ -330,7 +330,7 @@
       "summary": "DLA logistics information services: NSN and item data"
     },
     "c6D14419A94503E50019451DE8B33003E": {
-      "summary": "TDY calculator and individual TEMPO day lookup"
+      "summary": "TDY calculator and TEMPO day lookup; opens on the Reserve vacancies page"
     },
     "c330D98A15C7ED696015CB85810FA0448": {
       "summary": "Order supplies and equipment from the DoD catalog"
@@ -357,7 +357,7 @@
       "summary": "Federal logistics data: look up items by NSN or part number"
     },
     "c6925EC1BADA70FB5E044080020E329A9": {
-      "summary": "Civilian in-processing checklist and forms, through Okta"
+      "summary": "Civilian in-processing checklist and forms; opens through Okta"
     },
     "c6925EC1BA4480FB5E044080020E329A9": {
       "summary": "Self-assessment checklists and inspection management"
@@ -366,7 +366,7 @@
       "summary": "BLADE propulsion dashboard (Qlik)"
     },
     "cEF2EBCF1799E67D901799E6FC3890008": {
-      "summary": "Board operations support for selection and promotion boards"
+      "summary": "Support for selection and promotion boards; sign in to Okta, then pick eBOSS"
     },
     "c6925EC1BF0740FB5E044080020E329A9": {
       "summary": "UPS package tracking"
@@ -408,7 +408,7 @@
       "summary": "Idea campaign software behind GAIN"
     },
     "c6925EC1B8A6D0FB5E044080020E329A9": {
-      "summary": "May need to follow link from AROWS-R"
+      "summary": "Reserve drill scheduling and pay; if it does not open, use the UTAPS menu in AROWS-R"
     },
     "c001A94038A09D131018A09E65C010002": {
       "summary": "BLADE communications and electronics equipment dashboard (Qlik)"
@@ -480,7 +480,7 @@
       "summary": "ILS-S supply system training environment"
     },
     "c6925EC1B3DB20FB5E044080020E329A9": {
-      "summary": "Civilian career reports in MyBiz+"
+      "summary": "Civilian career reports, inside MyBiz+"
     },
     "c6925EC1B8FDA0FB5E044080020E329A9": {
       "summary": "Submit and vote on innovation ideas"
@@ -522,7 +522,7 @@
       "summary": "Plan and document cyberspace infrastructure projects"
     },
     "c6925EC1B75010FB5E044080020E329A9": {
-      "summary": "Supervisor tools for civilian employees in MyBiz+"
+      "summary": "Supervisor tools for civilian employees, inside MyBiz+"
     },
     "cB891FC769302A5F1019302B162E90000": {
       "summary": "Sign-in hub for personnel apps: vMPF, PRDA, AMS, MyVector and more"
@@ -717,7 +717,7 @@
       "summary": "Group and access management for AF Portal and Cloud One applications"
     },
     "c78CDB8069252B1E2019252B77B850000": {
-      "summary": "NIPRGPT, the Air Force's generative AI chat on NIPRNet"
+      "summary": "GenAI.mil, the DoD's approved generative AI assistant, which replaced NIPRGPT"
     },
     "c1D231AFA838A6AFD01838A8C90610002": {
       "summary": "Request access to BLADE dashboards"
@@ -777,7 +777,7 @@
       "summary": "Aircrew flight records and currency summary (ARMS)"
     },
     "c6925EC1B87CB0FB5E044080020E329A9": {
-      "summary": "Generate requests for personnel action for civilians"
+      "summary": "Requests for personnel action for civilians, inside PARIS"
     },
     "c6925EC1B60440FB5E044080020E329A9": {
       "summary": "Defense Acquisition University courses and certifications"
@@ -795,7 +795,7 @@
       "summary": "Single mobility system: airlift and sealift movement visibility"
     },
     "c88B4F00B3D92481D013DA2BEE21F005D": {
-      "summary": "Reserve component training management in ARCNet"
+      "summary": "Reserve component training management, inside ARCNet"
     },
     "cE3494DD045FC3176014600B391C70042": {
       "summary": "Emergency preparedness guidance for Airmen and families"
@@ -825,7 +825,7 @@
       "summary": "Unclassified collaboration with partner nations and agencies"
     },
     "c6925EC1B3FD60FB5E044080020E329A9": {
-      "summary": "Your personnel record and self-service requests to AFPC"
+      "summary": "Your personnel record and requests to AFPC; sign in to Okta, then pick vMPF"
     },
     "c6925EC1B45580FB5E044080020E329A9": {
       "summary": "DHL package tracking"
@@ -840,7 +840,7 @@
       "summary": "Patient portal: appointments, messages, prescriptions and records"
     },
     "c6925EC1B80190FB5E044080020E329A9": {
-      "summary": "Personnel data retrieval applications, through Okta"
+      "summary": "Personnel data retrieval tools; sign in to Okta, then pick RAW"
     },
     "cC9710F916FF054D4016FF18397F10003": {
       "summary": "Training environment for the theater munitions system"

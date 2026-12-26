@@ -19,9 +19,23 @@ Every pull request body carries one line naming the principles it follows, such 
   so they are plain scripts, not modules
 - `scripts/csp.js` — adds each page's Content-Security-Policy, with a hash of
   every inline script; a page that loads from a new host needs it listed there
+- `src/designs/` — the beta's redesign, on Bootstrap 5.3: `tasks.pug` is the
+  homepage (a search box, with saved links, most opened and tasks below it;
+  a search or a task fills one list), `home.js` runs it, and `shared.pug`,
+  `base.css`, `home.css` and `pages.css` serve it and the pages around it.
+  `tasks.css` holds the colors. `works.js` asks "Did it work?" in a link's details and `human.js` is the spam check before a vote. `timeline.pug`, `.css` and `.js` are `/changes` as a
+  timeline: a year of dots, and the day picked from it. `groups.json` puts every category, and each
+  community link, under a subject; `tasks.json` is the task list.
+  `scripts/home-view.js` turns the links into what the page shows
 - `src/links/` — link data: `links_af.json` (portal sync), `links_other.json`
   (community `OTHER` links), `links_unofficial.json` (third-party),
-  `links_override.json` (corrections and deletions, matched by `contentId`)
+  `links_override.json` (corrections and deletions, matched by `contentId`).
+  Edited by hand: `links_notes.json` (tags such as `dod-wide`, search terms,
+  which sites need no CAC, merged duplicates), `links_proposed.json` (links only
+  the beta lists) and `watchlist.json` (searches that must find their link)
+- `src/mcp_servers.json` — the MCP server directory at `/mcp-servers`
+- `AFLINK_BETA=1` builds the beta (`npm run beta:build`, into `_beta/`); see
+  "The beta" in `search_worker/README.md`
 - `search_worker/` — the Cloudflare Worker behind address-bar autocomplete,
   and the public read-only MCP server at `/mcp` (`src/mcp.js`); `server.json`
   is its MCP Registry entry, published by hand with `mcp_publish.yml`
@@ -32,6 +46,10 @@ Every pull request body carries one line naming the principles it follows, such 
 - `scripts/check-domains.js`, `scripts/check-pages.js` — weekly: domains that no
   longer exist (mutes, then retires their links) and pages that answer 404 or
   410 outside .mil (opens an issue, changes nothing)
+- `scripts/check-summaries.js` — monthly: summaries nobody has looked at in a
+  year (opens an issue)
+- `scripts/change-log.js` — `/changes` and its feed, from the git history of
+  `src/links/`
 - `scripts/link-request.js` — applies a link request, or previews it: the
   preview `link_screen.yml` posts carries a digest, and `link_request.yml`
   applies only a request whose digest was posted before the issue was closed
@@ -39,7 +57,7 @@ Every pull request body carries one line naming the principles it follows, such 
   `cell()` before it goes in a comment, issue or pull request
 - `test/` — `npm test` (node's test runner, no dependencies);
   `test-browser/` — `npm run test:browser` (Playwright, Chromium and
-  Firefox): `getlinks.js` against a mock portal, and layout, accessibility
+  Firefox; `BROWSERS=webkit` for Safari): `getlinks.js` against a mock portal, and layout, accessibility
   and behavior checks on the built `_site/` (not screenshots)
 - `test-live/` — `npm run test:live`: search, suggestions, each page
   with its Analytics tag, and the MCP server on the live site, behind
@@ -110,6 +128,7 @@ A new one needs a line here with its reason.
 | Exception | Principle | Why it stays | Limits |
 | --- | --- | --- | --- |
 | `GITHUB_DISPATCH_TOKEN` in the search worker | ZT4 | GitHub gives a Cloudflare Worker no short-lived sign-in | This repository, Actions only, expires yearly |
+| `TURNSTILE_SECRET` in the beta worker | ZT4 | Turnstile offers only a stored key | Checks a visitor's token; can change nothing here |
 | `MCP_REGISTRY_KEY` | ZT4 | The Registry proves a domain name with a key pair | `mcp-registry-publish` environment, master only |
 | `SAFE_BROWSING_KEY`, `VT_API_KEY`, `PUSHOVER_TOKEN`, `PUSHOVER_KEY` | ZT4 | These services offer only stored keys | Look-ups and alerts; none can change the site |
 | Bots push to master without a pull request or required checks | C6, C7 | A personal repository cannot exempt the Actions bot from required checks | Link requests are tested before the commit; the deploy tests everything before it publishes |

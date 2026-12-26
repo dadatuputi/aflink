@@ -9,8 +9,11 @@
   var linkList = $('#link-list');
   var unofficialSection = $('#unofficial');
   var heading = $('#list-heading');
-  var headingText = heading.textContent;
-  var noResults = $('#list p.alert-dark');
+  var headingAll = heading.textContent;
+  var headingText = headingAll;
+  var noResults = $('#no-results');
+  var yourLinks = $('#your-links');
+  var views = $('#views');
   var spelling = $('#spelling');
   var exitDialog = $('#exit-modal');
   var detailDialog = $('#detail-modal');
@@ -21,10 +24,12 @@
     var params = '';
     if (query) {
       searchParams.set('q', query);
+      searchParams.delete('view');
       params = '?' + searchParams.toString();
     } else {
       searchParams.delete('q');
     }
+    if (view !== 'all') params += (params ? '&' : '?') + 'view=' + view;
     var url = window.location.origin + window.location.pathname + params;
     window.history.replaceState({ path: url }, '', url);
   }
@@ -77,13 +82,65 @@
       url: link.getAttribute('href'),
       summaryText: summary ? summary.textContent : '',
       description: more ? more.dataset.description || '' : '',
+      id: link.dataset.contentId,
+      terms: el.dataset.terms || '',
+      tags: (el.dataset.tags || '').split(' '),
+      open: el.dataset.access === 'open',
+      government: el.dataset.access === 'government',
+      isNew: el.hasAttribute('data-new'),
       milOnly: !!$('.mil-only', el)
     };
   });
 
+  // The buttons above the list: a view shows some rows and searches only those.
+  // An address-bar suggestion always searches every row, as the worker does.
+  var view = autocompleted ? 'all' : searchParams.get('view');
+  if (!$('[data-view="' + (view || '').replace(/[^a-z-]/g, '') + '"]', views)) view = 'all';
+  function countIn(name) {
+    return rows.filter(function (row) { return inView(row, name); }).length;
+  }
+  function inView(row, name) {
+    name = name || view;
+    return name === 'all' || (name === 'open' ? row.open && !row.milOnly : name === 'new' ? row.isNew : row.tags.indexOf(name) > -1);
+  }
+  var viewNote = $('#view-note');
+  var VIEW_NAMES = { 'dod-wide': 'DoD-wide', 'guard-reserve': 'Guard and Reserve', civilian: 'Civilian', 'space-force': 'Space Force', open: 'No-CAC', 'new': 'New' };
+  function markView() {
+    viewNote.hidden = view === 'all';
+    if (view !== 'all') $('#view-note-text').textContent = 'Only the ' + countIn(view) + ' ' + VIEW_NAMES[view] + ' links are shown and searched.';
+    headingText = view === 'all' ? headingAll : VIEW_NAMES[view] + ' Links';
+    $$('[data-view]', views).forEach(function (button) {
+      var on = button.dataset.view === view;
+      button.classList.toggle('active', on);
+      button.setAttribute('aria-pressed', on);
+    });
+  }
+  function setView(chosen) {
+    view = chosen;
+    markView();
+    search();
+  }
+  $$('[data-view]', views).forEach(function (button) {
+    var count = document.createElement('span');
+    count.className = 'view-count';
+    count.textContent = ' ' + countIn(button.dataset.view);
+    button.append(count);
+    button.addEventListener('click', function () { setView(button.dataset.view); });
+  });
+  var viewAll = $('#view-all');
+  viewAll.addEventListener('click', function () { setView('all'); });
+  markView();
+  views.hidden = false;
+
+  // Tells pins.js and feedback.js what happened on the page
+  function announce(name, detail) {
+    document.dispatchEvent(new CustomEvent('aflink:' + name, { detail: detail }));
+  }
+
   // Anonymous event, so the analytics page can rank resources; gtag delivers
   // via sendBeacon so navigation isn't delayed
   function reportClick(row, url) {
+    announce('follow', { row: row, position: Array.from(results.children).indexOf(row.el) + 1 });
     if (typeof gtag === 'function') {
       gtag('event', 'link_click', { link_title: row.title, link_url: url, link_category: row.category });
     }
@@ -126,6 +183,7 @@
       // display is truncated with an ellipsis.
       var again = $('.link a', exitDialog);
       again.href = again.title = again.textContent = row.link.href;
+      $('.mil-note', exitDialog).hidden = !row.milOnly;
       openDialog(exitDialog);
     });
   });
@@ -149,6 +207,11 @@
       $('.open-link', detailDialog).href = $('.open-link', detailDialog).title = row.url;
       $('.edit-link', detailDialog).href = $('.override-edit', row.el).href;
       $('.delete-link', detailDialog).href = $('.override-delete', row.el).href;
+      var access = row.milOnly ? '' : row.open ? 'Opens without a CAC, as far as we know. It may still ask for a username.'
+        : row.government ? 'Expect to sign in with a CAC or another government login.' : '';
+      $('.access-note', detailDialog).textContent = access;
+      $('.access-note', detailDialog).hidden = !access;
+      announce('details', { row: row, dialog: detailDialog });
       openDialog(detailDialog);
     });
   });
@@ -222,13 +285,18 @@
   function show(strong, weak, searching) {
     var found = strong.length > 0;
     heading.textContent = found ? 'Search results' : headingText;
+    yourLinks.classList.toggle('searching', searching);
     results.hidden = !found;
     linkList.hidden = searching;
     if (unofficialSection) unofficialSection.hidden = searching;
     noResults.hidden = !searching || found;
     rows.forEach(function (row) {
-      row.el.hidden = false;
+      row.el.hidden = !searching && !inView(row);
       if (!searching) row.home.append(row.el);
+    });
+    // A category with nothing to show goes with its heading
+    if (!searching) $$('#link-list > .list-group, #unofficial').forEach(function (group) {
+      group.hidden = !$('.link-container:not([hidden])', group);
     });
     results.replaceChildren();
     strong.forEach(function (row) { results.append(row.el); });
@@ -239,17 +307,22 @@
     });
   }
 
-  // The rows that match, best first; each row shows what matched
-  function match(words) {
+  // The rows in this view (or everywhere) that match, best first; each row
+  // shows what matched
+  function match(words, everywhere) {
     var hits = [];
     rows.forEach(function (row) {
+      if (!everywhere && !inView(row)) return;
       row.prepared = row.prepared || AflinkSearch.prepareLink({
         title: row.title,
         url: row.url,
         category: row.category,
         summary: row.summaryText,
         description: row.description,
-        milOnly: row.milOnly
+        terms: row.terms,
+        milOnly: row.milOnly,
+        popular: Number(row.el.dataset.popular) || 0,
+        unofficial: row.category === AflinkSearch.UNOFFICIAL_CATEGORY
       });
       var result = AflinkSearch.matchPrepared(row.prepared, words);
       decorate(row, result, words);
@@ -260,8 +333,9 @@
     return hits;
   }
 
-  // The query in the spelling the links use, for one that finds nothing
-  var fixSpelling = null;
+  // The query in the spelling the links use, for one that finds nothing; one
+  // for each view
+  var spellers = {};
 
   // Filter links on the search box's text; returns the matches to its own words,
   // best first
@@ -271,8 +345,11 @@
     var words = parseQuery(searchBox.value.toLowerCase());
     var hits = match(words);
     var fixed = null;
-    if (words.length && !hits.length) {
-      fixSpelling = fixSpelling || AflinkSearch.speller(rows.map(function (row) { return row.prepared; }));
+    // Rows that match but are not in this view
+    var others = view !== 'all' && words.length ? match(words, true).length - hits.length : 0;
+    viewAll.textContent = others ? 'Show ' + others + (hits.length ? ' more' : '') + ' in all links' : 'Show all links';
+    if (words.length && !hits.length && !others) {
+      var fixSpelling = spellers[view] = spellers[view] || AflinkSearch.speller(rows.filter(function (row) { return inView(row); }).map(function (row) { return row.prepared; }));
       fixed = fixSpelling(query);
       if (fixed) {
         words = parseQuery(fixed);
@@ -298,6 +375,11 @@
     $('#search-status').textContent = !words.length ? '' : !hits.length ? 'No results for ' + query
       : (fixed ? 'No results for ' + query + '. Showing ' + fixed + ': ' : '') + (strong.length === 1 ? '1 result' : strong.length + ' results');
     updateSearchParams(searchBox.value);
+    var suggest = $('#suggest-missing');
+    var suggestURL = new URL(suggest.href);
+    suggestURL.searchParams.set('title', query);
+    suggest.href = suggestURL;
+    announce('search', { query: query, count: fixed ? 0 : hits.length + others });
     // A guess is only shown: Enter or a suggestion must not follow it
     return words.length && !fixed ? hits.map(getRow) : [];
   }
@@ -312,6 +394,8 @@
     var top = search()[0];
     if (top) top.link.click();
   });
+
+  announce('ready', { rows: rows });
 
   // Update search field based on parameters on pageload
   if (searchParams.has('q')) {
@@ -329,5 +413,7 @@
       });
       (exact || hits[0]).link.click();
     }
+  } else if (view !== 'all') {
+    search();
   }
 })();

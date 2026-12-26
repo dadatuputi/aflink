@@ -1,0 +1,63 @@
+doctype html
+html.bg-spice-brown(lang='en')
+
+  - var pageTitle = 'Suggest a Link - USAF Links'
+  if design
+    include designs/head.pug
+  else
+    include includes/head.pug
+
+  +navigation
+
+  main
+    section.bg-sage
+      .container.page-text.narrow
+        h1.h2.text-center Suggest a link
+        p#no-account.text-center No account needed. A person checks every suggestion before anything changes on the list.
+        noscript
+          style #suggest-form, #no-account { display: none }
+          p.alert.bg-cannes-blue
+            | This form needs JavaScript. 
+            a(href='https://github.com/dadatuputi/aflink/issues/new/choose') Suggest it on GitHub instead
+            | , which needs an account.
+        form#suggest-form(novalidate)
+          .mb-3
+            label.form-label(for='kind') What would you like to do?
+            select#kind.form-control(name='kind')
+              option(value='add') Add a link
+              option.for-listed(value='correct' hidden) Fix a link
+              option.for-listed(value='remove' hidden) Remove a link
+          p#current(hidden)
+            | Link: 
+            strong
+          .mb-3.field(data-kinds='add correct')
+            label.form-label(for='title') Name
+            input#title.form-control(name='title' maxlength='120' autocomplete='off')
+          .mb-3.field(data-kinds='add correct')
+            label.form-label(for='url') Address
+            input#url.form-control(name='url' type='url' inputmode='url' maxlength='500' placeholder='https://' autocomplete='off')
+          fieldset.mb-3.field(data-kinds='add correct')
+            legend.form-label Who is it for? (optional)
+            each label, tag in { 'dod-wide': 'Everyone in the DoD, not just the Air Force', 'guard-reserve': 'Guard and Reserve', 'civilian': 'Civilians', 'space-force': 'Space Force' }
+              .form-check
+                input.form-check-input(type='checkbox' name='tags' value=tag id=`tag-${tag}`)
+                label.form-check-label(for=`tag-${tag}`)= label
+          .mb-3
+            label.form-label(for='note') What it’s for, or what’s wrong (optional)
+            textarea#note.form-control(name='note' rows='3' maxlength='500' aria-describedby='note-help')
+            #note-help.form-text Leave out names, phone numbers, email addresses and anything sensitive.
+          #turnstile.mb-3
+          button.btn.btn-request(type='submit') Send
+        p#suggest-status.mt-3(role='status')
+        p.small.text-muted.mt-4
+          | We keep what you type here and nothing about you.
+
+  if design
+    include designs/foot.pug
+  else
+    include includes/foot.pug
+  script(data-ours=ours).
+    var turnstileKey = !{JSON.stringify(turnstileKey)};
+  script(data-ours=ours)
+    include includes/js/suggest.js
+  script(data-cfasync='false' async src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=showTurnstile')

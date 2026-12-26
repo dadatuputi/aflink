@@ -1,0 +1,277 @@
+{
+  "comment": "Links suggested by the December 2026 survey of missing sites. Only a beta build lists them; each one joins the real list through a link request. unconfirmed: nobody has opened the address yet.",
+  "OTHER": [
+    {
+      "title": "Base Maps",
+      "link": "https://maps.af.mil/",
+      "contentId": "proposed-maps",
+      "summary": "Find a building by its number on any base map",
+      "unconfirmed": true,
+      "milOnly": true,
+      "terms": [
+        "building number",
+        "map",
+        "directions"
+      ],
+      "tags": []
+    },
+    {
+      "title": "myAuth",
+      "link": "https://myauth-companion.dmdc.osd.mil/",
+      "contentId": "proposed-myauth",
+      "summary": "The DoD sign-in account for milConnect, MHS GENESIS and other sites, with or without a CAC",
+      "terms": [
+        "ds logon",
+        "dslogon",
+        "login account"
+      ],
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    {
+      "title": "DoD Certificates (InstallRoot)",
+      "link": "https://www.cyber.mil/pki-pke/end-users/getting-started/",
+      "contentId": "proposed-pki",
+      "summary": "DoD root certificates and setup steps for using your CAC on Windows, Mac and Linux",
+      "terms": [
+        "installroot",
+        "certificate error",
+        "not secure",
+        "cac reader",
+        "root certificates"
+      ],
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    {
+      "title": "Cyber Awareness Challenge",
+      "link": "https://public.cyber.mil/training/cyber-awareness-challenge/",
+      "contentId": "proposed-cyber-awareness",
+      "summary": "The annual DoD cyber awareness training; now asks for a government sign-in",
+      "unconfirmed": true,
+      "terms": [
+        "cbt",
+        "annual training",
+        "cyber training"
+      ],
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    {
+      "title": "Air Reserve Personnel Center (ARPC)",
+      "link": "https://www.arpc.afrc.af.mil/",
+      "contentId": "proposed-arpc",
+      "summary": "Personnel services for the Guard and Reserve: retirement, points and boards",
+      "unconfirmed": true,
+      "terms": [
+        "points",
+        "reserve retirement",
+        "20 year letter",
+        "retirement points",
+        "point credit summary",
+        "pcars"
+      ],
+      "tags": [
+        "guard-reserve"
+      ]
+    },
+    {
+      "title": "HQ RIO (IMA support)",
+      "link": "https://www.hqrio.afrc.af.mil/",
+      "contentId": "proposed-hqrio",
+      "summary": "Readiness and Integration Organization: orders, pay and guides for individual reservists",
+      "unconfirmed": true,
+      "terms": [
+        "ima",
+        "individual reservist",
+        "irr",
+        "detachment"
+      ],
+      "tags": [
+        "guard-reserve"
+      ]
+    },
+    {
+      "title": "VA.gov",
+      "link": "https://www.va.gov/",
+      "contentId": "proposed-va",
+      "summary": "VA claims, health care, GI Bill comparison and disability benefits",
+      "terms": [
+        "disability",
+        "veterans affairs",
+        "gi bill",
+        "claim",
+        "home loan"
+      ],
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    {
+      "title": "DoD SkillBridge",
+      "link": "https://www.skillbridge.mil/",
+      "contentId": "proposed-skillbridge",
+      "summary": "Find civilian job training and internships for your last 180 days of service",
+      "terms": [
+        "internship",
+        "separation",
+        "transition",
+        "getting out"
+      ],
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    {
+      "title": "Space-A Travel (AMC)",
+      "link": "https://www.amc.af.mil/AMC-Travel-Site/",
+      "contentId": "proposed-space-a",
+      "summary": "Space-available flights: terminals, eligibility and sign-up",
+      "unconfirmed": true,
+      "terms": [
+        "hop",
+        "space available",
+        "passenger terminal",
+        "flights"
+      ],
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    {
+      "title": "Air Force Lodging",
+      "link": "https://af.dodlodging.net/",
+      "contentId": "proposed-lodging",
+      "summary": "Book a room in Air Force lodging on base",
+      "unconfirmed": true,
+      "terms": [
+        "hotel",
+        "inn",
+        "tlf",
+        "billeting",
+        "room",
+        "lodging"
+      ],
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    {
+      "title": "MilitaryChildCare.com",
+      "link": "https://militarychildcare.com/",
+      "contentId": "proposed-childcare",
+      "summary": "Request military child care and manage your place on the waitlist",
+      "terms": [
+        "cdc",
+        "daycare",
+        "babysitter",
+        "child development center",
+        "mcc"
+      ],
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    {
+      "title": "USAJOBS",
+      "link": "https://www.usajobs.gov/",
+      "contentId": "proposed-usajobs",
+      "summary": "Search and apply for federal civilian jobs",
+      "terms": [
+        "job",
+        "federal job",
+        "resume"
+      ],
+      "tags": [
+        "civilian",
+        "dod-wide"
+      ]
+    },
+    {
+      "title": "DTIC",
+      "link": "https://discover.dtic.mil/",
+      "contentId": "proposed-dtic",
+      "summary": "Defense Technical Information Center: DoD technical reports and research",
+      "terms": [
+        "research",
+        "technical report",
+        "papers"
+      ],
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    {
+      "title": "Airmark",
+      "link": "https://airmark.omni.af.mil/",
+      "contentId": "proposed-airmark",
+      "summary": "Write memos and other Air Force paperwork in the right format",
+      "unconfirmed": true,
+      "terms": [
+        "memo",
+        "memorandum",
+        "mfr",
+        "tongue and quill"
+      ],
+      "tags": []
+    },
+    {
+      "title": "Air Force Aid Society",
+      "link": "https://afas.org/",
+      "contentId": "proposed-afas",
+      "summary": "Emergency financial help, grants and loans for Airmen, Guardians and families",
+      "unconfirmed": true,
+      "terms": [
+        "emergency loan",
+        "falcon loan",
+        "money help",
+        "scholarship"
+      ],
+      "tags": []
+    },
+    {
+      "title": "American Forces Travel",
+      "link": "https://www.americanforcestravel.com/",
+      "contentId": "proposed-aft",
+      "summary": "The DoD leisure travel site: military rates on hotels, flights, cars and cruises",
+      "terms": [
+        "travel deals",
+        "vacation",
+        "hotel",
+        "rental car"
+      ],
+      "tags": [
+        "dod-wide"
+      ]
+    }
+  ],
+  "UNOFFICIAL": [
+    {
+      "title": "AFI Explorer",
+      "link": "https://afiexplorer.com/",
+      "contentId": "proposed-afi-explorer",
+      "summary": "Search and read Air Force publications in a browser or phone app",
+      "terms": [
+        "afi",
+        "dafi",
+        "regulations",
+        "instructions"
+      ]
+    },
+    {
+      "title": "StepBrief",
+      "link": "https://stepbrief.net/",
+      "contentId": "proposed-stepbrief",
+      "summary": "Briefing tool for flying units",
+      "unconfirmed": true,
+      "terms": [
+        "flying",
+        "step brief",
+        "crew brief"
+      ]
+    }
+  ]
+}

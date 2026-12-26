@@ -1,0 +1,176 @@
+// What visitors send from the site: link suggestions, broken-link reports and
+// search signals. A person acts on them; nothing here changes the site.
+//
+//   POST /feedback/suggest   a link to add, correct or remove; needs Turnstile;
+//                            kept in the D1 database until handled
+//   POST /feedback/report    a listed link that does not open (the earlier look)
+//   POST /feedback/signals   one summary of how a visit's searching went
+//   POST /feedback/vote, GET /feedback/votes   see votes.js
+//
+// Reports and signals go to Workers Analytics Engine, which deletes them after
+// three months. No address, user agent or visitor id is stored.
+import '../../src/includes/js/scrub.js'
+import { hasContactInfo, hasEmail } from './contact-info.js'
+import { vote, votes } from './votes.js'
+
+const scrub = globalThis.aflinkScrub
+
+export const LIMITS = { body: 8 * 1024, title: 120, url: 500, note: 500, searches: 10, categories: 10 }
+export const TAGS = ['dod-wide', 'guard-reserve', 'civilian', 'space-force']
+const KINDS = ['add', 'correct', 'remove']
+const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
+
+// Six digits with no letter between them may be an ID, phone number or birth
+// date. A publication's number, such as 36-2903, may stay.
+const PUBLICATION = /(?<!\p{Nd}[^\p{L}\p{Nd},;]*)\d{2}-\d{3,4}(?![^\p{L}\p{Nd},;]*\p{Nd})/gu
+const isPersonal = text => {
+  text = text.normalize('NFKC')
+  return hasContactInfo(text) || text.includes('@') || /\p{Nd}(?:[^\p{L}\p{Nd}]*\p{Nd}){5}/u.test(text.replace(PUBLICATION, 'x'))
+}
+// Addresses hold long numbers of their own, so only these two shapes count
+const isPersonalAddress = url => {
+  let text = url.href
+  try { text = decodeURIComponent(text) } catch { /* not encoded text */ }
+  return hasEmail(text) || /(?<!\d)\d{3}-\d{2}-\d{4}(?!\d)/.test(text)
+}
+
+const address = url => url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '').toLowerCase()
+
+class Refused extends Error {
+  constructor (status, message) { super(message); this.status = status }
+}
+
+export function createFeedback (links) {
+  const byId = new Map(links.map(l => [l.contentId, l]))
+  const byAddress = new Map(links.map(l => [address(l.link), l]))
+  const actions = {
+    suggest: (body, env, request) => suggest(body, env, request, { byId, byAddress }),
+    report: (body, env, request) => report(body, env, request, byId),
+    signals: (body, env, request) => signals(body, env, request, byId),
+    vote: async (body, env, request) => {
+      await slowDown(env.VOTE_LIMIT, request)
+      const cast = await vote(body, env, { Refused, human, links: byId })
+      counted = null
+      return cast
+    },
+  }
+  // The counts are the same for everyone, so one reading serves a minute
+  let counted = null
+
+  return async function handleFeedback (request, env, action) {
+    const origin = request.headers.get('origin')
+    const site = env.SITE_ORIGIN || new URL(request.url).origin
+    const cors = origin === site ? { 'access-control-allow-origin': site, 'access-control-allow-headers': 'content-type', vary: 'origin' } : {}
+    const answer = (status, body) => Response.json(body, { status, headers: { ...cors, 'cache-control': 'no-store' } })
+
+    if (action === 'votes' && request.method === 'GET') {
+      if (!env.DB) return answer(503, { ok: false, error: 'Not available here' })
+      if (!counted || Date.now() - counted.at > 60_000) counted = { at: Date.now(), all: await votes(env, byId) }
+      return Response.json({ ok: true, ...counted.all }, { headers: { 'cache-control': 'public, max-age=60' } })
+    }
+    if (!Object.hasOwn(actions, action)) return answer(404, { ok: false, error: 'Not found' })
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
+    if (request.method !== 'POST') return answer(405, { ok: false, error: 'POST only' })
+    if (origin !== site) return answer(403, { ok: false, error: 'Accepted from the site only' })
+    if (!env.DB || !env.SIGNALS) return answer(503, { ok: false, error: 'Not available here' })
+    try {
+      const text = await request.text()
+      if (text.length > LIMITS.body) throw new Refused(413, 'Too long')
+      let body
+      try { body = JSON.parse(text) } catch { throw new Refused(400, 'Body must be JSON') }
+      if (!body || typeof body !== 'object') throw new Refused(400, 'Body must be a JSON object')
+      return answer(200, { ok: true, ...await actions[action](body, env, request) })
+    } catch (e) {
+      if (e instanceof Refused) return answer(e.status, { ok: false, error: e.message })
+      throw e
+    }
+  }
+}
+
+const visitor = request => request.headers.get('cf-connecting-ip') || 'unknown'
+
+async function slowDown (limiter, request) {
+  if (limiter && !(await limiter.limit({ key: visitor(request) })).success) throw new Refused(429, 'Too many at once. Try again in a minute.')
+}
+
+const line = (value, name, max) => {
+  const text = typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : ''
+  if (text.length > max) throw new Refused(400, `${name} is longer than ${max} characters.`)
+  return text
+}
+
+function webAddress (value) {
+  const text = line(value, 'The address', LIMITS.url)
+  let url
+  try { url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : `https://${text}`) } catch { throw new Refused(400, 'That address is not a web address.') }
+  if (!/^https?:$/.test(url.protocol) || !url.hostname.includes('.') || url.username || url.password) throw new Refused(400, 'That address is not a web address.')
+  return url
+}
+
+async function suggest (body, env, request, { byId, byAddress }) {
+  await slowDown(env.SUGGEST_LIMIT, request)
+  const kind = KINDS.includes(body.kind) ? body.kind : 'add'
+  const title = line(body.title, 'The name', LIMITS.title)
+  const note = line(body.note, 'The note', LIMITS.note)
+  const tags = Array.isArray(body.tags) ? TAGS.filter(t => body.tags.includes(t)) : []
+  const match = kind === 'add' ? null : byId.get(body.match)
+  if (kind !== 'add' && !match) throw new Refused(400, 'That link is not on the list any more.')
+  if (kind === 'add' && !title) throw new Refused(400, 'Give the link a name.')
+  const url = kind === 'add' || body.url ? webAddress(body.url) : null
+  if (kind === 'correct' && !title && !url && !note && !tags.length) throw new Refused(400, 'Say what should change.')
+  if ([title, note].some(isPersonal)) throw new Refused(400, 'Leave out names, email addresses, and phone, ID or date numbers.')
+  if (url && isPersonalAddress(url)) throw new Refused(400, 'That address holds an email address or ID number. Remove that part.')
+
+  const listed = kind === 'add' && byAddress.get(address(url.href))
+  if (listed) return { listed: listed.title, message: `Already listed as “${listed.title}”.` }
+
+  await human(body.token, env)
+
+  const waiting = await env.DB.prepare("SELECT id FROM suggestions WHERE status = 'new' AND kind = ?1 AND address = ?2 AND content_id IS ?3")
+    .bind(kind, url ? address(url.href) : '', match?.contentId ?? null).first()
+  if (waiting && kind !== 'correct') return { message: 'Someone already sent this one. It is waiting for review.' }
+
+  // .mil and .gov go to the normal queue; anything else gets a closer look
+  const closer = !!url && !/\.(mil|gov)$/i.test(url.hostname)
+  await env.DB.prepare('INSERT INTO suggestions (day, kind, content_id, title, url, address, note, tags, closer_look) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)')
+    .bind(new Date().toISOString().slice(0, 10), kind, match?.contentId ?? null, title, url?.href ?? '', url ? address(url.href) : '', note, tags.join(','), closer ? 1 : 0).run()
+  return { message: 'Thank you. A person reviews every suggestion before it reaches the list.' }
+}
+
+async function human (token, env) {
+  if (!env.TURNSTILE_SECRET) throw new Refused(503, 'Not available here')
+  if (typeof token !== 'string' || !token) throw new Refused(400, 'The spam check did not finish. Try again.')
+  const form = new FormData()
+  form.set('secret', env.TURNSTILE_SECRET)
+  form.set('response', token)
+  const res = await fetch(SITEVERIFY, { method: 'POST', body: form })
+  if (!res.ok) throw new Refused(502, 'The spam check is not answering. Try again in a minute.')
+  if (!(await res.json()).success) throw new Refused(400, 'The spam check did not pass. Reload the page and try again.')
+}
+
+async function report (body, env, request, byId) {
+  await slowDown(env.REPORT_LIMIT, request)
+  if (!byId.has(body.match)) throw new Refused(400, 'That link is not on the list any more.')
+  record(env, 'report', [body.match])
+  return {}
+}
+
+const whole = (value, max) => Number.isFinite(value) ? Math.max(0, Math.min(max, Math.round(value))) : 0
+
+// blob1 is the kind; README.md lists the other columns. Analytics Engine thins
+// out rows that share an index, even within one request, so each has its own.
+const record = (env, kind, blobs, doubles = []) => env.SIGNALS.writeDataPoint({ indexes: [crypto.randomUUID()], blobs: [kind, ...blobs], doubles })
+
+async function signals (body, env, request, byId) {
+  await slowDown(env.SIGNAL_LIMIT, request)
+  const searches = (Array.isArray(body.searches) ? body.searches : []).slice(0, LIMITS.searches)
+    .map(s => ({ q: scrub(s?.q), n: whole(s?.n, 1000) }))
+  const categories = (Array.isArray(body.categories) ? body.categories : []).slice(0, LIMITS.categories)
+    .filter(c => typeof c === 'string').map(c => scrub(c)).filter(Boolean)
+  const clicked = body.clicked === true
+  // All in one row: Analytics Engine can sample rows, and a search says little
+  // without the others in its visit
+  record(env, 'visit', [categories.join(' · '), JSON.stringify(searches), clicked && byId.has(body.link) ? body.link : ''],
+    [whole(body.count, 1000), clicked ? 1 : 0, clicked ? whole(body.position, 1000) : 0, clicked ? whole(body.seconds, 3600) : 0, whole(body.scrolled, 100), searches.filter(s => s.n === 0).length])
+  return {}
+}

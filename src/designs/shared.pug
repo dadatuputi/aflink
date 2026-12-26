@@ -1,0 +1,233 @@
+//- Pieces of the redesigned homepage. A link's facts are in its details
+//- (+details), which home.js reads; every other list only points at them.
+
+//- Only the exceptions carry a sign; most links need a CAC
+mixin access(link)
+  if !link.official
+    span.access.is-unofficial Unofficial
+  else if link.access === 'mil' || link.access === 'open'
+    span.sign(class=`is-${link.access}` role='img' aria-label=ACCESS[link.access].sign data-tip=ACCESS[link.access].sign)
+
+//- A link by its short name, for the lists under the search box
+mixin short(link)
+  li(data-id=link.id)
+    a(href=link.url)= link.short
+    +access(link)
+
+mixin more(link)
+  button.more(type='button' popovertarget=`d-${link.id}` aria-label=`Details, ${link.title}`) Details
+
+mixin name(link)
+  if link.head
+    b= link.head
+    | #{' '}#{link.rest}
+  else
+    = link.rest
+
+//- One link, in any list but the search results
+mixin row(link)
+  li.r(data-id=link.id data-in=link.views.join(' ') class={ dead: link.dead })
+    a(href=link.url)
+      +name(link)
+      if link.where
+        |  
+        i.host= link.where
+    block
+    +access(link)
+    +more(link)
+
+mixin group(group, heading = 'h2')
+  section.group(id=group.id aria-labelledby=`h-${group.id}`)
+    header
+      #{heading}(id=`h-${group.id}`)
+        = group.name
+        |  
+        span.n= group.links.length
+      block
+    ul.links
+      each link in group.links
+        +row(link)
+
+//- Opens without JavaScript; home.js adds Save, Copy and Report broken
+mixin details(link)
+  aside.details(popover id=`d-${link.id}` aria-labelledby=`t-${link.id}` data-category=link.category data-group=link.group data-terms=link.terms data-in=link.views.join(' ') data-access=link.access data-popular=link.popular data-official=String(link.official) data-dropped=link.dropped data-summary=link.summary data-short=link.short data-where=link.where)
+    h2(id=`t-${link.id}`)= link.title
+    a.url(href=link.url)= link.url
+    .acts
+      a.btn.btn-primary.open(href=link.url) Open
+    p.about= link.description
+    dl
+      dt Access
+      dd= link.access ? ACCESS[link.access].long : 'Not known.'
+      dt Listed in
+      dd= link.group
+      if link.views.some(v => VIEWS.slice(0, 4).some(x => x.id === v))
+        dt For
+        dd= VIEWS.slice(0, 4).filter(v => link.views.includes(v.id)).map(v => v.name).join(', ')
+      if !link.official
+        dt Source
+        dd Third party. Not a DoD site, and not endorsed.
+      if link.access === 'mil'
+        dt At home
+        dd: a(href='/access/') Can’t open a site?
+      if link.note
+        dt Status
+        dd= link.note
+      else if link.unconfirmed
+        dt Status
+        dd Nobody has checked this address yet.
+    p.fix
+      a(href=link.correction) Fix this link
+      a(href=link.deletion) Ask to remove it
+      button.close(type='button' popovertarget=`d-${link.id}` popovertargetaction='hide') Close
+
+mixin key
+  p.key
+    span
+      span.sign.is-mil(aria-hidden='true')
+      |  government network only
+    span
+      span.sign.is-open(aria-hidden='true')
+      |  no CAC needed
+    if beta
+      span
+        span.sign.is-reported(aria-hidden='true')
+        |  reported not working
+
+//- Shown when scripts run, with the cursor in it before the rest of the page
+//- arrives; home.js searches for whatever was typed by then
+mixin search
+  form.search(role='search')
+    button#scope.chip(type='button' hidden)
+    input#q(type='search' aria-label=`Search ${home.links.length} Air Force and DoD sites` placeholder=`Search ${home.links.length} Air Force and DoD sites` autocomplete='off' autocapitalize='off' spellcheck='false' enterkeyhint='go')
+  script(data-ours=ours).
+    if (matchMedia('(pointer: fine)').matches && !location.hash) document.getElementById('q').focus({ preventScroll: true })
+
+//- The boxes work without JavaScript, through the :has() rules below
+mixin views
+  form#views.views
+    .set(role='group' aria-label='Show only')
+      p#found
+      each view in home.views
+        label.view.chip
+          input.visually-hidden(type='checkbox' name='view' value=view.id id=`v-${view.id}` autocomplete='off')
+          |  #{view.name} 
+          span.n= view.count
+
+mixin view-rules
+  style.
+    !{home.views.map(v => `:root:has(#v-${v.id}:checked) :is(li[data-in]:not([data-in~="${v.id}"]), .group:not(:has(li[data-in~="${v.id}"])), .part:not(:has(li[data-in~="${v.id}"])), .task:not(:has(li[data-in~="${v.id}"])))`).join(',')} { display: none }
+
+mixin view-note
+  .view-note
+    p
+      span#view-note Only some links are shown.
+      |  
+      button.btn.btn-link(type='reset' form='views') Show all
+
+mixin results
+  p#said.visually-hidden(role='status')
+  section#results(hidden aria-labelledby='h-results')
+    h2#h-results.visually-hidden Links
+    .found
+      ul#task-hits.chips(hidden)
+    ul#hits.hits
+    +key
+    #nothing(hidden)
+      button#wider.btn.btn-outline-secondary(type='button') Search all links
+      a#suggest-missing.btn.btn-outline-secondary(href=(beta ? '/suggest/' : 'https://github.com/dadatuputi/aflink/issues/new?template=01_link_add.yaml')) Suggest a link
+      button#every.btn.btn-outline-secondary(type='button') Clear the search
+      a.btn.btn-link(href='/access/') Can’t open a site?
+
+mixin yours
+  #shared-pins.shared-pins(hidden)
+    p
+    button.btn.btn-primary(type='button') Save them here
+    button.btn.btn-outline-secondary(type='button') No thanks
+  #yours(hidden)
+    section#pinned(aria-labelledby='h-saved')
+      header
+        h2#h-saved Saved
+        button.btn.btn-link#copy-pins(type='button' title='Copy a link to my saved links' aria-label='Copy a link to my saved links')
+          +icon('copy')
+        a.btn.btn-link(href='#saved' data-task='saved') Edit
+      ul
+    section#recent(aria-labelledby='h-recent')
+      header
+        h2#h-recent Recent
+        button.btn.btn-link#clear-recent(type='button') Clear
+      ul
+
+mixin about
+  section#about.about
+    h2 About
+    p
+      | aflink mirrors the links on the AF Portal’s Applications A-Z and quick link pages, plus links people sent in, so
+      | you can find them from anywhere. The Air Force and the DoD don’t run or endorse it. Opening a link takes you to that
+      | site, which may ask for a CAC or a password. This one never does.
+    p
+      | The two signs, for a government network only and for no CAC needed, are what the portal or a visitor told us; we
+      | don’t test them. A link without a sign needs a CAC, or nobody has told us. 
+      a(href='/access/') Can’t open a site?
+    p
+      | Your saved and recent links stay in this browser. 
+      span(title=sync_tooltip) The portal’s links last changed #{sync_display}.
+    if beta
+      p
+        | To find out which links are missing or hard to find, this beta records how a visit’s searching went: up to 40
+        | characters of each search, the number of results, the link you opened, and how far down the list you went. It drops searches with an
+        | @ sign or six digits in a row, but would keep a name, so leave names out. It doesn’t record who you are, and
+        | deletes it all after three months. It records nothing if your browser sends Global Privacy Control. An answer
+        | to “Did it work?” is kept as the link, the answer and the day.
+
+//- Everything after the list: details, the "opening" dialog and the scripts
+mixin home-end
+  each link in home.links
+    +details(link)
+  template#acts
+    button.btn.btn-outline-secondary.pin(type='button') Save
+    button.btn.btn-outline-secondary.copy(type='button') Copy address
+  if beta
+    template#works
+      section.works(aria-labelledby='h-works')
+        h3#h-works Did it work?
+        .votes
+          each label, kind in { home: 'Worked at home', mil: 'Only on .mil', down: 'Site is down', cac: 'CAC refused', moved: 'Page moved' }
+            button.vote(type='button' data-kind=kind aria-pressed='false')
+              span.label= label
+              span.n
+        .human
+        p.said(role='status')
+  template#hit
+    li.hit
+      .what
+        a
+        span.access
+        p.sum
+      span.host
+      kbd.enter Enter
+      button.btn.btn-outline-secondary.pin(type='button') Save
+      button.btn.btn-outline-secondary.more(type='button') Details
+  dialog#leaving(aria-labelledby='leaving-title')
+    h2#leaving-title(tabindex='-1' autofocus)
+      | Opening #[span]
+    a.url(href='')
+    p.mil-note(hidden) Marked .mil only, so it may not open outside a government network.
+    .acts
+      a.btn.btn-outline-secondary(href='/access/') Not opening?
+      button.btn.btn-outline-secondary(type='button') Stay here
+  #toast(popover='manual' role='status')
+    span
+    button.btn.btn-link(type='button' hidden) Undo
+    button.btn.btn-link(type='button' hidden) Dismiss
+  script(data-ours=ours)
+    include ../includes/js/search-match.js
+  if beta
+    script(data-ours=ours)
+      include ../includes/js/scrub.js
+    script(data-ours=ours)
+      include ../includes/js/feedback.js
+    script(data-ours=ours).
+      var turnstileKey = !{JSON.stringify(turnstileKey)};
+    script(data-ours=ours)
+      include human.js

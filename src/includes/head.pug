@@ -17,6 +17,10 @@ head
     //- Traditional favicon for search engines and older browsers
     link(rel='icon' type='image/x-icon' href='/favicon.ico')
 
+    if beta
+      meta(name='robots' content='noindex')
+    link(rel='alternate' type='application/atom+xml' title='What changed on aflink' href='/changes.xml')
+
     //- PWA: installable app manifest and home-screen icon
     link(rel='manifest' href='/manifest.json')
     link(rel='apple-touch-icon' href='/icon-192.png')
@@ -58,12 +62,17 @@ mixin navigation(home)
       a.navbar-brand(href='/')
         img.d-inline-block.align-text-top(height='30' src='/static/usaf.svg' alt='')
         |           USAF Links
+        if beta
+          span.badge.beta-badge Beta
       button.navbar-toggler(type='button' aria-controls='navbarResponsive' aria-expanded='false' aria-label='Toggle navigation')
         span.navbar-toggler-icon
       #navbarResponsive.collapse.navbar-collapse
         .navbar-nav.ms-auto.align-items-lg-center
           a.nav-link(aria-current=(home ? 'page' : false) href='/') Home
           block
+          a.nav-link(href='/access/') Can’t open a site?
+          if beta
+            a.nav-link(href='/suggest/') Suggest a link
           //- Light/dark/auto toggle, rightmost in the bar. Hidden until
           //- theme-toggle.js reveals it; without JavaScript the page is light.
           .theme-toggle#theme-toggle(hidden role='group' aria-label='Theme')

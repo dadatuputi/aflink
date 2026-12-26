@@ -6,6 +6,9 @@ import process from 'process'
 import { RETIRE_DAYS } from './scripts/link-status.js'
 import { readLinkFiles, assembleLinks, publishedLinks } from './scripts/assemble-links.js'
 import { addCsp, OURS } from './scripts/csp.js'
+import { changeLog, groupChanges } from './scripts/change-log.js'
+import { mergeUsage } from './scripts/merge-usage.js'
+import { ACCESS, VIEWS, buildHome } from './scripts/home-view.js'
 
 const environment = process.env.NODE_ENV;
 console.log("Node environment is: " + environment)
@@ -23,6 +26,23 @@ if (environment === 'production') {
         osddShortName: "aflink-dev",
     }
 }
+// A beta build lists the proposed links, takes suggestions, reports and search
+// signals on its own address, and leaves out Google Analytics
+const beta = !!process.env.AFLINK_BETA;
+if (beta) {
+    const baseURL = process.env.BASE_URL || "http://localhost:8787";
+    locals = { baseURL, suggestedURL: `${baseURL}/search/{searchTerms}`, osddShortName: "aflink-beta" }
+}
+// Cloudflare's test key, which always passes, unless the build is given a real one
+const turnstileKey = process.env.TURNSTILE_SITE_KEY || "1x00000000000000000000AA";
+// The beta's redesign, with every page under its root
+const DESIGNS = [
+    { id: 'tasks', name: 'By task', root: '/' },
+];
+const PAGE_LINK = /href="\/((?:access|analytics|changes|mcp-servers|overrides|suggest|tutorial)\b[^"]*|[?#][^"]*)?"(?! data-switch)/g;
+const NEW_DAYS = 45;       // how long the "New" filter keeps a link
+const CHANGES_DAYS = 365;  // how far back /changes goes
+const daysAgo = days => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
 // How the page shows dates: 16 November 2026
 const formatDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format;
@@ -131,6 +151,12 @@ const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '
         // Add correction url to each link (official and unofficial)
         const githubIssueBase = "https://github.com/dadatuputi/aflink/issues/new"
         const addIssueUrls = link => {
+            if (beta) {
+                const form = kind => '/suggest/?' + new URLSearchParams({ kind, match: link.contentId, current: link.title });
+                link.correction = form('correct');
+                link.deletion = form('remove');
+                return;
+            }
             // GitHub's issue form locks any field prefilled via query param to
             // that value — user edits revert on the form's next re-render.
             // new_title/new_url must start empty so edits stick; the current
@@ -154,13 +180,24 @@ const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '
             deletion.searchParams.append('current_url', link.link);
             link.deletion = deletion.toString();
         };
+        // Links added lately, for the "New" filter
+        const isListed = l => !l.isDeleted;
+        const everyLink = [...links.flatMap(c => c.links), ...links_unofficial].filter(isListed);
+        const changes = changeLog(overrideEvents, { since: daysAgo(CHANGES_DAYS), listed: new Set(everyLink.map(l => l.title)) });
+        const newSince = daysAgo(NEW_DAYS);
+        const added = new Set(changes.filter(e => e.kind === 'added' && e.date >= newSince).map(e => e.id));
+        for (const link of everyLink) link.isNew = added.has(link.contentId) || link.contentId.startsWith('proposed-');
+
         links.forEach(category => category.links.forEach(addIssueUrls));
         links_unofficial.forEach(addIssueUrls);
 
 
         let options = {}
         options.ours = OURS
+        options.beta = beta
         options.siteDescription = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'package.json'))).description
+
+        options.hasAnalytics = fs.existsSync(path.resolve(srcDir, 'analytics.json'))
 
         // write homepage
         // Announcements active at build time. start/end are optional; no end
@@ -168,7 +205,11 @@ const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '
         // that brings date-windowed announcements up and takes them down.
         const announcementsPath = path.resolve(srcDir, 'announcements.json')
         const buildNow = Date.now()
-        const announcements = (fs.existsSync(announcementsPath)
+        const announcements = beta ? [{
+            title: 'Beta.',
+            body: 'This is a test version. The regular site is aflink.us.',
+            link: 'https://aflink.us/'
+        }] : (fs.existsSync(announcementsPath)
             ? JSON.parse(fs.readFileSync(announcementsPath))
             : []).filter(a =>
                 (!a.start || new Date(a.start).getTime() <= buildNow) &&
@@ -191,56 +232,77 @@ const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '
             hasAnalytics: !!analytics,
             announcements,
         })
-        fs.writeFileSync(path.resolve(outputDir, "index.html"), addCsp(pageHome))
+        const homeDir = path.resolve(outputDir, beta ? "old" : "")
+        fs.mkdirSync(homeDir, { recursive: true });
+        fs.writeFileSync(path.resolve(homeDir, "index.html"), addCsp(pageHome))
         console.log("Wrote homepage")
 
-        // write browser tutorial homepage
+        // the tutorial's screenshots
         const imgDir = path.resolve(srcDir, "includes/img")
         // A PNG's width and height, from its header
         const imageSize = file => {
             const png = fs.readFileSync(path.resolve(imgDir, file))
             return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) }
         }
-        const pageTutorial = pug.renderFile(path.resolve(srcDir, "tutorial.pug"), {
-            ...options,
-            imageSize,
-        })
-        const tutorialDir = path.resolve(outputDir, "tutorial")
-        fs.mkdirSync(tutorialDir, { recursive: true });
-        fs.writeFileSync(path.resolve(tutorialDir, "index.html"), addCsp(pageTutorial))
         fs.cpSync(imgDir, path.resolve(outputDir, "img"), { recursive: true })
-        console.log("Wrote tutorial")
+        console.log("Wrote tutorial images")
 
-        // write overrides page
-        const override_date = formatDay(fileStamp(linksOverridePath));
-        const pageOverrides = pug.renderFile(path.resolve(srcDir, "overrides.pug"), {
-            ...options,
-            overrideEvents: [...overrideEvents].sort((a, b) => b.timestamp - a.timestamp), // newest first
-            override_date,
-        })
-        const overridesDir = path.resolve(outputDir, "overrides")
-        fs.mkdirSync(overridesDir, { recursive: true });
-        fs.writeFileSync(path.resolve(overridesDir, "index.html"), addCsp(pageOverrides))
-        console.log("Wrote overrides page")
+        // A beta writes each page in the redesign
+        const bootstrapCss = fs.readFileSync(path.resolve(process.cwd(), 'node_modules/bootstrap/dist/css/bootstrap.min.css'), 'utf8').replace(/\/\*#.*?\*\//, '');
+        const css = name => fs.readFileSync(path.resolve(srcDir, 'designs', name + '.css'), 'utf8');
+        const writePage = (name, template, locals = {}, csp) => {
+            for (const design of beta ? DESIGNS : [null]) {
+                const dir = path.resolve(outputDir, design ? design.root.slice(1) : '', name)
+                const file = path.resolve(dir, "index.html")
+                fs.mkdirSync(dir, { recursive: true });
+                const look = design && {
+                    design,
+                    designCss: [bootstrapCss, css('base'), css(name ? 'pages' : 'home'), css(design.id)].join('\n'),
+                }
+                const html = pug.renderFile(path.resolve(srcDir, template), { ...options, ...look, ...locals })
+                fs.writeFileSync(file, addCsp(design ? html.replace(PAGE_LINK, `href="${design.root}$1"`) : html, csp))
+            }
+            console.log(`Wrote ${name || 'home'} page`)
+        }
+
+        if (beta) {
+            const read = file => JSON.parse(fs.readFileSync(path.resolve(srcDir, 'designs', file)));
+            const home = buildHome({ categories: links, unofficial: links_unofficial, groups: read('groups.json'), tasks: read('tasks.json') });
+            writePage("", "designs/home.pug", { home, ACCESS, VIEWS, sync_display, sync_tooltip, turnstileKey }, { turnstile: true })
+        }
+        writePage("tutorial", "tutorial.pug", { imageSize })
+
+        // write the change log, its feed, and a pointer from its old address
+        const changeGroups = groupChanges(changes);
+        const day = date => formatDate(new Date(date + 'T00:00:00Z'));
+        writePage("changes", "changes.pug", { changeGroups, day })
+        writePage("overrides", "overrides.pug")
+        fs.writeFileSync(path.resolve(outputDir, "changes.xml"), pug.renderFile(path.resolve(srcDir, "changes.xml.pug"), { ...options, ...locals, changeGroups, day }))
+
+        writePage("access", "access.pug")
+        writePage("mcp-servers", "mcp-servers.pug", { directory: JSON.parse(fs.readFileSync(path.resolve(srcDir, "mcp_servers.json"))), day, turnstileKey }, { turnstile: beta })
+        if (beta) writePage("suggest", "suggest.pug", { turnstileKey }, { turnstile: true })
 
         // write analytics page (only when the nightly pull has produced data)
         if (analytics) {
-            const pageAnalytics = pug.renderFile(path.resolve(srcDir, "analytics.pug"), {
-                ...options,
+            const titles = [...Object.values(links).flatMap(c => c.links), ...links_published.unofficial].map(l => l.title);
+            for (const range of Object.values(analytics.ranges)) {
+                range.topLinks = mergeUsage(range.topLinks, title => titles.filter(t => t === title).length)
+            }
+            writePage("analytics", "analytics.pug", {
                 analytics,
                 analytics_date: formatDate(new Date(analytics.generated)),
                 analytics_utc: new Date(analytics.generated).toISOString().replace('T', ' ').slice(0, 16) + ' UTC',
             })
-            const analyticsDir = path.resolve(outputDir, "analytics")
-            fs.mkdirSync(analyticsDir, { recursive: true });
-            fs.writeFileSync(path.resolve(analyticsDir, "index.html"), addCsp(pageAnalytics))
-            console.log("Wrote analytics page")
         }
 
         // write osdd.xml
         const osdd = pug.renderFile(path.resolve(srcDir, "osdd.xml.pug"), { ...options, ...locals })
         fs.writeFileSync(path.resolve(outputDir, "osdd.xml"), osdd)
         console.log("Wrote osdd")
+
+        // A beta keeps search engines out of every file, not only its pages
+        if (beta) fs.writeFileSync(path.resolve(outputDir, "_headers"), "/*\n  X-Robots-Tag: noindex\n")
 
         // copy static dir recursively
         const staticDestDir = path.resolve(outputDir, "static");

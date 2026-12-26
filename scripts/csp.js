@@ -15,13 +15,19 @@ const OUR_SCRIPT = new RegExp(`<script data-ours="${OURS}">([\\s\\S]*?)</script>
 const scriptHashes = html => [...html.matchAll(OUR_SCRIPT)]
   .map(([, code]) => `'sha256-${crypto.createHash('sha256').update(code).digest('base64')}'`)
 
-// Puts the page's policy right after <meta charset>, ahead of everything it governs
-export function addCsp (html) {
+// The spam check on /suggest, the one page that loads it
+// https://developers.cloudflare.com/turnstile/reference/content-security-policy/
+export const TURNSTILE = 'https://challenges.cloudflare.com'
+
+// Puts the page's policy right after <meta charset>, ahead of everything it
+// governs. turnstile: the page has the spam check.
+export function addCsp (html, { turnstile = false } = {}) {
   const charset = '<meta charset="utf-8">'
   if (!html.includes(charset)) throw new Error('no <meta charset> to put the Content-Security-Policy after')
   const policy = [
     "default-src 'self'",
-    `script-src ${[...new Set(scriptHashes(html))].join(' ')} ${TAG}`,
+    `script-src ${[...new Set(scriptHashes(html))].join(' ')} ${TAG}${turnstile ? ` ${TURNSTILE}` : ''}`,
+    ...(turnstile ? [`frame-src ${TURNSTILE}`] : []),
     "worker-src 'self'",
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: ${ANALYTICS}`,

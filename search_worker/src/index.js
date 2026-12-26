@@ -12,6 +12,8 @@
 // See search_worker/README.md before changing either.
 import '../../src/includes/js/search-match.js'
 import { handleSubmit, handleSubmission } from './submit.js'
+import { createFeedback } from './feedback.js'
+import { checkServers } from './votes.js'
 import { createMcp } from './mcp.js'
 // Written by build-links.js before every deploy (wrangler's build command)
 import bundledLinks from './links.generated.js'
@@ -48,9 +50,9 @@ function to_entries(linksData) {
 // does milOnly, which the page searches as "mil only". `prepared` is the text
 // matching reads, normalized once here rather than on every request.
 function entry(link, cat) {
-  const { title, link: url, summary = '', description = '' } = link
+  const { title, link: url, contentId, summary = '', description = '', terms = '', tags = [], access, popular, unconfirmed } = link
   const milOnly = !!link.milOnly
-  return { title, link: url, cat, summary, milOnly, prepared: prepareLink({ title, url, category: cat, summary, description, milOnly }) }
+  return { title, link: url, contentId, cat, summary, milOnly, tags, access, unconfirmed, prepared: prepareLink({ title, url, category: cat, summary, description, terms, milOnly, popular, unofficial: cat === UNOFFICIAL_CATEGORY }) }
 }
 
 // Same matching and order as the page: best score first, ties in page order.
@@ -80,7 +82,7 @@ function match(links, term, max) {
   return hits.slice(0, max).map(h => h.link)
 }
 
-async function handleRequest(request, env, { search, handleMcp }) {
+async function handleRequest(request, env, { search, handleMcp, handleFeedback }) {
   try {
     const { pathname } = new URL(request.url);
 
@@ -95,6 +97,11 @@ async function handleRequest(request, env, { search, handleMcp }) {
     // Public, read-only MCP server over the same links and matching; see mcp.js
     if (pathname === "/mcp") {
       return await handleMcp(request);
+    }
+
+    // What visitors send from the site itself; see feedback.js
+    if (pathname.startsWith("/feedback/")) {
+      return await handleFeedback(request, env, pathname.slice("/feedback/".length));
     }
 
     if (pathname.startsWith("/search")) {
@@ -136,11 +143,17 @@ async function handleRequest(request, env, { search, handleMcp }) {
 
 // A worker over a given links.json-shaped list; tests build their own
 export function createWorker(linksData) {
-  const search = createSearch(to_entries(linksData))
+  const entries = to_entries(linksData)
+  const search = createSearch(entries)
   const handleMcp = createMcp({ search })
+  const handleFeedback = createFeedback(entries)
   return {
     async fetch(request, env) {
-      return handleRequest(request, env, { search, handleMcp });
+      return handleRequest(request, env, { search, handleMcp, handleFeedback });
+    },
+    // The beta's daily look at the servers on /mcp-servers; see votes.js
+    async scheduled(event, env, ctx) {
+      if (env.DB) ctx.waitUntil(checkServers(env));
     },
   };
 }

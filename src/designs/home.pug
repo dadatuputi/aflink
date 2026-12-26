@@ -1,0 +1,14 @@
+doctype html
+include shared.pug
+html(lang='en' data-design=design.id)
+  - var pageTitle = 'USAF Links (unofficial)'
+  include head.pug
+  +view-rules
+  include tasks.pug
+  include foot.pug
+  +home-end
+  script(data-ours=ours)
+    include home.js
+  if beta
+    script(data-ours=ours)
+      include works.js

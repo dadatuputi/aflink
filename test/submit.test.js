@@ -135,8 +135,9 @@ test('a burst is refused before it starts a run, and an exact repeat is ignored'
   const env = environment()
   env.burst = 2
   const send = n => post(payload({ A: [link(String(n))] }), { env })
-  const statuses = (await Promise.all([1, 2, 3, 4].map(send))).map(r => r.status)
-  assert.deepEqual(statuses.sort(), [200, 200, 429, 429])
+  const statuses = []
+  for (const i of [1, 2, 3, 4]) statuses.push((await send(i)).status)
+  assert.deepEqual(statuses, [200, 200, 429, 429])
   assert.equal(env.dispatches.length, 2)
   // the same payload again does not re-dispatch or count
   const repeat = await send(1)

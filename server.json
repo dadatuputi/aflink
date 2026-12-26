@@ -9,7 +9,7 @@
     "subfolder": "search_worker"
   },
   "websiteUrl": "https://aflink.us",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "remotes": [
     {
       "type": "streamable-http",

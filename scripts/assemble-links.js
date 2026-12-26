@@ -13,20 +13,33 @@
 // the caller's formatDay, since only the site needs them pretty.
 import fs from 'node:fs'
 import path from 'node:path'
-import { linkStatus } from './link-status.js'
+import { hostOf, linkStatus } from './link-status.js'
 
-// The raw link files, parsed. Missing optional files read as empty.
-export function readLinkFiles(linksDir) {
+// The raw link files, parsed. Missing optional files read as empty. A beta
+// build also lists the links in links_proposed.json.
+export function readLinkFiles(linksDir, { beta = !!process.env.AFLINK_BETA } = {}) {
     const read = name => JSON.parse(fs.readFileSync(path.resolve(linksDir, name)))
-    const healthPath = path.resolve(linksDir, 'link_health.json')
+    const exists = name => fs.existsSync(path.resolve(linksDir, name))
     return {
         af: read('links_af.json'),
         other: read('links_other.json'),
         overrides: read('links_override.json'),
         unofficial: read('links_unofficial.json'),
         descriptions: read('links_descriptions.json'),
-        health: fs.existsSync(healthPath) ? read('link_health.json') : {},
+        health: exists('link_health.json') ? read('link_health.json') : {},
+        notes: exists('links_notes.json') ? read('links_notes.json') : {},
+        usage: usage(path.resolve(linksDir, '../analytics.json')),
+        proposed: beta && exists('links_proposed.json') ? read('links_proposed.json') : {},
     }
+}
+
+// Clicks by title over the past year, from the nightly pull
+function usage(file) {
+    const clicks = {}
+    if (!fs.existsSync(file)) return clicks
+    const { topLinks = [] } = JSON.parse(fs.readFileSync(file)).ranges?.['365'] ?? {}
+    for (const { title, clicks: n } of topLinks) clicks[title] = (clicks[title] ?? 0) + n
+    return clicks
 }
 
 const byTitle = (a, b) => {
@@ -45,9 +58,9 @@ const byTitle = (a, b) => {
 export function assembleLinks(files, { today, formatDay = d => d.toISOString().slice(0, 10), log = () => {} }) {
     const files_ = structuredClone(files)
 
-    const unofficialRaw = files_.unofficial.UNOFFICIAL
-    let unofficial = [...unofficialRaw].sort(byTitle)
-    const other = files_.other.OTHER.sort(byTitle)
+    const { proposed = {}, notes = {} } = files_
+    let unofficial = [...files_.unofficial.UNOFFICIAL, ...(proposed.UNOFFICIAL ?? [])].sort(byTitle)
+    const other = [...files_.other.OTHER, ...(proposed.OTHER ?? [])].sort(byTitle)
     const links = files_.af.afpCategorizedLinksDto.links
 
     // Some AF portal links are relative paths (e.g. /gcss-af/...); make
@@ -127,6 +140,19 @@ export function assembleLinks(files, { today, formatDay = d => d.toISOString().s
 
     links.OTHER = other
 
+    // A row merged into another leaves the list; its title becomes one of the
+    // other row's search terms, so either name still finds the link
+    const mergedTerms = {}
+    const all = Object.values(links).flat()
+    for (const [from, into] of Object.entries(notes.merged ?? {})) {
+        const row = all.find(l => l.contentId === from)
+        const kept = all.find(l => l.contentId === into)
+        // Both have to be there, or an override has moved one of them away
+        if (!row || !kept || !sameAddress(row, kept)) continue
+        ;(mergedTerms[into] ??= []).push(row.title)
+        for (const category of Object.keys(links)) links[category] = links[category].filter(l => l !== row)
+    }
+
     // Links the portal no longer lists stay, looking like any other; their
     // details dialog says since when. A link whose domain has died is
     // muted, and retired RETIRE_DAYS later; see scripts/link-status.js.
@@ -156,10 +182,21 @@ export function assembleLinks(files, { today, formatDay = d => d.toISOString().s
     const describe = (link, label) => {
         const written = descriptions[link.contentId] || {}
         const marked = milOnlyMarker(link.title)
-        const described = { ...link, title: marked.title }
+        const note = notes.notes?.[link.contentId] ?? {}
+        const { terms: _terms, tags: _tags, ...rest } = link
+        const described = { ...rest, title: marked.title }
+        const tags = note.tags ?? link.tags ?? []
+        const terms = [...(note.terms ?? link.terms ?? []), ...(mergedTerms[link.contentId] ?? [])]
+        const access = accessOf(link, notes.access)
+        if (tags.length) described.tags = tags
+        if (terms.length) described.terms = terms.join(' · ')
+        if (access) described.access = access
+        // 1 to 4 by order of magnitude, so a nightly pull rarely changes it
+        const clicks = files_.usage?.[link.title] ?? files_.usage?.[marked.title]
+        if (clicks) Object.assign(described, { clicks, popular: Math.min(4, Math.max(1, Math.floor(Math.log10(clicks)))) })
         // A hand-set milOnly (true or false) wins over the marker in the title,
         // or in the portal's title when an override replaced it
-        const milOnly = typeof written.milOnly === 'boolean' ? written.milOnly
+        const milOnly = typeof (written.milOnly ?? link.milOnly) === 'boolean' ? written.milOnly ?? link.milOnly
             : marked.milOnly || milOnlyMarker(link.originalTitle).milOnly
         if (milOnly) described.milOnly = true
         if (written.summary) described.summary = written.summary
@@ -177,6 +214,19 @@ export function assembleLinks(files, { today, formatDay = d => d.toISOString().s
     unofficial = unofficial.map(link => describe(link, 'Unofficial'))
 
     return { links, unofficial, overrideEvents, overrideCount, retiredCount }
+}
+
+const address = link => link.link.replace(/\/$/, '').toLowerCase()
+const sameAddress = (a, b) => address(a) === address(b)
+
+// What signing in takes: 'open' (no CAC needed), 'government' (expect a CAC or
+// other government sign-in) or undefined, when nobody has noted it
+function accessOf(link, access) {
+    if (!access) return undefined
+    const host = hostOf(link)
+    const covers = hosts => hosts?.some(h => h.startsWith('.') ? host?.endsWith(h) : host === h)
+    return access.links?.[link.contentId] ??
+        (covers(access.open) ? 'open' : covers(access.government) ? 'government' : undefined)
 }
 
 // Titles say ".mil only" in many spellings: "(.mil only)", "[.mil]",
@@ -220,6 +270,11 @@ export function publishedLinks({ links, unofficial }, metadata = {}) {
             summary: link.summary,
             description: link.description,
             ...(link.milOnly && { milOnly: true }),
+            ...(link.terms && { terms: link.terms }),
+            ...(link.tags && { tags: link.tags }),
+            ...(link.access && { access: link.access }),
+            ...(link.popular && { popular: link.popular }),
+            ...(link.unconfirmed && { unconfirmed: true }),
         })),
     }
 }

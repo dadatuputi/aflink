@@ -8,7 +8,10 @@ mixin screenshot(name, alt)
 
 html.bg-spice-brown(lang='en')
   - var pageTitle = 'Browser Search Tutorial - USAF Links'
-  include includes/head.pug
+  if design
+    include designs/head.pug
+  else
+    include includes/head.pug
 
   //- Navigation
   +navigation
@@ -20,7 +23,7 @@ html.bg-spice-brown(lang='en')
   main
     section#tutorial.bg-sage.text-center
       .container
-        h1.h2 Browser Search Tutorial
+        h1.h2 Browser search tutorial
         p.lead
           | Follow these instructions to search this site directly from your browser address bar. 
 
@@ -54,4 +57,7 @@ html.bg-spice-brown(lang='en')
           li.list-group-item In your address bar, type 'aflink.us' then tab (⇥) to engage the search engine 
             +screenshot('edge-1', "Edge's address bar set to search aflink, with owa typed and matching links suggested below")
 
-  include includes/foot.pug
+  if design
+    include designs/foot.pug
+  else
+    include includes/foot.pug

@@ -9,17 +9,23 @@ mixin milOnly
 
 //- A link's row, in the official and the unofficial list
 mixin linkRow(link)
-  .list-group-item.list-group-item-action.border-top.link-container
+  .list-group-item.list-group-item-action.border-top.link-container(data-tags=(link.tags || []).join(' ') data-terms=link.terms data-access=link.access data-new=!!link.isNew data-popular=link.popular)
     .link-main
       .link-title
         a.main-link(href=link.link class={'overridden': link.isOverridden, 'dead': link.isDead} data-content-id=(link.contentId) title=(link.isDead ? link.statusNote : link.isOverridden ? 'Overridden ' + link.overriddenTimestamp + '; Original: ' + link.overridden : link.title)) #{link.title}
         if link.milOnly
           +milOnly
+        else if link.access === 'open'
+          span.chip.chip-open(title='Opens without a CAC, as far as we know. It may still ask for a username.') no CAC
+        if link.unconfirmed
+          span.chip.chip-unconfirmed(title='Nobody has checked this address yet') not confirmed
       //- One-line summary; the "…" opens the full description (search.js)
       if link.summary
         .link-summary
           span.summary-text= link.summary
           button.summary-more(type="button" aria-label=("Full description of " + link.title) data-description=(link.description || '') data-meta=link.detailMeta) …
+    //- Shown by pins.js
+    button.pin-link(type='button' hidden aria-pressed='false' aria-label=('Pin ' + link.title) title='Pin to the top') ☆
     a.override-link.override-edit(target="_blank" aria-label=("Correct " + link.title) title=("Correct link ID " + link.contentId) href=link.correction) 📝
     a.override-link.override-delete(target="_blank" aria-label=("Delete " + link.title) title=("Delete link ID " + link.contentId) href=link.deletion) 🗑️
 
@@ -35,12 +41,11 @@ html.bg-spice-brown(lang='en')
     span.nav-separator.d-none.d-lg-inline(aria-hidden='true')= '|'
     a.nav-link(href='#about') About
     span.nav-separator.d-none.d-lg-inline(aria-hidden='true')= '|'
-    a.nav-link(href='#update') Update Links
-    if hasAnalytics
+    if !beta
+      a.nav-link(href='#update') Update Links
       span.nav-separator.d-none.d-lg-inline(aria-hidden='true')= '|'
-      a.nav-link(href='/analytics') Usage
-    span.nav-separator.d-none.d-lg-inline(aria-hidden='true')= '|'
     a.nav-link(href='/tutorial') Tutorial
+    span.nav-separator.d-none.d-lg-inline(aria-hidden='true')= '|'
 
 
   //- Page Content
@@ -66,11 +71,40 @@ html.bg-spice-brown(lang='en')
       .container
         .form-outline
           input#search-form.form-control(type='search' placeholder='Start typing' aria-label='Search' autofocus='')
+        //- Shown by search.js, since only it can filter
+        #views(hidden role='group' aria-label='Which links to show')
+          .view-switch
+            button(type='button' data-view='all' aria-pressed='false') All links
+            button(type='button' data-view='dod-wide' aria-pressed='false') DoD-wide only
+          .view-bar
+            each label, view in { 'guard-reserve': 'Guard & Reserve', civilian: 'Civilian', 'space-force': 'Space Force', open: 'No CAC needed', new: 'New' }
+              button.view-button(type='button' data-view=view aria-pressed='false')= label
+        //- Pinned and recent links, kept in this browser only (pins.js)
+        #your-links(hidden)
+          h2.h6.mb-1
+            | Your links 
+            button#copy-pins(type='button' title='Copy a link to my pins' aria-label='Copy a link to my pins')
+              svg(viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true')
+                path(d='M8 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1M9 3h6v4H9zM9 12h6M9 16h6')
+          #your-links-list
+          .your-links-actions
+            button#clear-recent(type='button') Clear recent
+          span#pins-status.small(role='status')
+        #shared-pins.alert.bg-cannes-blue(hidden)
+          span#shared-pins-text
+          |  
+          button#add-pins.btn.btn-sm.btn-request(type='button') Add to my pins
+          |  
+          button#skip-pins.btn.btn-sm.btn-request(type='button') No thanks
     section#list.bg-sage.text-center
       .container
         .offcenter
           h2#list-heading Official Links
           em.d-none.d-md-block(title=sync_tooltip) Changed #{sync_display}
+        p#view-note.small(hidden)
+          span#view-note-text
+          |
+          button#view-all.link-button(type='button') Show all links
         //- Ranked results while searching (search.js)
         p#spelling(hidden) No results for #[em]. Showing results for #[strong].
         div#search-results.list-group(hidden)
@@ -85,7 +119,15 @@ html.bg-spice-brown(lang='en')
                 //- Put each link in the category here
                 each link in links_not_deleted
                   +linkRow(link)
-        p.alert-dark(hidden) No results for #[em]
+        div#no-results(hidden)
+          p.alert-dark No results for #[em]
+          p.small
+            | Try another word for it, or 
+            if beta
+              a#suggest-missing(href='/suggest/') suggest the link
+            else
+              a#suggest-missing(href='https://github.com/dadatuputi/aflink/issues/new?template=01_link_add.yaml') suggest the link
+            | .
         //- Announces each search's outcome to screen readers (search.js)
         div#search-status.visually-hidden(role='status')
     if unofficial && unofficial.length > 0
@@ -108,15 +150,30 @@ html.bg-spice-brown(lang='en')
           span.mil-only-icon.mx-1(role='img' aria-label='.mil only')
           | may open only from a government (.mil) network, as marked on the AF Portal or by whoever
           | added the link. aflink doesn't check this; if a mark is wrong, use the link's 📝 to fix it.
+        p
+          | Links marked “no CAC” should open without one, as far as we know. For help with the rest, see 
+          a(href='/access/') Can’t open a site?
+        p
+          | Your pins and recent links stay in this browser. aflink never sees them.
+        if beta
+          p
+            | To find out which links are missing or hard to find, this beta records how a visit’s searching went: up to 40
+            | characters of each search, the number of results, and how far down the list you went. It drops searches with
+            | an @ sign or six digits in a row, but would keep a name, so leave names out. It doesn’t record who you are, and
+            | deletes it all after three months. It records nothing if your browser sends Global Privacy Control.
 
-    include includes/update.pug
+    if !beta
+      include includes/update.pug
 
   section#footer.bg-spice-brown.py-1
     .row
       .col
         .text-start.d-flex.gap-3
-          a.nav-link(href='/overrides') Overrides
-          if hasAnalytics
+          a.nav-link(href='/mcp-servers/') MCP servers
+          a.nav-link(href='/changes/') What changed
+          if beta
+            a.nav-link(href='https://aflink.us/') Current site
+          else if hasAnalytics
             a.nav-link(href='/analytics') Usage
 
   include includes/foot.pug
@@ -137,8 +194,11 @@ dialog#exit-modal.modal(aria-labelledby='exit-title')
         .link.text-center
           a(href='')
       .modal-body
+        p.small.mil-note(hidden) This link is marked .mil only, so it may not open outside a government network.
         .progress
           .progress-bar.progress-bar-striped.progress-bar-animated(role="progressbar" aria-label="Opening the link" style="width: 100%")
+        p.small.mb-0.mt-3
+          a(href='/access/') Not opening?
 
 //- Link details: the "…" after a summary opens this with the link's full
 //- description (search.js fills it from the row)
@@ -150,12 +210,17 @@ dialog#detail-modal.modal(aria-labelledby='detail-title')
         .meta
       .modal-body
         p.description.mb-0
+        p.access-note.small.text-muted.mt-2.mb-0(hidden)
+        p.report-status.small.mb-0(role='status')
       .modal-footer
         //- For touch screens, where the row's own icons never show
         .touch-actions.me-auto
           a.btn.btn-outline-secondary.edit-link(href="" target="_blank" aria-label="Correct this link") 📝
           |  
           a.btn.btn-outline-secondary.delete-link(href="" target="_blank" aria-label="Delete this link") 🗑️
+        button.btn.btn-outline-secondary.pin-button(type='button' aria-pressed='false') Pin
+        if beta
+          button.btn.btn-outline-secondary.report-button(type='button') Report broken
         button.btn.btn-outline-secondary.close-dialog(type="button" autofocus) Close
         a.btn.btn-request.open-link(href="") Open
 
@@ -163,5 +228,12 @@ dialog#detail-modal.modal(aria-labelledby='detail-title')
 //- (search_worker/src/index.js). Must load before search.js, which uses it.
 script(data-ours=ours)
   include includes/js/search-match.js
+script(data-ours=ours)
+  include includes/js/pins.js
+if beta
+  script(data-ours=ours)
+    include includes/js/scrub.js
+  script(data-ours=ours)
+    include includes/js/feedback.js
 script(data-ours=ours)
   include includes/js/search.js
