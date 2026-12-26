@@ -5,10 +5,13 @@ import AxeBuilder from '@axe-core/playwright'
 import { onPage } from './site.js'
 
 const beta = { dir: '_beta', path: null }
+// The spam check's script, standing in: each check passes at once
+const HUMAN = 'window.turnstile = { n: 0, render (el, o) { const n = ++this.n; setTimeout(() => o.callback("t" + n)); return n }, remove () {} }'
 
 async function open (page, site, path = '/') {
   const sent = []
   await page.route('**/feedback/*', route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: { ok: true, servers: {}, links: {} } })
     sent.push({ to: new URL(route.request().url()).pathname, body: JSON.parse(route.request().postData()) })
     return route.fulfill({ json: { ok: true } })
   })
@@ -154,8 +157,7 @@ onPage('an MCP server shows its last check, and takes a star and a report', { ..
     sent.push(body)
     return body.subject === 'mcp:Military pay' ? route.fulfill({ status: 429, json: { ok: false, error: 'Try tomorrow.' } }) : route.fulfill({ json: { ok: true, count: body.undo ? --stars : ++stars } })
   })
-  // The spam check's script, standing in: it passes at once
-  await page.route('https://challenges.cloudflare.com/**', route => route.fulfill({ contentType: 'text/javascript', body: 'window.turnstile = { render: (el, o) => { setTimeout(() => o.callback("t1")); window.asked = o; return 1 }, reset: () => setTimeout(() => window.asked.callback("t2")) }' }))
+  await page.route('https://challenges.cloudflare.com/**', route => route.fulfill({ contentType: 'text/javascript', body: HUMAN }))
   await page.reload()
   const card = name => page.locator(`.server[data-server="${name}"]`)
   await assert.doesNotReject(card('aflink').getByText('Answered 26 Dec, 2 tools').waitFor())
@@ -415,19 +417,46 @@ onPage('a misspelling is corrected, and Enter does not follow the guess', beta, 
   assert.ok(page.url().startsWith(site.url))
 })
 
-onPage('a broken link is reported once, and leaving sends one summary', beta, async (page, site) => {
+onPage('a link takes "Did it work?", shows its reports, and leaving sends one summary', { ...beta, serviceWorkers: 'block' }, async (page, site) => {
   const sent = await open(page, site)
   await page.locator('#q').fill('mypay')
-  await page.locator('#hits .more').first().click()
-  await page.locator('.report-button').click()
-  await page.getByText('We will check this link').waitFor()
-  assert.equal(await page.locator('.report-button').getAttribute('aria-disabled'), 'true')
-  assert.equal(await page.evaluate(() => document.activeElement.className.includes('report-button')), true)
+  const id = await page.locator('#hits .hit').first().getAttribute('data-id')
+  const votes = []
+  await page.route('**/feedback/votes', route => route.fulfill({ json: { ok: true, servers: {}, links: { [id]: { down: 2, home: 5 }, gone: { down: 9 } } } }))
+  await page.route('**/feedback/vote', route => {
+    votes.push(JSON.parse(route.request().postData()))
+    return route.fulfill({ json: { ok: true, count: votes.at(-1).undo ? 0 : 1 } })
+  })
+  await page.route('https://challenges.cloudflare.com/**', route => route.fulfill({ contentType: 'text/javascript', body: HUMAN }))
+  await page.reload()
+  await page.locator('#q').fill('mypay')
+  const hit = page.locator('#hits .hit').first()
+  // Two reports this week put a sign on the link, wherever it is listed
+  await assert.doesNotReject(hit.getByRole('img', { name: '2 reports that it did not work' }).waitFor())
+  assert.equal(await page.locator('#hits .sign.is-reported').count(), 1)
+  await hit.locator('.more').click()
+  const works = page.locator('.details:popover-open .works')
+  assert.equal(await works.getByRole('button', { name: 'Site is down, 2 this week' }).isVisible(), true)
+  assert.equal(await works.getByRole('button', { name: 'Worked at home, 5 in a year' }).isVisible(), true)
+  const cac = works.getByRole('button', { name: 'CAC refused' })
+  await cac.click()
+  await assert.doesNotReject(works.locator('.vote[data-kind="cac"][aria-pressed="true"]').waitFor())
+  assert.deepEqual(votes[0], { subject: `link:${id}`, kind: 'cac', undo: false, token: 't1' })
+  assert.equal(await works.getByText('Thank you. Counted.').isVisible(), true)
+  assert.equal(await hit.getByRole('img', { name: '3 reports that it did not work' }).count(), 1)
+  // The details stay open, and a second press takes it back
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.kind), 'cac')
+  await cac.click()
+  await assert.doesNotReject(works.locator('.vote[data-kind="cac"][aria-pressed="false"]').waitFor())
+  assert.deepEqual([votes[1].undo, votes[1].token], [true, 't2'])
+  await check(page, 1280)
+  await page.keyboard.press('Escape')
+  await hit.locator('.what > a').click({ modifiers: ['ControlOrMeta'] })
   await page.evaluate(() => {
     Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true })
     document.dispatchEvent(new Event('visibilitychange'))
   })
   await page.waitForTimeout(200)
-  assert.deepEqual(sent.map(s => s.to), ['/feedback/report', '/feedback/signals'])
-  assert.equal(sent[1].body.searches[0].q, 'mypay')
+  assert.deepEqual(sent.map(s => s.to), ['/feedback/signals'])
+  assert.deepEqual([sent[0].body.searches[0].q, sent[0].body.link], ['mypay', id])
 })

@@ -89,6 +89,10 @@ mixin key
     span
       span.sign.is-open(aria-hidden='true')
       |  no CAC needed
+    if beta
+      span
+        span.sign.is-reported(aria-hidden='true')
+        |  reported not working
 
 //- Shown when scripts run, with the cursor in it before the rest of the page
 //- arrives; home.js searches for whatever was typed by then
@@ -171,9 +175,10 @@ mixin about
     if beta
       p
         | To find out which links are missing or hard to find, this beta records how a visit’s searching went: up to 40
-        | characters of each search, the number of results, and how far down the list you went. It drops searches with an
+        | characters of each search, the number of results, the link you opened, and how far down the list you went. It drops searches with an
         | @ sign or six digits in a row, but would keep a name, so leave names out. It doesn’t record who you are, and
-        | deletes it all after three months. It records nothing if your browser sends Global Privacy Control.
+        | deletes it all after three months. It records nothing if your browser sends Global Privacy Control. An answer
+        | to “Did it work?” is kept as the link, the answer and the day.
 
 //- Everything after the list: details, the "opening" dialog and the scripts
 mixin home-end
@@ -182,9 +187,17 @@ mixin home-end
   template#acts
     button.btn.btn-outline-secondary.pin(type='button') Save
     button.btn.btn-outline-secondary.copy(type='button') Copy address
-    if beta
-      button.btn.btn-outline-secondary.report-button(type='button') Report broken
-    p.report-status(role='status')
+  if beta
+    template#works
+      section.works(aria-labelledby='h-works')
+        h3#h-works Did it work?
+        .votes
+          each label, kind in { home: 'Worked at home', mil: 'Only on .mil', down: 'Site is down', cac: 'CAC refused', moved: 'Page moved' }
+            button.vote(type='button' data-kind=kind aria-pressed='false')
+              span.label= label
+              span.n
+        .human
+        p.said(role='status')
   template#hit
     li.hit
       .what
@@ -214,3 +227,7 @@ mixin home-end
       include ../includes/js/scrub.js
     script(data-ours=ours)
       include ../includes/js/feedback.js
+    script(data-ours=ours).
+      var turnstileKey = !{JSON.stringify(turnstileKey)};
+    script(data-ours=ours)
+      include human.js

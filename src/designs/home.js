@@ -116,11 +116,21 @@
     el.ariaLabel = el.dataset.tip = SIGN[link.access]
     return el
   }
+  // Shown once two visitors said this week that the link did not work
+  function reportsOf (link) {
+    const n = window.aflinkReports?.[link.id] || 0
+    if (n < 2) return ''
+    const el = document.createElement('span')
+    el.className = 'sign is-reported'
+    el.role = 'img'
+    el.ariaLabel = el.dataset.tip = `${n} reports that it did not work`
+    return el
+  }
   function shortRow (id) {
     const link = byId.get(id)
     const li = document.createElement('li')
     li.dataset.id = id
-    li.append(Object.assign(document.createElement('a'), { href: link.url, textContent: link.short, title: link.short === link.title ? '' : link.title }), signOf(link))
+    li.append(Object.assign(document.createElement('a'), { href: link.url, textContent: link.short, title: link.short === link.title ? '' : link.title }), signOf(link), reportsOf(link))
     return li
   }
   const drawYours = () => keepFocus(fillYours)
@@ -209,7 +219,7 @@
     highlight($('.sum', li), part ? part.text : about || link.summary, part ? part.ranges : [])
     // Links with one name say where each goes
     $('.host', li).textContent = link.where || (name ? '' : link.group)
-    $('.access', li).replaceWith(signOf(link))
+    $('.access', li).replaceWith(signOf(link), reportsOf(link))
     const more = $('.more', li)
     more.setAttribute('popovertarget', link.details.id)
     more.setAttribute('aria-label', `Details, ${link.title}`)
@@ -418,6 +428,14 @@
   // Back can restore the page with the dialog still open
   addEventListener('pageshow', event => { leaving.close(); if (event.persisted) redraw() })
   addEventListener('storage', redraw)
+  // The counts arrive after the page, and change with a visitor's own report
+  document.addEventListener('aflink:reports', () => {
+    for (const row of $$('.hit[data-id], .dock li[data-id]')) {
+      $('.is-reported', row)?.remove()
+      const at = $('.sign, .access', row) || $('a', row)
+      at.after(reportsOf(byId.get(row.dataset.id)))
+    }
+  })
 
   document.addEventListener('click', event => {
     const pin = event.target.closest('.pin')

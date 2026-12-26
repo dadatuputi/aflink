@@ -39,24 +39,15 @@
     }
   }
 
-  // One spam check a vote: the widget shows itself only if it has a question
-  let widget = null
-  let waiting = null
-  const human = () => new Promise((resolve, reject) => {
-    if (!window.turnstile) return reject(new Error('The spam check did not load. Reload the page and try again.'))
-    waiting = { resolve, reject: () => reject(new Error('The spam check did not pass. Reload the page and try again.')) }
-    if (widget === null) {
-      widget = turnstile.render('#mcp-human', { sitekey: turnstileKey, appearance: 'interaction-only', theme: document.documentElement.dataset.bsTheme || 'auto', callback: token => waiting?.resolve(token), 'error-callback': () => waiting?.reject() })
-    } else turnstile.reset(widget)
-  })
-
   async function vote (card, kind) {
     const name = card.dataset.server
     const button = $(`.vote[data-kind="${kind}"]`, card)
     const undo = cast(name, kind)
-    button.disabled = true
+    // Not the disabled attribute, which would drop the keyboard focus
+    if (button.ariaDisabled === 'true') return
+    button.ariaDisabled = 'true'
     try {
-      const token = await human()
+      const token = await aflinkHuman($('#mcp-human'))
       const res = await fetch('/feedback/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ subject: `mcp:${name}`, kind, undo, token }) })
       const answer = await res.json()
       if (!answer.ok) throw new Error(answer.error)
@@ -68,7 +59,7 @@
       said.textContent = e.message || 'That did not go through. Try again.'
       said.classList.remove('visually-hidden')
     }
-    button.disabled = false
+    button.ariaDisabled = 'false'
   }
 
   document.addEventListener('click', event => {

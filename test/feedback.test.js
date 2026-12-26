@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 
 import { createFeedback, LIMITS } from '../search_worker/src/feedback.js'
-import { checkServer, checkServers, DAILY_CAP, DOWN_DAYS } from '../search_worker/src/votes.js'
+import { checkServer, checkServers, DAILY_CAP, DAYS } from '../search_worker/src/votes.js'
 
 const SITE = 'https://beta.example'
 const LINKS = [{ contentId: 'pay', title: 'myPay', link: 'https://mypay.dfas.mil/' }]
@@ -113,10 +113,14 @@ test('a report names the link', async () => {
 test('signals keep scrubbed searches and nothing about the visitor', async () => {
   const { points, send } = site()
   await send('signals', {
-    count: 3, clicked: true, position: 2, seconds: 9, scrolled: 400, categories: ['PERSONNEL', 7],
+    count: 3, clicked: true, position: 2, seconds: 9, scrolled: 400, categories: ['PERSONNEL', 7], link: 'pay',
     searches: [{ q: 'PT  Test', n: 0 }, { q: 'someone@example.com', n: 0 }, { q: '123-45-6789', n: 4 }], extra: 'dropped',
   })
-  assert.deepEqual(points, [['visit', 'personnel', '[{"q":"pt test","n":0},{"q":null,"n":0},{"q":null,"n":4}]', 3, 1, 2, 9, 100, 2]])
+  assert.deepEqual(points, [['visit', 'personnel', '[{"q":"pt test","n":0},{"q":null,"n":0},{"q":null,"n":4}]', 'pay', 3, 1, 2, 9, 100, 2]])
+  // The link clicked is named only if it is listed, and only with a click
+  await send('signals', { count: 1, clicked: true, link: 'made up' })
+  await send('signals', { count: 1, link: 'pay' })
+  assert.deepEqual(points.slice(1).map(p => p[3]), ['', ''])
 })
 
 test('the site worker, which has no storage, says so', async () => {
@@ -150,12 +154,25 @@ test('a server takes only so many votes a day, and old reports stop counting', a
   const { DB, send, get } = site()
   for (let i = 0; i < DAILY_CAP; i++) await send('vote', STAR)
   assert.equal((await send('vote', STAR)).status, 429)
-  const old = new Date(Date.now() - DOWN_DAYS * 864e5).toISOString().slice(0, 10)
+  const old = new Date(Date.now() - DAYS.down * 864e5).toISOString().slice(0, 10)
   await DB.prepare("INSERT INTO votes (subject, kind, day) VALUES ('mcp:aflink', 'down', ?1), ('mcp:aflink', 'star', ?1)").bind(old).run()
   assert.deepEqual((await get('votes')).servers.aflink, { star: DAILY_CAP + 1, down: 0 })
   // Only a vote cast today can be taken back
   await DB.prepare("DELETE FROM votes WHERE day <> ?1").bind(old).run()
   assert.equal((await send('vote', { ...STAR, undo: true })).count, 1)
+})
+
+test('a link takes reports of how it went, and each kind counts for its own time', async () => {
+  const { DB, send, get } = site()
+  const went = kind => send('vote', { subject: 'link:pay', kind, token: 't' })
+  assert.deepEqual([(await went('home')).count, (await went('down')).count, (await went('down')).count], [1, 1, 2])
+  assert.equal((await went('star')).status, 400)
+  assert.equal((await send('vote', { subject: 'link:gone', kind: 'down', token: 't' })).status, 400)
+  assert.equal((await send('vote', { subject: 'mcp:aflink', kind: 'home', token: 't' })).status, 400)
+  const ago = days => new Date(Date.now() - days * 864e5).toISOString().slice(0, 10)
+  await DB.prepare("INSERT INTO votes (subject, kind, day) VALUES ('link:pay', 'down', ?1), ('link:pay', 'mil', ?1), ('link:gone', 'down', ?2)").bind(ago(DAYS.down), ago(0)).run()
+  await went('moved')
+  assert.deepEqual(await get('votes'), { status: 200, ok: true, servers: {}, links: { pay: { home: 1, mil: 1, down: 2, moved: 1 } } })
 })
 
 test('votes are refused past the rate limit', async () => {

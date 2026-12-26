@@ -3,7 +3,7 @@
 //
 //   POST /feedback/suggest   a link to add, correct or remove; needs Turnstile;
 //                            kept in the D1 database until handled
-//   POST /feedback/report    a listed link that does not open
+//   POST /feedback/report    a listed link that does not open (the earlier look)
 //   POST /feedback/signals   one summary of how a visit's searching went
 //   POST /feedback/vote, GET /feedback/votes   see votes.js
 //
@@ -46,9 +46,16 @@ export function createFeedback (links) {
   const actions = {
     suggest: (body, env, request) => suggest(body, env, request, { byId, byAddress }),
     report: (body, env, request) => report(body, env, request, byId),
-    signals,
-    vote: async (body, env, request) => { await slowDown(env.VOTE_LIMIT, request); return vote(body, env, { Refused, human }) },
+    signals: (body, env, request) => signals(body, env, request, byId),
+    vote: async (body, env, request) => {
+      await slowDown(env.VOTE_LIMIT, request)
+      const cast = await vote(body, env, { Refused, human, links: byId })
+      counted = null
+      return cast
+    },
   }
+  // The counts are the same for everyone, so one reading serves a minute
+  let counted = null
 
   return async function handleFeedback (request, env, action) {
     const origin = request.headers.get('origin')
@@ -58,7 +65,8 @@ export function createFeedback (links) {
 
     if (action === 'votes' && request.method === 'GET') {
       if (!env.DB) return answer(503, { ok: false, error: 'Not available here' })
-      return Response.json({ ok: true, ...await votes(env) }, { headers: { 'cache-control': 'public, max-age=60' } })
+      if (!counted || Date.now() - counted.at > 60_000) counted = { at: Date.now(), all: await votes(env, byId) }
+      return Response.json({ ok: true, ...counted.all }, { headers: { 'cache-control': 'public, max-age=60' } })
     }
     if (!Object.hasOwn(actions, action)) return answer(404, { ok: false, error: 'Not found' })
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
@@ -153,7 +161,7 @@ const whole = (value, max) => Number.isFinite(value) ? Math.max(0, Math.min(max,
 // out rows that share an index, even within one request, so each has its own.
 const record = (env, kind, blobs, doubles = []) => env.SIGNALS.writeDataPoint({ indexes: [crypto.randomUUID()], blobs: [kind, ...blobs], doubles })
 
-async function signals (body, env, request) {
+async function signals (body, env, request, byId) {
   await slowDown(env.SIGNAL_LIMIT, request)
   const searches = (Array.isArray(body.searches) ? body.searches : []).slice(0, LIMITS.searches)
     .map(s => ({ q: scrub(s?.q), n: whole(s?.n, 1000) }))
@@ -162,7 +170,7 @@ async function signals (body, env, request) {
   const clicked = body.clicked === true
   // All in one row: Analytics Engine can sample rows, and a search says little
   // without the others in its visit
-  record(env, 'visit', [categories.join(' · '), JSON.stringify(searches)],
+  record(env, 'visit', [categories.join(' · '), JSON.stringify(searches), clicked && byId.has(body.link) ? body.link : ''],
     [whole(body.count, 1000), clicked ? 1 : 0, clicked ? whole(body.position, 1000) : 0, clicked ? whole(body.seconds, 3600) : 0, whole(body.scrolled, 100), searches.filter(s => s.n === 0).length])
   return {}
 }

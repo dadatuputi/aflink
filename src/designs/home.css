@@ -104,6 +104,11 @@ mark { padding: 0 1px; border-radius: 2px; color: var(--ink); background: var(--
   .url { display: block; font-size: .875rem; overflow-wrap: anywhere; margin-block: .25rem .75rem }
   .acts { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem }
   .report-status { flex-basis: 100%; font-size: .875rem; &:empty { display: none } } }
+.works { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--hair);
+  h3 { font: 400 .875rem/1.5 var(--sans); color: var(--soft); margin: 0 }
+  .votes { margin-top: .375rem }
+  .human:not(:empty) { margin-top: .75rem }
+  .said { margin: .5rem 0 0; font-size: .875rem; &:empty { display: none } } }
 .details { max-height: min(36rem, 80dvh); overflow: auto; overscroll-behavior: contain;
   dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--hair); font-size: .875rem }
   dt { font-weight: 400; color: var(--soft) }

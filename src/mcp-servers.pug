@@ -170,5 +170,6 @@ html.bg-spice-brown(lang='en')
     script(data-ours=ours).
       var turnstileKey = !{JSON.stringify(turnstileKey)};
     script(data-ours=ours)
+      include designs/human.js
+    script(data-ours=ours)
       include designs/mcp.js
-    script(data-cfasync='false' async src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit')

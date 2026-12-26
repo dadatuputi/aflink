@@ -208,12 +208,13 @@ changes the site by itself.
 | Sent to | Holds | Kept in |
 | --- | --- | --- |
 | `/feedback/suggest` | links to add, correct or remove; needs Turnstile | D1 database `aflink-beta` ([table](migrations/0001_suggestions.sql)), until handled |
-| `/feedback/report` | links reported broken | Analytics Engine dataset `aflink_beta`, which deletes after three months |
+| `/feedback/report` | links reported broken, from the earlier look at `/old/` | Analytics Engine dataset `aflink_beta`, which deletes after three months |
 | `/feedback/signals` | how a visit's searching went, with scrubbed search text | the same dataset |
-| `/feedback/vote` | a star for an MCP server, or a report that it is not working; needs Turnstile | D1 ([table](migrations/0002_votes.sql)): subject, kind and day, nothing about the voter |
+| `/feedback/vote` | a star for an MCP server, a report that it is not working, or how a link went (opened at home, .mil only, down, CAC refused, moved); needs Turnstile | D1 ([table](migrations/0002_votes.sql)): subject, kind and day, nothing about the voter |
 
 `GET /feedback/votes` gives `/mcp-servers` each server's stars, its reports
-from the last seven days, and its last check. The check runs daily from the
+from the last seven days, and its last check, and gives the homepage each
+link's reports (how long each kind counts is `DAYS` in [`src/votes.js`](src/votes.js)). The check runs daily from the
 worker's cron trigger ([`src/votes.js`](src/votes.js)): it asks each hosted
 server to start a session and list its tools. A new migration is applied by
 hand: `npx wrangler d1 migrations apply aflink-beta --remote -c wrangler.beta.jsonc`.
@@ -223,7 +224,7 @@ The dataset's rows are told apart by `blob1`:
 | `blob1` | Other columns |
 | --- | --- |
 | `report` | `blob2` content id |
-| `visit` | `blob2` categories scrolled to, `blob3` its searches as JSON (`q` is null if the text was withheld, `n` is the number of results), `double1` searches, `double2` clicked (1 or 0), `double3` position of the link clicked, `double4` seconds to the click, `double5` percent scrolled, `double6` searches that found nothing |
+| `visit` | `blob2` categories scrolled to, `blob3` its searches as JSON (`q` is null if the text was withheld, `n` is the number of results), `double1` searches, `double2` clicked (1 or 0), `double3` position of the link clicked, `double4` seconds to the click, `double5` percent scrolled, `double6` searches that found nothing, `blob4` content id of the link clicked |
 
 Visits with a search that found nothing, through the
 [SQL API](https://developers.cloudflare.com/analytics/analytics-engine/sql-api/)

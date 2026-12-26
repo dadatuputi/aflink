@@ -22,6 +22,8 @@ export function serveSite (dir = '_site') {
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html')
     const now = changed[new URL(req.url, 'http://x').pathname]
     if (now) { res.setHeader('Content-Type', TYPES['.html']); return res.end(now) }
+    // The worker's part of the beta, with nothing counted yet
+    if (req.url === '/feedback/votes') { res.setHeader('Content-Type', TYPES['.json']); return res.end('{"ok":true,"servers":{},"links":{}}') }
     if (!fs.existsSync(file)) { res.statusCode = 404; return res.end() }
     if (TYPES[path.extname(file)]) res.setHeader('Content-Type', TYPES[path.extname(file)])
     res.end(fs.readFileSync(file))

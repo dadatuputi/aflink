@@ -268,7 +268,7 @@ const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '
         if (beta) {
             const read = file => JSON.parse(fs.readFileSync(path.resolve(srcDir, 'designs', file)));
             const home = buildHome({ categories: links, unofficial: links_unofficial, groups: read('groups.json'), tasks: read('tasks.json') });
-            writePage("", "designs/home.pug", { home, ACCESS, VIEWS, sync_display, sync_tooltip })
+            writePage("", "designs/home.pug", { home, ACCESS, VIEWS, sync_display, sync_tooltip, turnstileKey }, { turnstile: true })
         }
         writePage("tutorial", "tutorial.pug", { imageSize })
 

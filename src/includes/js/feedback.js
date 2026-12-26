@@ -16,6 +16,8 @@
     button = document.querySelector('.report-button');
     status = document.querySelector('.report-status');
     shown = event.detail.row.id;
+    // The redesign asks "Did it work?" instead (designs/works.js)
+    if (!button) return;
     // Not the disabled attribute, which would drop the keyboard focus
     button.setAttribute('aria-disabled', !!reported[shown]);
     status.textContent = '';
@@ -81,6 +83,7 @@
     active();
     settle();
     visit.clicked = true;
+    visit.link = event.detail.row.id;
     visit.position = event.detail.position || null;
     visit.seconds = Math.round((Date.now() - visit.since) / 1000);
   });
@@ -114,6 +117,7 @@
         searches: visit.searches.map(function (s) { return { q: s.q, n: s.n }; }),
         count: visit.count,
         clicked: visit.clicked,
+        link: visit.link,
         position: visit.position,
         seconds: visit.seconds,
         scrolled: visit.scrolled,

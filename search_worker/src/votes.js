@@ -1,29 +1,38 @@
-// Votes on the MCP servers at /mcp-servers, and the daily check of whether each
-// hosted one answers.
+// Votes on the MCP servers at /mcp-servers and on the links, and the daily
+// check of whether each hosted server answers.
 //
-//   POST /feedback/vote    a star, or a report that a server is not working;
-//                          needs Turnstile; `undo` takes back one cast today
-//   GET  /feedback/votes   every server's stars, recent reports and last check
+//   POST /feedback/vote    a star or a report for a server (mcp:<name>), or
+//                          how a link went (link:<contentId>); needs
+//                          Turnstile; `undo` takes back one cast today
+//   GET  /feedback/votes   every server's stars, recent reports and last
+//                          check, and each link's recent reports
 //
 // A vote is a row with a subject, a kind and a day, and nothing about who cast
 // it. So the guards are Turnstile, the rate limit and a daily cap for each
 // subject: they slow a ballot stuffer down, and cannot stop a patient one.
 import directory from '../../src/mcp_servers.json' with { type: 'json' }
 
-export const KINDS = ['star', 'down']
+// A link: it opened away from a government network, opens only on one, is
+// down, refused the CAC, or its page has moved
+export const KINDS = { mcp: ['star', 'down'], link: ['home', 'mil', 'down', 'cac', 'moved'] }
 export const DAILY_CAP = 20
-// A report says a server is not working now, so old ones stop counting
-export const DOWN_DAYS = 7
+// A report says how a thing is now, so old ones stop counting. A star lasts.
+export const DAYS = { down: 7, cac: 7, moved: 30, home: 365, mil: 365 }
 const CHECK_AS = 'aflink-mcp-check (+https://aflink.us/mcp-servers)'
 const PROTOCOL = '2025-06-18'
 
 const SUBJECTS = new Set(directory.servers.map(server => `mcp:${server.name}`))
 const day = (back = 0) => new Date(Date.now() - back * 864e5).toISOString().slice(0, 10)
+// The kinds a subject takes, or nothing if it is not listed. links: by content id.
+const kindsOf = (subject, links) => typeof subject !== 'string' ? null
+  : SUBJECTS.has(subject) ? KINDS.mcp
+    : subject.startsWith('link:') && links.has(subject.slice(5)) ? KINDS.link : null
 
-export async function vote (body, env, { Refused, human }) {
+export async function vote (body, env, { Refused, human, links }) {
   const { subject, kind } = body
-  if (!SUBJECTS.has(subject)) throw new Refused(400, 'That is not on the list any more.')
-  if (!KINDS.includes(kind)) throw new Refused(400, 'Not a kind of vote.')
+  const kinds = kindsOf(subject, links)
+  if (!kinds) throw new Refused(400, 'That is not on the list any more.')
+  if (!kinds.includes(kind)) throw new Refused(400, 'Not a kind of vote.')
   await human(body.token, env)
   const today = day()
   if (body.undo === true) {
@@ -36,20 +45,26 @@ export async function vote (body, env, { Refused, human }) {
   return { count: await count(env, subject, kind) }
 }
 
-const since = kind => kind === 'down' ? day(DOWN_DAYS - 1) : ''
+const since = kind => DAYS[kind] ? day(DAYS[kind] - 1) : ''
 const count = async (env, subject, kind) =>
   (await env.DB.prepare('SELECT COUNT(*) AS n FROM votes WHERE subject = ?1 AND kind = ?2 AND day >= ?3').bind(subject, kind, since(kind)).first()).n
 
-export async function votes (env) {
+export async function votes (env, links) {
   const servers = {}
+  const reports = {}
   const of = name => (servers[name] ??= { star: 0, down: 0 })
-  for (const kind of KINDS) {
+  for (const kind of new Set([...KINDS.mcp, ...KINDS.link])) {
     const { results } = await env.DB.prepare('SELECT subject, COUNT(*) AS n FROM votes WHERE kind = ?1 AND day >= ?2 GROUP BY subject').bind(kind, since(kind)).all()
-    for (const row of results) if (SUBJECTS.has(row.subject)) of(row.subject.slice(4))[kind] = row.n
+    for (const row of results) {
+      const kinds = kindsOf(row.subject, links)
+      if (!kinds?.includes(kind)) continue
+      if (kinds === KINDS.mcp) of(row.subject.slice(4))[kind] = row.n
+      else (reports[row.subject.slice(5)] ??= {})[kind] = row.n
+    }
   }
   const { results } = await env.DB.prepare('SELECT server, day, ok, tools, detail FROM mcp_checks').all()
   for (const row of results) if (SUBJECTS.has(`mcp:${row.server}`)) of(row.server).check = { day: row.day, ok: !!row.ok, tools: row.tools, signIn: row.detail === '401' }
-  return { servers }
+  return { servers, links: reports }
 }
 
 // The reply to one request: JSON, or the first matching message of a stream
