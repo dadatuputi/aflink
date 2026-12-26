@@ -55,7 +55,7 @@ Every pull request body carries one line naming the principles it follows, such 
   `cell()` before it goes in a comment, issue or pull request
 - `test/` — `npm test` (node's test runner, no dependencies);
   `test-browser/` — `npm run test:browser` (Playwright, Chromium and
-  Firefox): `getlinks.js` against a mock portal, and layout, accessibility
+  Firefox; `BROWSERS=webkit` for Safari): `getlinks.js` against a mock portal, and layout, accessibility
   and behavior checks on the built `_site/` (not screenshots)
 - `test-live/` — `npm run test:live`: search, suggestions, each page
   with its Analytics tag, and the MCP server on the live site, behind

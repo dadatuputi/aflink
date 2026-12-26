@@ -119,9 +119,7 @@ jobs:
       - name: Build the beta
         run: npm run beta:build
       - name: Install WebKit
-        run: npx playwright install --with-deps chromium webkit
-      - name: Compare the layout with Chromium's
-        run: node test-browser/webkit-look.mjs
+        run: npx playwright install --with-deps webkit
       - name: Run the beta's tests
         run: node --test test-browser/designs.test.js test-browser/beta.test.js
         env:

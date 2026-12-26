@@ -190,6 +190,15 @@ for (const [name, root] of Object.entries(DESIGNS)) {
   })
 }
 
+for (const [name, root] of Object.entries(DESIGNS)) {
+  onPage(`${name}: the filters are on one row with their label`, { ...beta, viewport: { width: 1366, height: 768 } }, async (page, site) => {
+    await open(page, site, root)
+    const middles = await page.locator('.views .label, .views .view').evaluateAll(all => all.map(el => { const { top, height } = el.getBoundingClientRect(); return top + height / 2 }))
+    assert.equal(middles.length, 7)
+    assert.ok(Math.max(...middles) - Math.min(...middles) < 3, middles.join())
+  })
+}
+
 onPage('tasks: a search shows the matching task, which leads back to it', beta, async (page, site) => {
   await open(page, site, '/')
   await page.locator('#q').fill('leave')

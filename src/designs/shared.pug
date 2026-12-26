@@ -120,8 +120,8 @@ mixin search
 //- The boxes work without JavaScript, through the :has() rules below
 mixin views
   form#views.views(popover)
-    fieldset
-      legend Show only
+    .set(role='group' aria-labelledby='views-label')
+      span#views-label.label Show only
       each view in home.views
         label.view
           input.form-check-input(type='checkbox' name='view' value=view.id id=`v-${view.id}` autocomplete='off')

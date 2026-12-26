@@ -38,7 +38,8 @@ export function onPage (label, { path: start = '/', dir, launch = {}, ...context
       const browser = await type.launch(launch[name])
       const site = await serveSite(dir)
       try {
-        const context = await browser.newContext(contextOptions)
+        // Playwright can't answer for a site in WebKit once a service worker runs
+        const context = await browser.newContext({ ...(name === 'webkit' && { serviceWorkers: 'block' }), ...contextOptions })
         // Google Analytics never hears from a test
         await context.route(/googletagmanager\.com|google-analytics\.com/, route => route.fulfill({ contentType: 'text/javascript', body: '' }))
         const page = await context.newPage()
