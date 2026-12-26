@@ -20,7 +20,7 @@ function onLivePage (label, path, fn) {
       const reports = []
       // Cloudflare's tag gateway adds a second copy of the tag, which reports
       // through the site's address, so a report is known by the tag's id
-      await context.route(url => url.searchParams.has('tid') || url.hostname.endsWith('google-analytics.com'), route => {
+      await context.route(url => url.searchParams.has('tid') || /(^|\.)google-analytics\.com$/.test(url.hostname), route => {
         const request = route.request()
         const { searchParams } = new URL(request.url())
         // An event is named in the address, or several in the body, one to a line

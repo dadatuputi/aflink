@@ -120,7 +120,7 @@ onPage('an old suggestion for a link that is gone does not open a similar one', 
 // that does not opt out; its own loader is blocked by the page's policy
 onPage('search and ?q= work behind Rocket Loader', { path: null }, async (page, site) => {
   const html = fs.readFileSync('_site/index.html', 'utf8')
-  site.changed['/'] = html.replace(/<script([^>]*>)[^]*?<\/script>/g, (script, rest) =>
+  site.changed['/'] = html.replace(/<script([^>]*>)[^]*?<\/script[^>]*>/gi, (script, rest) =>
     rest.includes('data-cfasync="false"') ? script : script.replace('<script', '<script type="0-text/javascript"'))
   await page.goto(site.url + '/?q=mypay')
   assert.equal(await page.locator('#search-form').inputValue(), 'mypay')
