@@ -18,7 +18,11 @@ async function open (page, site, path = '/') {
   return sent
 }
 const check = async (page, width) => {
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+  // On failure, names what sticks out
+  const wide = await page.evaluate(width => document.documentElement.scrollWidth === width ? '' : document.documentElement.scrollWidth + ': ' +
+    [...document.querySelectorAll('body *')].filter(el => el.checkVisibility() && el.getBoundingClientRect().right > width + 0.5).slice(0, 5)
+      .map(el => `${el.tagName}#${el.id}.${el.className} to ${el.getBoundingClientRect().right}`).join('; '), width)
+  assert.equal(wide, '')
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
   assert.deepEqual(violations.map(v => [v.id, v.nodes[0].target, v.nodes[0].any[0]?.message]), [])
 }

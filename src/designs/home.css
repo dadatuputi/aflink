@@ -139,10 +139,11 @@ mark { padding: 0 1px; border-radius: 2px; color: var(--ink); background: var(--
   :root:not(.listing) .dock:has(#yours:not([hidden])) { display: flex }
   .key { justify-content: start }
   .listing .hero { padding-block: .5rem }
-  .hit { flex-wrap: wrap; padding: .75rem 1rem; .what { flex-basis: 100%; > a { padding-block: .625rem } } .host { margin-right: auto; text-align: left } }
+  .hit { flex-wrap: wrap; padding: .75rem 1rem; .what { flex-basis: 100%; > a { padding-block: .75rem } } .host { margin-right: auto; text-align: left } }
   .links { columns: 1 }
   .r { align-items: center; min-height: 2.75rem; .more { min-height: 2.75rem; padding-inline: .5rem } }
   .details { inset: auto 0 0; width: 100%; max-width: none; border-width: 1px 0 0; border-radius: 10px 10px 0 0; margin: 0 }
   .details .fix a, .details .close { padding-block: .625rem }
   .contents { .columns { grid-template-columns: 1fr 1fr; padding-top: .5rem } li a { padding-block: .6875rem } }
 }
+@media (max-width: 26rem) { .hero .brand { flex-wrap: wrap; justify-content: center; gap: .5rem; font-size: 1.5rem; img { height: 1.75rem } } }
