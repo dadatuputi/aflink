@@ -35,18 +35,24 @@ for (const [colorScheme, width] of [['light', 320], ['dark', 1280]]) {
     const errors = []
     page.on('pageerror', e => errors.push(e.message))
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
+    // Names the step an error came from
+    const clean = step => assert.deepEqual(errors, [], step)
     await open(page, site)
     await save(page, 3)
     await page.reload()
     await check(page, width)
+    clean('at rest')
     await page.locator('#q').fill('pay')
     await check(page, width)
+    clean('searching')
     await page.locator('#hits .more').first().click()
     await check(page, width)
+    clean('details')
     await page.keyboard.press('Escape')
+    clean('Escape')
     await page.goto(site.url + '/?in=get-paid')
     await check(page, width)
-    assert.deepEqual(errors, [])
+    clean('in a task')
   })
 }
 
