@@ -55,7 +55,7 @@ export function startMockPortal() {
     }
     if (url.pathname === '/gcss-af/USAF/ep/manageApplications.do') {
       res.writeHead(200, { 'content-type': 'text/html' })
-      return res.end(page(`<h1>Applications A-Z</h1><script>var afp={indexModel:{storeData:function(){}}};afp.indexModel.storeData(${JSON.stringify(APPS)});</script>`))
+      return res.end(page(`<h1>Applications A-Z</h1><script>var afp={indexModel:{storeData:function(){}}};afp.indexModel.storeData(${JSON.stringify(APPS).replace(/</g, '\\u003c')});</script>`))
     }
     if (url.pathname === '/gcss-af/USAF/ep/globalTab.do') {
       // Entering a section: only a top-level document load counts, as on the

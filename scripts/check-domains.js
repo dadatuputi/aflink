@@ -28,6 +28,7 @@ import dns from 'dns';
 import { fileURLToPath } from 'url';
 import { servedLinks } from './served-links.js';
 import { inScope as registrable } from './scan-reputation.js';
+import { cell } from './inert.js';
 import { STRIKES, hostOf, deadSince } from './link-status.js';
 
 const RESOLVERS = [['1.1.1.1', '1.0.0.1'], ['8.8.8.8', '8.8.4.4']];
@@ -135,7 +136,7 @@ async function main(today) {
 
     const neverSeen = Object.entries(health).filter(([, h]) => !h.seen).map(([host]) => host);
     const striking = Object.entries(health).filter(([, h]) => h.strikes > 0 && h.strikes < STRIKES);
-    const row = cells => `| ${cells.map(c => String(c).replace(/\|/g, '\\|')).join(' | ')} |`;
+    const row = cells => `| ${cells.map(cell).join(' | ')} |`;
     let md = `## Dead-domain check — ${hosts.size} domains\n\n`
         + `${counts.ok} resolve, ${counts.nxdomain} do not exist, ${counts.unknown} inconclusive (timeouts and other DNS errors are ignored).\n\n`;
     if (striking.length) md += `### On a strike (${striking.length})\n\n| Domain | Strikes | Failing since |\n|---|---|---|\n${striking.map(([h, s]) => row([h, `${s.strikes}/${STRIKES}`, s.failingSince])).join('\n')}\n\n`;
