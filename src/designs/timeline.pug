@@ -1,7 +1,5 @@
-//- "What changed" as a timeline, one stop for each day. The beta offers four
-//- looks of it, one to be kept: timeline.css lays each out from this markup.
+//- "What changed" as a timeline: a year of dots, and the day picked from it
 - var KINDS = [['added', '+'], ['changed', '~'], ['removed', '−'], ['dropped', '↓']]
-- var LOOKS = [['rail', 'Rail'], ['strip', 'Year strip'], ['spine', 'Spine'], ['zigzag', 'Zigzag']]
 - var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 - var days = []
 - for (const group of changeGroups) { if (!days.length || days.at(-1).date !== group.date) days.push({ date: group.date, groups: [] }); days.at(-1).groups.push(group) }
@@ -25,9 +23,6 @@ main.tl-page
         button.chip.view-button.active(type='button' data-source='' aria-pressed='true') All
         each label, source in SOURCES
           button.chip.view-button(type='button' data-source=source aria-pressed='false')= label
-      #tl-looks.chips(hidden role='group' aria-label='Look')
-        each look in LOOKS
-          button.chip(type='button' data-look=look[0] aria-pressed='false')= look[1]
   //- The year at a glance: a dot for each day, as big as its changes are many
   nav.tl-year(aria-label='Days with changes')
     button.tl-step(type='button' data-step='1' hidden aria-label='Earlier day') ‹
@@ -35,7 +30,7 @@ main.tl-page
       each tick in ticks
         span.tl-month(style=`left:${at(tick)}%`)= MONTHS[tick.getUTCMonth()] + (tick.getUTCMonth() === 0 || tick === ticks[0] ? ' ' + tick.getUTCFullYear() : '')
       each d in days
-        a.tl-dot(title=`${day(d.date)}: ${count(d)}` href=`#d-${d.date}` style=`left:${at(stamp(d.date))}%;--size:${(8 + 1.6 * Math.sqrt(count(d))).toFixed(0)}px` aria-label=`${day(d.date)}, ${count(d)} ${count(d) === 1 ? 'change' : 'changes'}`)
+        a.tl-dot(title=`${day(d.date)}: ${count(d)}` href=`#d-${d.date}` style=`left:${at(stamp(d.date))}%;--size:${(12 + Math.sqrt(count(d))).toFixed(0)}px` aria-label=`${day(d.date)}, ${count(d)} ${count(d) === 1 ? 'change' : 'changes'}`)
     button.tl-step(type='button' data-step='-1' hidden aria-label='Later day') ›
   ol#tl.tl(data-look='spine')
     each d, i in days

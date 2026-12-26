@@ -104,55 +104,46 @@ onPage('the other pages fit, and lead home', { ...beta, viewport: { width: 320, 
   }
 })
 
-onPage('what changed is a timeline in four looks, by key, button and dot', { ...beta, viewport: { width: 320, height: 700 } }, async (page, site) => {
-  for (const look of ['rail', 'strip', 'spine', 'zigzag']) {
-    await open(page, site, `/changes/?look=${look}`)
-    assert.equal(await page.locator('#tl').getAttribute('data-look'), look)
-    await check(page, 320)
-  }
-  await page.setViewportSize({ width: 1280, height: 800 })
+onPage('what changed is a year of dots, walked by dot, button and key', { ...beta, viewport: { width: 320, height: 700 } }, async (page, site) => {
   await open(page, site, '/changes/')
+  await check(page, 320)
+  await page.setViewportSize({ width: 1280, height: 800 })
   const on = () => page.locator('.tl-day.on').getAttribute('id')
   const days = await page.locator('.tl-day').evaluateAll(all => all.map(day => day.id))
-  // The rail opens on the newest day, in view at its right end
+  const seen = () => page.locator('.tl-day').filter({ visible: true }).count()
+  // It opens on the newest day, and shows one day at a time
   assert.equal(await on(), days[0])
-  assert.equal(await page.locator('.tl-day.on .tl-card').isVisible(), true)
+  assert.equal(await seen(), 1)
   assert.equal(await page.getByRole('button', { name: 'Later day' }).isDisabled(), true)
   await page.getByRole('button', { name: 'Earlier day' }).click()
   assert.equal(await on(), days[1])
-  await page.locator('.tl-day.on .tl-when').focus()
   await page.keyboard.press('ArrowLeft')
   assert.equal(await on(), days[2])
   await page.keyboard.press('ArrowRight')
   assert.equal(await on(), days[1])
   await page.locator('.tl-dot').last().click()
   assert.equal(await on(), days.at(-1))
-  await expectInView(page, '.tl-day.on .tl-node')
-  // A source leaves only its days, and the look is kept
+  assert.equal(await page.locator('.tl-day.on .tl-when').evaluate(el => el === document.activeElement), true)
+  assert.equal(await page.getByRole('button', { name: 'Earlier day' }).isDisabled(), true)
+  // Each dot's circle is centered on the line, at its day
+  const off = await page.locator('.tl-dot').evaluateAll(dots => dots.filter(dot => {
+    const hit = dot.getBoundingClientRect()
+    const axis = dot.parentNode.getBoundingClientRect()
+    const at = axis.left + dot.parentNode.clientWidth * parseFloat(dot.style.left) / 100
+    return Math.abs(hit.left + hit.width / 2 - at) > 1 || Math.abs(hit.top + hit.height / 2 - (axis.bottom - 1)) > 1 || parseFloat(getComputedStyle(dot, '::before').width) > hit.width
+  }).length)
+  assert.equal(off, 0)
+  // A source leaves only its days
   await page.getByRole('button', { name: 'Unofficial links' }).click()
-  assert.equal(await page.locator('.tl-day').filter({ visible: true }).count(), await page.locator('.tl-dot').filter({ visible: true }).count())
   assert.ok(await page.locator('.tl-dot').filter({ visible: true }).count() < days.length)
-  await page.getByRole('button', { name: 'All', exact: true }).click()
-  await page.getByRole('button', { name: 'Year strip' }).click()
-  assert.equal(await page.locator('.tl-day').filter({ visible: true }).count(), 1)
-  await page.reload()
-  assert.equal(await page.locator('#tl').getAttribute('data-look'), 'strip')
-  await page.getByRole('button', { name: 'Zigzag' }).click()
-  assert.equal(await page.locator('.tl-day').filter({ visible: true }).count(), days.length)
+  assert.equal(await seen(), 1)
+  assert.equal(await page.locator('.tl-day.on .change-group').filter({ visible: true }).first().getAttribute('data-source'), 'Unofficial')
   await check(page, 1280)
 })
-
-async function expectInView (page, selector) {
-  await page.waitForFunction(selector => {
-    const box = document.querySelector(selector).getBoundingClientRect()
-    return box.left >= 0 && box.right <= innerWidth
-  }, selector)
-}
 
 onPage('without JavaScript the timeline is the spine, and its dots are links', { ...beta, javaScriptEnabled: false }, async (page, site) => {
   await page.goto(site.url + '/changes/')
   assert.equal(await page.locator('#tl').getAttribute('data-look'), 'spine')
-  assert.equal(await page.locator('#tl-looks').isVisible(), false)
   assert.equal(await page.locator('.tl-day').filter({ visible: true }).count(), await page.locator('.tl-dot').count())
 })
 
