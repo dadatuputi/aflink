@@ -119,15 +119,9 @@ jobs:
       - name: Build the beta
         run: npm run beta:build
       - name: Install WebKit
-        run: npx playwright install --with-deps webkit
-      - name: Take pictures
+        run: npx playwright install --with-deps chromium webkit
+      - name: Compare the layout with Chromium's
         run: node test-browser/webkit-look.mjs
-      - name: Keep the pictures
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: webkit-look
-          path: webkit-look
-          retention-days: 3
       - name: Run the beta's tests
         run: node --test test-browser/designs.test.js test-browser/beta.test.js
         env:
