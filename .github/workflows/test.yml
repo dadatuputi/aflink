@@ -101,9 +101,8 @@ jobs:
         run: npm run test:browser
 
   webkit:
-    # On a Mac, so the fonts and form controls are Safari's too
     name: The beta in WebKit (Safari)
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Checkout Repository
@@ -120,7 +119,7 @@ jobs:
       - name: Build the beta
         run: npm run beta:build
       - name: Install WebKit
-        run: npx playwright install webkit
+        run: npx playwright install --with-deps webkit
       - name: Take pictures
         run: node test-browser/webkit-look.mjs
       - name: Keep the pictures
