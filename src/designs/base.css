@@ -86,7 +86,7 @@ main:focus-visible, [tabindex="-1"]:focus-visible { outline: 0 }
 .brand { font: 700 1.375rem/1 var(--heading); white-space: nowrap; color: inherit;
   a { text-decoration: none }
   span { font: 600 .75rem/1 var(--sans); border: 1px solid currentColor; border-radius: 4px; padding: 3px 7px; margin-left: .375rem; vertical-align: .15em } }
-.top .back { margin-left: .5rem }
+.top .back { margin-left: .5rem; white-space: nowrap }
 #theme { margin-left: auto }
 .foot { border-top: 1px solid var(--rule); margin-top: 3rem; padding-block: 1.25rem 2rem; font-size: .875rem; color: var(--soft);
   nav { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-bottom: .75rem }

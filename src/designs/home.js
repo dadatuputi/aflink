@@ -180,7 +180,6 @@
   function hitRow ({ link, ranges, inText }, words) {
     const li = $('#hit').content.firstElementChild.cloneNode(true)
     li.dataset.id = link.id
-    li.style.setProperty('--h', link.details.dataset.hue)
     const a = $('a', li)
     a.href = link.url
     highlight(a, link.title, ranges)

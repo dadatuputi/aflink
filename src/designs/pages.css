@@ -42,8 +42,7 @@ code { color: inherit; overflow-wrap: anywhere }
 .rank .cat { margin-left: .5rem }
 .chart-title { font-weight: 700; margin-bottom: .5rem }
 .trend { display: flex; align-items: flex-end; gap: 2px; height: 7rem; border-bottom: 1px solid var(--edge);
-  i { flex: 1; min-width: 1px; background: var(--edge) }
-  i.hi { background: var(--accent) } }
+  i { flex: 1; min-width: 1px; background: var(--accent) } }
 .axis { display: flex; justify-content: space-between; margin-top: .25rem }
 .rank .r { display: grid; grid-template-columns: minmax(0, 1fr) 4rem; column-gap: 1rem; padding-block: .25rem;
   .bar { grid-column: 1; height: 6px; background: var(--accent) }

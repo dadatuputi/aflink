@@ -5,19 +5,19 @@
   --soft: light-dark(#434b54, #b6bec6);
   --hair: light-dark(#d9dee3, #353c44);
   --edge: light-dark(#6d7680, #8d97a1);
-  --rule: light-dark(#14191f, #ffd54a);
-  --frame: light-dark(#fff6d6, #2b281b);
-  --bar: #ffd54a;
+  --rule: light-dark(#14191f, #8d97a1);
+  --frame: light-dark(#fff6d6, #20262b);
+  --bar: light-dark(#ffd54a, #2b2817);
   --accent: light-dark(#14191f, #ffd54a);
   --focus: light-dark(#14191f, #ffd54a);
-  --tint: light-dark(#fff3c4, #3a3417);
+  --tint: light-dark(#fff3c4, #283038);
   --mark: light-dark(#ffe16b, #665200);
   --bad: light-dark(#a8201a, #f08a7e);
   --max: 105rem;
 }
-.top { --ink: #14191f; --edge: #14191f; --frame: rgb(0 0 0 / .1); --focus: #14191f }
+.top { --ink: light-dark(#14191f, #ffd54a); --edge: var(--ink); --frame: rgb(128 128 128 / .2); --focus: var(--ink) }
 :root { scroll-padding-top: 7rem }
-.searching .contents:not(:popover-open) { display: none }
+.searching :is(#yours, .contents:not(:popover-open)) { display: none }
 .contents-open { display: none }
 .contents:not(:popover-open) { display: block; position: static; width: auto; max-height: none; padding: .5rem 0; margin: 0; border: 0;
   ul { display: flex; flex-wrap: wrap; gap: .5rem }
@@ -33,6 +33,7 @@
   h2 { font-size: 1.25rem; font-weight: 700; line-height: 1.75rem; .icon { color: var(--c) } }
   .n { font-size: 1rem } }
 .group { scroll-margin-top: -5rem }
+.group:not(.hue) header { border-left-color: var(--rule) }
 #browse > .group:first-child { padding-top: 1rem }
 .links { columns: 23rem; column-gap: 2.25rem; column-rule: 1px solid var(--hair); padding-top: .75rem; line-height: 1.375rem }
 .links .r { break-inside: avoid; padding-block: .25rem; gap: .5rem;
@@ -41,7 +42,7 @@
   .host { font-size: .875rem }
   .more { height: 1.25rem } }
 #yours { header { margin-top: 1.25rem; padding: .25rem .75rem; background: var(--tint); border-left: 6px solid var(--rule) } h2 { font-size: 1.25rem; font-weight: 700; line-height: 1.75rem } }
-.hit { .what > a { color: var(--ink); font-weight: 700 } &:first-child { background: var(--tint); box-shadow: inset 5px 0 var(--rule) } }
+.hit .what > a { font-weight: 700 }
 :root main h2:not(.change-group h2, .group h2, #yours h2, .about h2, .visually-hidden) { border-top: 2px solid var(--rule); padding-top: .5rem; margin-top: 1rem }
 .btn-primary, .btn-request { --bs-btn-hover-bg: var(--soft); --bs-btn-hover-border-color: var(--soft) }
 

@@ -1,16 +1,16 @@
 //- By task: what people come to do, each with its sites, then every link by subject
 mixin contents-list
+  div
+    h2 Every link
+    ul
+      each group in home.groups
+        li: a(href=`#${group.id}`)= group.name
   each part in home.parts
     div
       h2= part.part
       ul
         each task in part.tasks
           li: a(href=`#${task.id}`)= task.task
-  div
-    h2 Every link
-    ul
-      each group in home.groups
-        li: a(href=`#${group.id}`)= group.name
 
 +navigation(true)
   +search

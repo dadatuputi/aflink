@@ -27,6 +27,8 @@
   },
   "first": {
     "pay": "myPay | Leave and Earnings Statements (LES)",
+    "last pay stub": "myPay | Leave and Earnings Statements (LES)",
+    "payslip": "myPay | Leave and Earnings Statements (LES)",
     "how do i see my pay": "myPay | Leave and Earnings Statements (LES)",
     "drill pay": "myPay | Leave and Earnings Statements (LES)",
     "put in for leave": "LeaveWeb Direct Link",

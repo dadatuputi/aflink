@@ -42,9 +42,25 @@ mixin group(group, heading = 'h2')
       each link in group.links
         +row(link)
 
+//- The first site for each everyday task, for people who don't know the names
+mixin quick
+  section.group.quick(aria-labelledby='h-quick')
+    header
+      h2#h-quick Every day
+    ul
+      each task in home.parts[0].tasks.slice(0, 8)
+        - const link = task.links[0]
+        li.hue(style=`--h:${task.hue}` data-id=link.id data-in=link.views.join(' ') class={ dead: link.dead })
+          a(href=link.url)
+            != icon(task.icon)
+            span
+              b= task.task
+              |  
+              small= link.name
+
 //- Opens without JavaScript; home.js adds Pin, Copy and Report broken
 mixin details(link)
-  aside.details(popover id=`d-${link.id}` aria-labelledby=`t-${link.id}` data-category=link.category data-group=link.group data-hue=link.hue data-terms=link.terms data-in=link.views.join(' ') data-access=link.access data-popular=link.popular data-official=String(link.official) data-dropped=link.dropped data-summary=link.summary)
+  aside.details(popover id=`d-${link.id}` aria-labelledby=`t-${link.id}` data-category=link.category data-group=link.group data-terms=link.terms data-in=link.views.join(' ') data-access=link.access data-popular=link.popular data-official=String(link.official) data-dropped=link.dropped data-summary=link.summary)
     h2(id=`t-${link.id}`)= link.title
     a.url(href=link.url)= link.url
     .acts
@@ -87,14 +103,14 @@ mixin key
   p.key
     span
       b.access.is-open No CAC
-      |  opens without one
+      |  opens without a military ID card
     span
       b.access.is-cac CAC
       |  needs one
     span
       b.access.is-mil .mil only
       |  needs a government network
-    span No label: not known
+    span.unknown No label: not known
 
 //- Shown once home.js can answer it
 mixin search
@@ -114,7 +130,6 @@ mixin views
       .ends
         button.btn.btn-outline-secondary(type='reset') Show all
         button.btn.btn-primary(type='button' popovertarget='views' popovertargetaction='hide') Done
-    +key
 
 mixin view-rules
   style.
@@ -188,7 +203,7 @@ mixin home-end
       button.btn.btn-outline-secondary.report-button(type='button') Report broken
     p.report-status(role='status')
   template#hit
-    li.hit.hue
+    li.hit
       .what
         a
         p.sum

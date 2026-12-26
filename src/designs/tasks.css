@@ -13,35 +13,36 @@
   --tint: light-dark(#e6f2ed, #1a332b);
   --mark: light-dark(#ffe58a, #5e4c10);
   --bad: light-dark(#a8201a, #f08a7e);
-  --verb: 13rem;
+  --verb: 11rem;
 }
 .part > h2 { font-size: 1.5rem; font-weight: 700; line-height: 1.25; padding: 2.5rem 0 .75rem }
 .part:first-child > h2 { padding-top: 1rem }
-.task, .group { display: grid; grid-template-columns: var(--verb) minmax(0, 1fr); margin-bottom: .75rem; border: 1px solid var(--hair); border-radius: 8px; overflow: clip }
-.task h3, .group header { background: var(--fill); color: #fff; padding: 1rem }
-.task h3, .group h3 { display: flex; align-items: baseline; font-size: 1.25rem; font-weight: 700; line-height: 1.3; color: #fff }
+.task, .group { display: grid; grid-template-columns: var(--verb) minmax(0, 1fr); margin-bottom: .5rem; border: 1px solid var(--hair); border-radius: 8px; overflow: clip }
+.task h3, .group header { background: var(--block); color: var(--c); border-left: 5px solid var(--c); padding: .625rem .75rem }
+.task, .group { --block: light-dark(oklch(.93 .045 var(--h)), oklch(.3 .05 var(--h))) }
+.task h3, .group h3 { display: flex; align-items: baseline; font-size: 1.1875rem; font-weight: 700; line-height: 1.3; color: inherit }
 .icon { align-self: start; margin-top: .125em }
 .task:target { outline: 3px solid var(--c); outline-offset: 2px }
-.group { .n { font-size: .9375rem; color: #fff; margin-left: .5rem } }
-.task > ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: .75rem 1rem; padding: .875rem 1rem }
-.task .t { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .375rem; align-content: start;
-  > a { grid-area: 1 / 1 / 3 / 2; text-decoration: none }
-  b { display: block; font-size: 1.0625rem; font-weight: 600; line-height: 1.375rem; color: var(--c); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px }
+.group { .n { font-size: .9375rem; color: inherit; margin-left: .5rem } }
+.task > ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem .875rem; padding: .5rem .5rem .5rem 1rem }
+.task .t { position: relative; display: grid; grid-template-columns: auto 1fr auto; column-gap: .375rem; align-items: baseline; align-content: start;
+  > a { grid-area: 1 / 1 / 3 / 4; display: grid; grid-template: subgrid / subgrid; align-items: baseline; text-decoration: none }
+  b { grid-column: 1; font-size: 1.0625rem; font-weight: 600; line-height: 1.375rem; text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 1px; text-underline-offset: 3px }
   > a:hover b { text-decoration-thickness: 2px }
-  small { display: block; font-size: .9375rem; line-height: 1.3125rem; color: var(--soft) }
-  .access { grid-area: 3 / 1; justify-self: start; margin-top: .125rem; &:empty { display: none } }
-  .more { grid-area: 1 / 2; height: 1.5rem } }
+  small { grid-row: 2; grid-column: 1 / 3; font-size: .9375rem; line-height: 1.25rem; color: var(--soft) }
+  .access { grid-row: 1; grid-column: 2 / 4; justify-self: start; pointer-events: none }
+  .more { grid-row: 2; grid-column: 3; align-self: start; height: 1.5rem; margin-bottom: -.25rem; z-index: 1 } }
 #task-hits { display: flex; flex-wrap: wrap; gap: .5rem; padding-block: .25rem 1rem; a { display: block; padding: .5rem 1rem; border-radius: 6px; font-weight: 700; color: #fff; background: var(--bar); text-decoration: none; &:hover { text-decoration: underline } } }
 
 .group .links { columns: 2; column-gap: 2rem; padding: .5rem 1rem; .r { break-inside: avoid } }
-.group .r { padding-block: .4375rem; border-bottom: 1px solid var(--hair); > a { text-decoration: none; &:hover { text-decoration: underline } } b, > a:not(:has(b)) { font-weight: 600; color: var(--c) } }
+.group .r { padding-block: .4375rem; border-bottom: 1px solid var(--hair); > a { text-decoration: none; &:hover { text-decoration: underline } } b, > a:not(:has(b)) { font-weight: 600 } }
 
 #yours { padding-top: 1rem;
   > div { display: grid; grid-template-columns: var(--verb) minmax(0, 1fr); margin-bottom: .75rem; padding: .875rem 1rem; border-radius: 8px; background: var(--tint) }
   header { flex-direction: column; justify-content: start; gap: 0 }
   h2 { font-size: 1.25rem; font-weight: 700; line-height: 1.625rem }
   .btn { font-size: .875rem; padding: 0 }
-  .links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .25rem 1.25rem; align-content: start }
+  .links { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .25rem 1.25rem; align-content: start }
   .r > a { font-weight: 600 } }
 
 .contents { border-radius: 8px; box-shadow: 0 8px 28px rgb(0 0 0 / .22); inset: 6.5rem 0 auto; margin-inline: auto; width: min(70rem, calc(100vw - 4rem)); max-height: calc(100dvh - 7.5rem);
@@ -49,16 +50,19 @@
   h2 { font-size: 1rem; font-weight: 700; padding-bottom: .25rem; margin-bottom: .25rem; border-bottom: 3px solid var(--bar) }
   li a { display: inline-block; padding-block: .1875rem; text-decoration: none; &:hover { text-decoration: underline } } }
 
-@media (max-width: 80rem) { #yours .links { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
-@media (max-width: 64rem) { :root { --verb: 12rem } .group .links { columns: 1 } .contents .columns { grid-template-columns: repeat(3, 1fr) } #yours .links { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (max-width: 80rem) { .task > ul { grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)) } }
+@media (max-width: 64rem) { :root { --verb: 10rem } .group .links { columns: 1 } .contents .columns { grid-template-columns: repeat(3, 1fr) } }
 @media (max-width: 48rem) {
   .task, .group, #yours > div { display: block }
   .part > h2 { padding-top: 1.75rem }
-  .task h3, .group header { padding: .625rem .875rem }
+  .task h3, .group header { padding: .5rem .875rem }
   .task > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem .75rem; padding: .375rem .875rem }
-  .task .t { min-height: 2.75rem; padding-block: .375rem; .more { grid-area: 1 / 2 / 4; align-self: start; height: 2.75rem; margin-top: -.6875rem } }
+  .task .t { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; padding-block: .375rem;
+    > a { grid-area: 1 / 1 / 3 / 2 } b { grid-column: 1 } small { grid-column: 1 }
+    .access { grid-row: 3; grid-column: 1; margin-top: .125rem }
+    .more { grid-row: 1 / 4; grid-column: 2; height: 2.75rem; margin-top: -.6875rem } }
   .group .links { padding: .25rem .875rem }
   .group .r { align-items: center; min-height: 2.75rem }
   #yours { .links { grid-template-columns: 1fr } .r { align-items: center; min-height: 2.75rem } header { flex-direction: row; justify-content: space-between } }
-  .contents { inset: 1rem 1rem auto; margin: 0; width: auto; max-height: calc(100dvh - 2rem); .columns { grid-template-columns: 1fr 1fr } li a { padding-block: .6875rem } }
+  .contents { .columns { padding-top: .5rem } inset: 1rem 1rem auto; margin: 0; width: auto; max-height: calc(100dvh - 2rem); .columns { grid-template-columns: 1fr 1fr } li a { padding-block: .6875rem } }
 }

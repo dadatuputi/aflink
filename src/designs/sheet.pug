@@ -6,6 +6,7 @@ main#main.wrap(tabindex='-1')
   .lead-in
     +intro
     +key
+  +yours
   nav#contents.contents(popover aria-label='Contents')
     button.close.btn.btn-outline-secondary(type='button' popovertarget='contents' popovertargetaction='hide') Close
     ul
@@ -19,8 +20,8 @@ main#main.wrap(tabindex='-1')
   +views
   +view-note
   +results
-  +yours
   #browse
+    +quick
     section.group(aria-labelledby='h-most')
       header
         h2#h-most Most opened
