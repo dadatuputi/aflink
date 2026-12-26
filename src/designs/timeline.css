@@ -1,0 +1,107 @@
+/* "What changed" as a timeline. #tl[data-look] picks the look: spine (the one
+   shown without scripts) and zigzag run down the page, rail and strip across */
+.tl-page { --good: light-dark(#17703a, #6fd492); --warn: light-dark(#8a5a00, #ffcf40); --gone: light-dark(#b3261e, #ff9a8f); --line: var(--edge); max-width: 76rem; margin-inline: auto; padding-inline: var(--side) }
+.tl-head { max-width: 48rem; p { color: var(--soft) } }
+.tl-bars { display: flex; flex-wrap: wrap; gap: .75rem 2rem; margin-block: 1rem; .chips { display: flex; flex-wrap: wrap; gap: .5rem } }
+.tl-bars button { min-height: 2.75rem; padding: .3125rem .875rem; border: 1px solid var(--edge); border-radius: 999px; font: 400 .875rem/1.45 var(--sans); color: var(--ink); background: none;
+  &:hover { background: var(--frame) }
+  &[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--paper); font-weight: 600 } }
+#tl-looks::before { content: 'Look'; align-self: center; font-size: .8125rem; color: var(--soft) }
+
+.tl-page [hidden] { display: none !important }
+
+/* The year: months along a line, a dot for each day */
+.tl-year { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: .5rem; margin-inline: calc(-1 * var(--side)); padding: .25rem var(--side); background: var(--paper); border-bottom: 1px solid var(--hair) }
+.tl-axis { position: relative; flex: 1; height: 2.25rem; margin-inline: 1.75rem; border-bottom: 2px solid var(--line); margin-bottom: 1.5rem }
+.tl-month { position: absolute; top: calc(100% + .375rem); padding-left: .375rem; font-size: .75rem; color: var(--soft); white-space: nowrap;
+  &::before { content: ''; position: absolute; left: 0; top: -.6875rem; height: .625rem; border-left: 1px solid var(--line) } }
+.tl-dot { position: absolute; bottom: -1px; width: 2.75rem; height: 2.75rem; translate: -50% 50%; display: grid; place-items: center; border-radius: 50%;
+  &::before { content: ''; width: var(--size); height: var(--size); border-radius: 50%; background: color-mix(in srgb, var(--accent) 28%, var(--paper)); border: 2px solid var(--accent); transition: background .15s }
+  &:hover::before { background: color-mix(in srgb, var(--accent) 60%, var(--paper)) }
+  &[aria-current]::before { background: var(--accent); box-shadow: 0 0 0 4px var(--glow) }
+  &[aria-current] { z-index: 1 } }
+.tl-step { flex: none; width: 2.75rem; height: 2.75rem; border: 1px solid var(--edge); border-radius: 50%; background: none; color: var(--ink); font-size: 1.125rem; line-height: 1;
+  &:hover { background: var(--frame) }
+  &:disabled { opacity: .35 } }
+
+/* A day */
+.tl { list-style: none; margin: 0; padding: 1.5rem 0 0 }
+:root main .tl li { margin-bottom: 0 }
+.tl-day { position: relative; scroll-margin: 9rem 1rem 1rem }
+.tl-day:not(:has(.change-group:not([hidden]))) { display: none !important }
+:root main .tl-when { margin: 0; padding: 0; font: 400 .875rem/1.2 var(--sans); color: var(--soft); white-space: nowrap; outline-offset: 4px;
+  b { font: 700 1.75rem/1 var(--heading); color: var(--ink); margin-right: .125rem } }
+.tl-node { width: .875rem; height: .875rem; border-radius: 50%; background: var(--paper); border: 2px solid var(--accent); box-shadow: 0 0 0 4px var(--paper) }
+.tl-day.on .tl-node, .tl-day:target .tl-node { background: var(--accent); box-shadow: 0 0 0 4px var(--paper), 0 0 0 7px var(--glow) }
+.tl-card { min-width: 0; padding: .25rem 1.125rem; background: var(--card); border: 1px solid var(--hair); border-radius: .625rem }
+.tl-day.on .tl-card, .tl-day:target .tl-card { border-color: var(--line) }
+.tl-card section { padding-block: .75rem }
+.tl-card section:not([hidden]) ~ section { border-top: 1px solid var(--hair) }
+:root main .tl-card h3 { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; margin: 0 0 .375rem; font: 700 .9375rem/1.4 var(--sans) }
+.tl-kind { display: inline-grid; place-items: center; width: 1.375rem; height: 1.375rem; border-radius: 50%; font: 700 .9375rem/1 var(--sans); color: var(--paper); background: var(--soft);
+  &.is-added { background: var(--good) }
+  &.is-changed { background: var(--warn) }
+  &.is-removed { background: var(--gone) } }
+.tl-source { margin-left: auto; font-weight: 400; font-size: .8125rem; color: var(--soft) }
+.tl-card .change-list { list-style: none; margin: 0; padding: 0; font-size: .9375rem }
+.tl-card .change { padding-block: .1875rem; small, .text-muted { display: block; color: var(--soft); font-size: .8125rem } }
+.tl-card .change-title { font-weight: 600 }
+.tl-card summary { cursor: pointer; padding-block: .5rem; color: var(--accent); font-weight: 600; font-size: .9375rem }
+.tl-gap { margin: 0; font-size: .75rem; color: var(--soft); white-space: nowrap }
+
+/* Spine, and zigzag where there is no room for it: the line down the left */
+#tl:is([data-look='spine'], [data-look='zigzag']) {
+  max-width: 54rem;
+  .tl-day { display: grid; grid-template-columns: 7.5rem 2.5rem minmax(0, 1fr); align-items: start; padding-bottom: 1.75rem;
+    &::before { content: ''; position: absolute; left: calc(8.75rem - 1px); top: .5rem; bottom: -.5rem; border-left: 2px solid var(--line) }
+    &:last-child::before { display: none } }
+  .tl-when { text-align: right; padding-top: .25rem }
+  .tl-node { position: relative; justify-self: center; margin-top: .75rem }
+  .tl-gap { grid-column: 3; margin-top: 1.25rem; padding-left: .25rem }
+  .tl-day:has(.tl-gap)::before { border-left-style: dashed }
+}
+@media (width < 40rem) {
+  #tl:is([data-look='spine'], [data-look='zigzag']) {
+    .tl-day { grid-template-columns: 1.75rem minmax(0, 1fr); &::before { left: calc(.4375rem - 1px) } }
+    .tl-node { grid-area: 1 / 1; justify-self: start; margin-top: .5rem }
+    .tl-when { grid-area: 1 / 2; text-align: left; padding: 0 0 .5rem }
+    .tl-card, .tl-gap { grid-column: 2 }
+  }
+  .tl-month:not(:nth-of-type(3n + 1)) { display: none }
+  .tl-axis { margin-inline: 1rem }
+}
+/* Zigzag: the line down the middle, days to either side in turn */
+@media (width >= 60rem) {
+  #tl[data-look='zigzag'] {
+    max-width: none;
+    .tl-day { grid-template-columns: minmax(0, 1fr) 2.5rem minmax(0, 1fr); column-gap: 1rem; &::before { left: calc(50% - 1px) } }
+    .tl-when { grid-area: 1 / 3; text-align: left }
+    .tl-node { grid-area: 1 / 2 }
+    .tl-card { grid-area: 1 / 1 }
+    .tl-gap { grid-area: 2 / 1; text-align: right }
+    .tl-day:nth-child(even) { .tl-when { grid-area: 1 / 1; text-align: right } .tl-card { grid-area: 1 / 3 } .tl-gap { grid-area: 2 / 3; text-align: left } }
+  }
+}
+/* Rail: one line across, oldest at the left, opening on the newest */
+#tl[data-look='rail'] {
+  display: flex; flex-direction: row-reverse; align-items: flex-start; overflow-x: auto; margin-inline: calc(-1 * var(--side)); padding: 1.5rem max(var(--side), calc(50% - 10rem)) 2rem; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+  .tl-day { flex: none; display: grid; grid-template: 'gap when' auto 'gap node' 2rem 'gap card' auto / auto min(20rem, 78vw); scroll-snap-align: center;
+    &::before { content: ''; position: absolute; inset: calc(2.5rem + 1rem - 1px) 0 auto; border-top: 2px solid var(--line) } }
+  .tl-day:last-child::before { left: 50% }
+  .tl-day:first-child::before { right: 50% }
+  .tl-when { grid-area: when; height: 2.5rem; text-align: center }
+  .tl-node { grid-area: node; position: relative; place-self: center }
+  .tl-card { grid-area: card; margin-inline: .625rem }
+  .tl-gap { grid-area: gap; align-self: start; margin-top: 1.125rem; padding: 0 1.5rem 1.25rem; position: relative }
+  .tl-day:has(.tl-gap)::before { border-image: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 12px) 2; right: 0 }
+}
+/* Year strip: the year is the control, and one day shows at a time */
+#tl[data-look='strip'] {
+  max-width: 44rem; margin-inline: auto;
+  .tl-day:not(.on) { display: none }
+  .tl-node, .tl-gap { display: none }
+  .tl-when { padding-bottom: .75rem; b { font-size: 2.5rem } }
+}
+:has(> #tl[data-look='strip']) .tl-axis { height: 4.5rem; .tl-dot::before { width: calc(var(--size) * 1.7); height: calc(var(--size) * 1.7) } }
+@media (prefers-reduced-motion: reduce) { .tl-dot::before { transition: none } }
+@media (forced-colors: active) { .tl-kind { border: 1px solid } .tl-dot[aria-current]::before { background: Highlight } }

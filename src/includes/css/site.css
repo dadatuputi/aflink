@@ -1090,3 +1090,19 @@ section[id] {
     line-height: 34px;
   }
 }
+
+#copy-pins {
+  padding: .375rem;
+  border: 0;
+  border-radius: .25rem;
+  background: none;
+  color: inherit;
+  opacity: .75;
+  vertical-align: -.25em;
+}
+
+#copy-pins:hover,
+#copy-pins:focus-visible {
+  opacity: 1;
+  background-color: var(--hover-bg);
+}

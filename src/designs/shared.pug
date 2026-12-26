@@ -127,7 +127,6 @@ mixin results
     h2#h-results.visually-hidden Links
     .found
       ul#task-hits.chips(hidden)
-      button.btn.btn-link#copy-pins(type='button' hidden) Copy a link to my saved links
     ul#hits.hits
     +key
     #nothing(hidden)
@@ -145,6 +144,8 @@ mixin yours
     section#pinned(aria-labelledby='h-saved')
       header
         h2#h-saved Saved
+        button.btn.btn-link#copy-pins(type='button' title='Copy a link to my saved links' aria-label='Copy a link to my saved links')
+          +icon('copy')
         a.btn.btn-link(href='#saved' data-task='saved') Edit
       ul
     section#recent(aria-labelledby='h-recent')

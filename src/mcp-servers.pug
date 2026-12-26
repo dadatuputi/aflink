@@ -9,58 +9,137 @@ html.bg-spice-brown(lang='en')
 
   +navigation
 
-  main
-    section.bg-sage
-      .container.page-text
-        h1.h2.text-center MCP servers for service members
-        p.text-center
+  if design
+    main
+      .container.page-text.mcp
+        h1 MCP servers for service members
+        p.lead
           | An MCP server lets an AI assistant look something up for you. These cover military pay, benefits,
           | veterans’ claims and defense business.
-        .alert.bg-cannes-blue(role='note')
-          strong Never send CUI or personal data to a public server. 
-          | Unless marked official, these are run by third parties. A listing is not an endorsement, and an MCP server sees
-          | whatever your assistant sends it.
+        .alert(role='note')
+          +icon('warn')
+          div
+            strong Never send CUI or personal data to a public server. 
+            | Unless marked official, these are run by third parties. A listing is not an endorsement, and an MCP server sees
+            | whatever your assistant sends it.
+        nav.chips(aria-label='Sections')
+          each label, key in directory.groups
+            - var n = directory.servers.filter(s => s.group === key).length
+            if n
+              a.chip(href='#' + key)
+                = label
+                |  
+                span.n= n
         each label, key in directory.groups
           - var servers = directory.servers.filter(s => s.group === key)
           if servers.length
-            h2.h5.mt-4(id=key)= label
-            .list-group
+            h2(id=key)= label
+            ul.servers
               each server in servers
-                .list-group-item.server
-                  h3.h6.mb-1
+                li.server
+                  h3
                     a(href=server.url)= server.name
-                    |  
-                    span.chip(class=server.official ? 'chip-official' : '')= server.official ? 'Official' : server.operator === 'aflink' ? 'This site' : 'Third party'
-                    if server.milOnly
-                      |  
-                      span.chip .mil only
-                  p.mb-1= server.what
-                  p.small.text-muted.mb-0
-                    | Run by #{server.operator}. Data: #{server.source}. 
-                    | #{server.registry ? 'In the MCP Registry.' : 'Not in the MCP Registry.'}
+                  if server.official
+                    span.badge-kind.is-official
+                      +icon('shield')
+                      |  Official
+                  else
+                    span.badge-kind= server.operator === 'aflink' ? 'This site' : 'Third party'
+                  if server.milOnly
+                    span.badge-kind .mil only
+                  p.what= server.what
+                  dl
+                    div
+                      dt
+                        +icon('user')
+                        |  Run by
+                      dd= server.operator
+                    div
+                      dt
+                        +icon('data')
+                        |  Data
+                      dd= server.source
+                    div
+                      dt
+                        +icon(server.registry ? 'check' : 'minus')
+                        |  Registry
+                      dd= server.registry ? 'Listed' : 'Not listed'
                   if server.endpoint
-                    p.small.mb-0.mt-1
-                      | Address: 
+                    p.address
+                      +icon('link')
+                      span.visually-hidden Address: 
                       code= server.endpoint
                   else
-                    p.small.mb-0.mt-1 You install this one yourself.
-        h2.h5.mt-4 Official servers
+                    p.address
+                      +icon('download')
+                      |  You install this one yourself
+        h2 Official servers
         p
           | We found no MCP server run by the Department of Defense that opens from the public internet. If you know of one,
           | on a .mil network or off it, 
-          if beta
-            a(href='/suggest/?note=MCP%20server') send it in
-          else
-            a(href='https://github.com/dadatuputi/aflink/issues/new') send it in
+          a(href='/suggest/?note=MCP%20server') send it in
           | .
-        h2.h5.mt-4 How we choose
-        ul.plain-list
+        h2 How we choose
+        ul.ticks
           li We can name who runs it, and its data is public or official.
           li It only reads, or it says plainly what it can change.
           li We note whether it is in the official MCP Registry.
-        p.small.text-muted
+        p.note
           | Addresses checked against the Registry on #{day(directory.checked)}; we have not tested whether each server answers. Your
           | assistant can search this list too, with the search_mcp_servers tool on aflink’s own server.
+  else
+    main
+      section.bg-sage
+        .container.page-text
+          h1.h2.text-center MCP servers for service members
+          p.text-center
+            | An MCP server lets an AI assistant look something up for you. These cover military pay, benefits,
+            | veterans’ claims and defense business.
+          .alert.bg-cannes-blue(role='note')
+            strong Never send CUI or personal data to a public server. 
+            | Unless marked official, these are run by third parties. A listing is not an endorsement, and an MCP server sees
+            | whatever your assistant sends it.
+          each label, key in directory.groups
+            - var servers = directory.servers.filter(s => s.group === key)
+            if servers.length
+              h2.h5.mt-4(id=key)= label
+              .list-group
+                each server in servers
+                  .list-group-item.server
+                    h3.h6.mb-1
+                      a(href=server.url)= server.name
+                      |  
+                      span.chip(class=server.official ? 'chip-official' : '')= server.official ? 'Official' : server.operator === 'aflink' ? 'This site' : 'Third party'
+                      if server.milOnly
+                        |  
+                        span.chip .mil only
+                    p.mb-1= server.what
+                    p.small.text-muted.mb-0
+                      | Run by #{server.operator}. Data: #{server.source}. 
+                      | #{server.registry ? 'In the MCP Registry.' : 'Not in the MCP Registry.'}
+                    if server.endpoint
+                      p.small.mb-0.mt-1
+                        | Address: 
+                        code= server.endpoint
+                    else
+                      p.small.mb-0.mt-1 You install this one yourself.
+          h2.h5.mt-4 Official servers
+          p
+            | We found no MCP server run by the Department of Defense that opens from the public internet. If you know of one,
+            | on a .mil network or off it, 
+            if beta
+              a(href='/suggest/?note=MCP%20server') send it in
+            else
+              a(href='https://github.com/dadatuputi/aflink/issues/new') send it in
+            | .
+          h2.h5.mt-4 How we choose
+          ul.plain-list
+            li We can name who runs it, and its data is public or official.
+            li It only reads, or it says plainly what it can change.
+            li We note whether it is in the official MCP Registry.
+          p.small.text-muted
+            | Addresses checked against the Registry on #{day(directory.checked)}; we have not tested whether each server answers. Your
+            | assistant can search this list too, with the search_mcp_servers tool on aflink’s own server.
 
   if design
     include designs/foot.pug

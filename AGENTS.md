@@ -23,7 +23,8 @@ Every pull request body carries one line naming the principles it follows, such 
   homepage (a search box, with saved links, most opened and tasks below it;
   a search or a task fills one list), `home.js` runs it, and `shared.pug`,
   `base.css`, `home.css` and `pages.css` serve it and the pages around it.
-  `tasks.css` holds the colors. `groups.json` puts every category, and each
+  `tasks.css` holds the colors. `timeline.pug`, `.css` and `.js` are `/changes` as a
+  timeline, in four looks to pick one from. `groups.json` puts every category, and each
   community link, under a subject; `tasks.json` is the task list.
   `scripts/home-view.js` turns the links into what the page shows
 - `src/links/` — link data: `links_af.json` (portal sync), `links_other.json`

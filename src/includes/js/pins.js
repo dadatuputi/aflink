@@ -96,7 +96,7 @@
   $('#copy-pins').addEventListener('click', function () {
     var url = window.location.origin + '/#pins=' + read('pins').filter(function (id) { return rows[id]; }).join(',');
     navigator.clipboard.writeText(url).then(function () {
-      $('#pins-status').textContent = 'Copied. Open it in another browser to add these pins there.';
+      $('#pins-status').textContent = 'Link copied. Open it in another browser to add these pins there.';
     }, function () {
       $('#pins-status').textContent = url;
     });

@@ -284,7 +284,6 @@
     const suggest = new URL($('#suggest-missing').href)
     suggest.searchParams.set('title', query)
     $('#suggest-missing').href = suggest
-    $('#copy-pins').hidden = scope !== 'saved' || !read('pins').length
 
     // The tasks a search matches, above its links
     const near = !asked || scope ? [] : tasks

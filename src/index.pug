@@ -81,10 +81,13 @@ html.bg-spice-brown(lang='en')
               button.view-button(type='button' data-view=view aria-pressed='false')= label
         //- Pinned and recent links, kept in this browser only (pins.js)
         #your-links(hidden)
-          h2.h6.mb-1 Your links
+          h2.h6.mb-1
+            | Your links 
+            button#copy-pins(type='button' title='Copy a link to my pins' aria-label='Copy a link to my pins')
+              svg(viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true')
+                path(d='M8 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1M9 3h6v4H9zM9 12h6M9 16h6')
           #your-links-list
           .your-links-actions
-            button#copy-pins(type='button') Copy a link to my pins
             button#clear-recent(type='button') Clear recent
           span#pins-status.small(role='status')
         #shared-pins.alert.bg-cannes-blue(hidden)

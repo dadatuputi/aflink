@@ -154,3 +154,5 @@ mark { padding: 0 1px; border-radius: 2px; color: var(--ink); background: var(--
 @media (max-width: 26rem) { .hero .brand { flex-wrap: wrap; justify-content: center; gap: .5rem; font-size: 1.5rem; img { height: 1.75rem } } }
 /* Windows high contrast drops backgrounds, which the signs are drawn with */
 @media (forced-colors: active) { .sign::before, .search::before, .pin::before, #h-saved::before { forced-color-adjust: none; background: CanvasText } }
+#copy-pins { align-self: center; display: inline-grid; place-items: center; min-width: 1.75rem; min-height: 1.75rem; border-radius: .25rem; &:hover { color: var(--ink); background: var(--frame) } }
+@media (pointer: coarse) { #copy-pins { min-width: 2.75rem; min-height: 2.75rem } }

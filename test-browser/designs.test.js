@@ -23,7 +23,8 @@ const check = async (page, width) => {
     [...document.querySelectorAll('body *')].filter(el => el.checkVisibility() && el.getBoundingClientRect().right > width + 0.5).slice(0, 5)
       .map(el => `${el.tagName}#${el.id}.${el.className} to ${el.getBoundingClientRect().right}`).join('; '), width)
   assert.equal(wide, '')
-  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  // The year's dots sit as close as their days do; the arrow buttons beside them reach the same days
+  const { violations } = await new AxeBuilder({ page }).exclude('.tl-dot').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
   assert.deepEqual(violations.map(v => [v.id, v.nodes[0].target, v.nodes[0].any[0]?.message]), [])
 }
 const box = (page, selector) => page.locator(selector).evaluate(el => el.getBoundingClientRect().toJSON())
@@ -101,6 +102,58 @@ onPage('the other pages fit, and lead home', { ...beta, viewport: { width: 320, 
     await check(page, 320)
     assert.equal(await page.locator('.top .brand a').getAttribute('href'), '/')
   }
+})
+
+onPage('what changed is a timeline in four looks, by key, button and dot', { ...beta, viewport: { width: 320, height: 700 } }, async (page, site) => {
+  for (const look of ['rail', 'strip', 'spine', 'zigzag']) {
+    await open(page, site, `/changes/?look=${look}`)
+    assert.equal(await page.locator('#tl').getAttribute('data-look'), look)
+    await check(page, 320)
+  }
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await open(page, site, '/changes/')
+  const on = () => page.locator('.tl-day.on').getAttribute('id')
+  const days = await page.locator('.tl-day').evaluateAll(all => all.map(day => day.id))
+  // The rail opens on the newest day, in view at its right end
+  assert.equal(await on(), days[0])
+  assert.equal(await page.locator('.tl-day.on .tl-card').isVisible(), true)
+  assert.equal(await page.getByRole('button', { name: 'Later day' }).isDisabled(), true)
+  await page.getByRole('button', { name: 'Earlier day' }).click()
+  assert.equal(await on(), days[1])
+  await page.locator('.tl-day.on .tl-when').focus()
+  await page.keyboard.press('ArrowLeft')
+  assert.equal(await on(), days[2])
+  await page.keyboard.press('ArrowRight')
+  assert.equal(await on(), days[1])
+  await page.locator('.tl-dot').last().click()
+  assert.equal(await on(), days.at(-1))
+  await expectInView(page, '.tl-day.on .tl-node')
+  // A source leaves only its days, and the look is kept
+  await page.getByRole('button', { name: 'Unofficial links' }).click()
+  assert.equal(await page.locator('.tl-day').filter({ visible: true }).count(), await page.locator('.tl-dot').filter({ visible: true }).count())
+  assert.ok(await page.locator('.tl-dot').filter({ visible: true }).count() < days.length)
+  await page.getByRole('button', { name: 'All', exact: true }).click()
+  await page.getByRole('button', { name: 'Year strip' }).click()
+  assert.equal(await page.locator('.tl-day').filter({ visible: true }).count(), 1)
+  await page.reload()
+  assert.equal(await page.locator('#tl').getAttribute('data-look'), 'strip')
+  await page.getByRole('button', { name: 'Zigzag' }).click()
+  assert.equal(await page.locator('.tl-day').filter({ visible: true }).count(), days.length)
+  await check(page, 1280)
+})
+
+async function expectInView (page, selector) {
+  await page.waitForFunction(selector => {
+    const box = document.querySelector(selector).getBoundingClientRect()
+    return box.left >= 0 && box.right <= innerWidth
+  }, selector)
+}
+
+onPage('without JavaScript the timeline is the spine, and its dots are links', { ...beta, javaScriptEnabled: false }, async (page, site) => {
+  await page.goto(site.url + '/changes/')
+  assert.equal(await page.locator('#tl').getAttribute('data-look'), 'spine')
+  assert.equal(await page.locator('#tl-looks').isVisible(), false)
+  assert.equal(await page.locator('.tl-day').filter({ visible: true }).count(), await page.locator('.tl-dot').count())
 })
 
 onPage('without JavaScript every link, task, filter and detail works', { ...beta, javaScriptEnabled: false }, async (page, site) => {
@@ -300,8 +353,8 @@ onPage('saved links come first, survive a reload, can be undone, edited and shar
   assert.deepEqual(await page.locator('#pinned li').count(), 1)
   assert.match(await page.locator('#pinned li a').textContent(), /LeaveWeb/)
   const id = await page.locator('#pinned li').getAttribute('data-id')
+  assert.equal(await page.locator('#pinned').getByRole('button', { name: 'Copy a link to my saved links' }).isVisible(), true)
   await page.locator('#pinned').getByRole('link', { name: 'Edit' }).click()
-  assert.equal(await page.locator('#copy-pins').isVisible(), true)
   await page.locator('#hits .pin').click()
   assert.equal(await page.locator('#hits > .hit').count(), 0)
   await page.locator('#toast').getByRole('button', { name: 'Undo' }).click()

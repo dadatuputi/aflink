@@ -1,0 +1,68 @@
+//- "What changed" as a timeline, one stop for each day. The beta offers four
+//- looks of it, one to be kept: timeline.css lays each out from this markup.
+- var KINDS = [['added', '+'], ['changed', '~'], ['removed', '−'], ['dropped', '↓']]
+- var LOOKS = [['rail', 'Rail'], ['strip', 'Year strip'], ['spine', 'Spine'], ['zigzag', 'Zigzag']]
+- var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+- var days = []
+- for (const group of changeGroups) { if (!days.length || days.at(-1).date !== group.date) days.push({ date: group.date, groups: [] }); days.at(-1).groups.push(group) }
+- var stamp = date => Date.parse(date + 'T00:00:00Z')
+- var last = new Date(stamp(days[0].date)), first = new Date(stamp(days.at(-1).date))
+- var from = Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), 1), to = Date.UTC(last.getUTCFullYear(), last.getUTCMonth() + 1, 1)
+- var at = time => ((time - from) / (to - from) * 100).toFixed(2)
+- var count = day => day.groups.reduce((n, group) => n + group.events.length, 0)
+- var ticks = []
+- for (let t = new Date(from); t < to; t = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 1))) ticks.push(t)
+style
+  include timeline.css
+main.tl-page
+  header.tl-head
+    h1 What changed
+    p
+      | A year of links added, changed and removed. 
+      a(href='/changes.xml') Feed
+    .tl-bars
+      #change-filter.chips(hidden role='group' aria-label='Show')
+        button.chip.view-button.active(type='button' data-source='' aria-pressed='true') All
+        each label, source in SOURCES
+          button.chip.view-button(type='button' data-source=source aria-pressed='false')= label
+      #tl-looks.chips(hidden role='group' aria-label='Look')
+        each look in LOOKS
+          button.chip(type='button' data-look=look[0] aria-pressed='false')= look[1]
+  //- The year at a glance: a dot for each day, as big as its changes are many
+  nav.tl-year(aria-label='Days with changes')
+    button.tl-step(type='button' data-step='1' hidden aria-label='Earlier day') ‹
+    .tl-axis
+      each tick in ticks
+        span.tl-month(style=`left:${at(tick)}%`)= MONTHS[tick.getUTCMonth()] + (tick.getUTCMonth() === 0 || tick === ticks[0] ? ' ' + tick.getUTCFullYear() : '')
+      each d in days
+        a.tl-dot(title=`${day(d.date)}: ${count(d)}` href=`#d-${d.date}` style=`left:${at(stamp(d.date))}%;--size:${(8 + 1.6 * Math.sqrt(count(d))).toFixed(0)}px` aria-label=`${day(d.date)}, ${count(d)} ${count(d) === 1 ? 'change' : 'changes'}`)
+    button.tl-step(type='button' data-step='-1' hidden aria-label='Later day') ›
+  ol#tl.tl(data-look='spine')
+    each d, i in days
+      - var gap = i < days.length - 1 ? Math.round((stamp(d.date) - stamp(days[i + 1].date)) / 864e5) : 0
+      li.tl-day(id=`d-${d.date}`)
+        h2.tl-when
+          time(datetime=d.date)
+            b= Number(d.date.slice(8))
+            |  #{MONTHS[Number(d.date.slice(5, 7)) - 1]} 
+            span= d.date.slice(0, 4)
+        .tl-node(aria-hidden='true')
+        .tl-card
+          each group in d.groups
+            section.change-group(data-source=group.source)
+              h3
+                span.tl-kind(class=`is-${group.kind}` aria-hidden='true')= KINDS.find(k => k[0] === group.kind)[1]
+                |  #{group.events.length} #{VERBS[group.kind]}
+                span.tl-source  #{SOURCES[group.source]}
+              if group.events.length > FOLD
+                details
+                  summary Show all #{group.events.length}
+                  ul.change-list
+                    each ev in group.events
+                      +change(ev)
+              else
+                ul.change-list
+                  each ev in group.events
+                    +change(ev)
+        if gap > 13
+          p.tl-gap(aria-hidden='true') #{gap > 59 ? Math.round(gap / 30.4) + ' months' : Math.round(gap / 7) + ' weeks'} earlier
