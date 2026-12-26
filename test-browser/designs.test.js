@@ -429,6 +429,8 @@ onPage('a link takes "Did it work?", shows its reports, and leaving sends one su
   })
   await page.route('https://challenges.cloudflare.com/**', route => route.fulfill({ contentType: 'text/javascript', body: HUMAN }))
   await page.reload()
+  // Safari sends the first page's summary as it reloads
+  sent.length = 0
   await page.locator('#q').fill('mypay')
   const hit = page.locator('#hits .hit').first()
   // Two reports this week put a sign on the link, wherever it is listed
