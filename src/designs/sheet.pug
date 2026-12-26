@@ -11,7 +11,9 @@ main#main.wrap(tabindex='-1')
     ul
       each group in home.groups
         li
-          a(href=`#${group.id}`)= group.name
+          a.hue(href=`#${group.id}` style=`--h:${group.hue}`)
+            != icon(group.icon)
+            = group.name
           |  
           span.n= group.links.length
   +views

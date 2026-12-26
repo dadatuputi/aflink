@@ -98,13 +98,13 @@ export function buildHome ({ categories, unofficial, groups, tasks }) {
   const placed = new Set(groups.flatMap(g => g.categories))
   const extra = [...new Set(listed.map(l => l.category))].filter(c => !placed.has(c))
   if (extra.length) console.log(`Not in src/designs/groups.json: ${extra.join(', ')}`)
-  const all = [...groups, ...extra.map(c => ({ id: lower(c).replace(/[^a-z]+/g, '-'), name: c, categories: [c] }))]
+  const all = [...groups, ...extra.map(c => ({ hue: 0, id: lower(c).replace(/[^a-z]+/g, '-'), name: c, categories: [c] }))]
   // Community links come without a subject, so groups.json names theirs
   const placedIn = new Map(groups.flatMap(g => (g.links || []).map(link => [link, g.id])))
-  const shown = all.map(({ id, name, categories: names }) => {
+  const shown = all.map(({ id, name, hue, icon, categories: names }) => {
     const links = listed.filter(l => placedIn.has(l.id) ? placedIn.get(l.id) === id : names.includes(l.category)).sort(byName)
-    for (const link of links) link.group = name
-    return { id, name, links }
+    for (const link of links) Object.assign(link, { group: name, hue })
+    return { id, name, hue, icon, links }
   }).filter(g => g.links.length)
 
   const byId = new Map(listed.map(l => [l.id, l]))
@@ -115,7 +115,7 @@ export function buildHome ({ categories, unofficial, groups, tasks }) {
       const gone = task.links.filter(l => !byId.has(l.id))
       if (gone.length) console.log(`Task "${task.task}": no longer listed: ${gone.map(l => l.name).join(', ')}`)
       return { ...task, id: lower(task.task).replace(/[^a-z]+/g, '-'), links: task.links.filter(l => byId.has(l.id)).map(l => ({ ...byId.get(l.id), name: l.name, about: l.about })) }
-    }).filter(task => task.links.length),
+    }).filter(task => task.links.length).map(task => ({ ...task, hue: task.links[0].hue })),
   }))
 
   const seen = new Set()

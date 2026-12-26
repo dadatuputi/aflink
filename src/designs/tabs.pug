@@ -3,9 +3,12 @@
   +search
 .book
   nav.tabs(aria-label='Subjects')
-    a(href='#start') Start
+    a.hue(href='#start' style='--h:260')
+      != icon('house')
+      | Start
     each group in home.groups
-      a(href=`#${group.id}`)
+      a.hue(href=`#${group.id}` style=`--h:${group.hue}`)
+        != icon(group.icon)
         | #{group.name} 
         span.n= group.links.length
   main#main.leaf(tabindex='-1')

@@ -4,7 +4,9 @@
 (function () {
   const tabs = [...document.querySelectorAll('.tabs a')]
   const pages = [...document.querySelectorAll('.page')]
-  const nameOf = tab => tab.firstChild.textContent.trim()
+  // The text after the icon
+  const label = tab => [...tab.childNodes].find(node => node.nodeType === Node.TEXT_NODE)
+  const nameOf = tab => label(tab).textContent.trim()
   const idOf = tab => tab.hash.slice(1)
   let current = 'start'
   let found = null     // the results, while searching
@@ -16,9 +18,13 @@
     for (const tab of tabs) {
       const id = idOf(tab)
       const on = found ? id === (only || 'start') : id === current
-      if (on) tab.setAttribute('aria-current', 'true')
+      if (on) {
+        tab.setAttribute('aria-current', 'true')
+        // The page takes the open tab's color
+        document.documentElement.style.setProperty('--h', tab.style.getPropertyValue('--h'))
+      }
       else tab.removeAttribute('aria-current')
-      if (id === 'start') { tab.firstChild.textContent = found ? 'All results ' : viewing ? 'All shown ' : 'Start '; continue }
+      if (id === 'start') { label(tab).textContent = found ? 'All results ' : viewing ? 'All shown ' : 'Start '; continue }
       const n = found ? found.filter(link => link.group === nameOf(tab)).length : counts[id]
       tab.classList.toggle('none', !n)
       tab.querySelector('.n').textContent = n

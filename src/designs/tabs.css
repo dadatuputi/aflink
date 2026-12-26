@@ -1,60 +1,60 @@
-/* Tabbed book: a grey binder, a white page, and one red for the open tab */
+/* Tabbed book: a binder whose dividers and open page share a color */
 :root, [data-bs-theme] {
-  --paper: light-dark(#fff, #17191b);
-  --ink: light-dark(#121416, #eceef0);
-  --soft: light-dark(#4a5056, #a8b0b7);
-  --hair: light-dark(#dde0e3, #2f3438);
-  --edge: light-dark(#767d84, #838b93);
+  --paper: light-dark(#fff, #14181c);
+  --ink: light-dark(#14191f, #eef1f3);
+  --soft: light-dark(#434b54, #b6bec6);
+  --hair: light-dark(#d9dee3, #353c44);
+  --edge: light-dark(#6d7680, #8d97a1);
   --rule: light-dark(#8b9299, #69727a);
-  --frame: light-dark(#e9ecee, #262a2e);
-  --accent: light-dark(#a8201a, #f08a7e);
-  --focus: light-dark(#121416, #eceef0);
-  --tint: light-dark(#f4f5f6, #202427);
-  --mark: light-dark(#f8d9d5, #5c2a25);
+  --frame: light-dark(#e6eaee, #20262b);
+  --bar: var(--fill);
+  --accent: var(--c);
+  --focus: light-dark(#14191f, #eef1f3);
+  --tint: var(--wash);
+  --mark: light-dark(#ffe58a, #5e4c10);
   --bad: light-dark(#a8201a, #f08a7e);
-  --tabs: 14.5rem;
+  --tabs: 16rem;
 }
 body { max-width: 90rem; margin-inline: auto; background: var(--frame) }
 .top .wrap { padding-right: 0; > #theme { margin-right: 1rem } }
 .book { display: grid; grid-template-columns: minmax(0, 1fr) var(--tabs); align-items: start }
-.leaf { grid-area: 1 / 1; background: var(--paper); min-height: calc(100dvh - 3.5rem); padding: 0 var(--side) 2rem }
-.leaf .lead-in { padding-top: 1rem }
-.tabs { grid-area: 1 / 2; position: sticky; top: 3.5rem; max-height: calc(100dvh - 3.5rem); overflow: auto; scroll-target-group: auto;
-  a { position: relative; display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 2.75rem; padding: .25rem 1rem; text-decoration: none; margin: 0 .75rem .25rem 0; border: 1px solid var(--rule); border-radius: 0 6px 6px 0; background: var(--tint);
-    &:not([aria-current]):hover { background: light-dark(#dfe3e6, #32373c) }
+.leaf { grid-area: 1 / 1; background: var(--paper); min-height: calc(100dvh - 4rem); padding: 0 var(--side) 2rem }
+.tabs { grid-area: 1 / 2; position: sticky; top: 4rem; max-height: calc(100dvh - 4rem); overflow: auto; scroll-target-group: auto;
+  a { position: relative; display: flex; align-items: center; min-height: 2.875rem; padding: .25rem 1rem; text-decoration: none; margin: 0 .75rem .25rem 0; border-radius: 0 8px 8px 0; background: var(--fill); color: #fff; font-weight: 600;
+    .n { margin-left: auto; padding-left: .5rem; color: inherit }
+    &:not([aria-current]):hover { text-decoration: underline }
     &:focus-visible { outline-offset: -3px } }
 }
 /* Without the script; where :target-current is unknown, only this rule is lost */
-:root:not(.tabbed) .tabs :target-current { background: var(--paper); font-weight: 700; border-left-color: transparent; box-shadow: inset 4px 0 var(--accent) }
-.tabs [aria-current] { background: var(--paper); font-weight: 700; border-left-color: transparent; box-shadow: inset 4px 0 var(--accent) }
-.searching .tabs { .n { color: var(--accent); font-weight: 700 } .none, .none .n { color: var(--soft); font-weight: 400 } }
+:root:not(.tabbed) .tabs :target-current { background: var(--paper); color: var(--c); font-weight: 700 }
+.tabs [aria-current] { background: var(--paper); color: var(--c); font-weight: 700 }
+.searching .tabs { .n { font-weight: 700 } .none:not([aria-current]) { background: none; color: var(--soft); font-weight: 400; .n { font-weight: 400 } } }
 
-.group header { display: flex; align-items: baseline; padding: 1.5rem 0 .375rem; border-bottom: 2px solid var(--ink); h2 { font-size: 1.375rem; font-weight: 700; line-height: 1.2 } .n { font-size: 1rem } }
+.group header { display: flex; align-items: baseline; padding: 1.5rem 0 .375rem; border-bottom: 3px solid var(--c); h2 { color: var(--c); font-size: 1.625rem; font-weight: 700; line-height: 1.2 } .n { font-size: 1rem } }
 .links { columns: 2; column-gap: 2.5rem }
-.links .r { padding-block: .375rem; border-bottom: 1px solid var(--hair); break-inside: avoid; line-height: 1.25rem; color: var(--soft);
-  > a { text-decoration: none; color: inherit; b { font-weight: 500; color: var(--ink) } &:not(:has(b)) { font-weight: 500; color: var(--ink) } &:hover { text-decoration: underline } } }
-.start { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.5rem; .links { columns: 1 } .group h2 { font-size: 1.125rem } }
+.links .r { padding-block: .5rem; border-bottom: 1px solid var(--hair); break-inside: avoid; line-height: 1.375rem; color: var(--soft);
+  > a { text-decoration: none; color: inherit; b { font-weight: 600; color: var(--ink) } &:not(:has(b)) { font-weight: 600; color: var(--ink) } &:hover { text-decoration: underline } } }
+.start { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.5rem; .links { columns: 1 } .group h2 { font-size: 1.375rem } }
 .start > :only-child, .start:has(> [hidden]) > .group { grid-column: 1 / -1; .links { columns: 2 } }
-#yours { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.5rem; padding-top: 1rem; header { border-bottom: 2px solid var(--ink) } h2 { font-size: 1.125rem; font-weight: 700; line-height: 1.75rem } .links { columns: 1 } .btn { padding-block: 0; font-size: .8125rem } }
+#yours { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.5rem; padding-top: 1rem; header { border-bottom: 3px solid var(--c) } h2 { color: var(--c); font-size: 1.375rem; font-weight: 700; line-height: 2rem } .links { columns: 1 } .btn { padding-block: 0; font-size: .8125rem } }
 .compare, .foot { background: var(--frame) }
 .compare { color: var(--ink); border-bottom: 1px solid var(--rule) }
 .foot { margin-top: 0 }
-/* Red is for the open tab and the hits */
-.btn-primary, .btn-request { --bs-btn-bg: var(--ink); --bs-btn-border-color: var(--ink); --bs-btn-hover-bg: var(--soft); --bs-btn-hover-border-color: var(--soft) }
 /* The other pages are a leaf of the book too */
 main:not(.leaf) { padding-inline: var(--side); .container { max-width: 50rem; margin-inline: 0; background: var(--paper) } }
 
-@media (max-width: 64rem) { .links, .start > .group .links { columns: 1 } .start, #yours { grid-template-columns: 1fr } :root { --tabs: 11rem } .tabs a { padding-inline: .75rem } }
+@media (max-width: 64rem) { .links, .start > .group .links { columns: 1 } .start, #yours { grid-template-columns: 1fr } :root { --tabs: 13rem } .tabs a { padding-inline: .75rem } }
 @media (max-width: 48rem) {
   .top .wrap { padding-right: var(--side); > #theme { margin-right: 0 } }
-  .book { grid-template-columns: minmax(0, 1fr) 6.25rem }
+  .book { grid-template-columns: minmax(0, 1fr) 6.75rem }
   .leaf { padding-inline: 1rem .75rem }
   main:not(.leaf) { padding-inline: 0 }
   .tabs { top: 3.5rem; max-height: calc(100dvh - 3.5rem);
-    a { flex-direction: column; align-items: start; justify-content: center; gap: 0; padding: .25rem .375rem .25rem .625rem; margin: 0 .25rem .25rem 0; font-size: .75rem; line-height: .9375rem; text-align: left; hyphens: auto; overflow-wrap: anywhere } }
-  :root:not(.searching) .tabs .n { display: none }
+    .icon { display: none }
+    a { flex-direction: column; align-items: start; justify-content: center; .n { margin: 0; padding: 0 } padding: .25rem .375rem .25rem .625rem; margin: 0 .25rem .25rem 0; font-size: .8125rem; line-height: 1rem; text-align: left; hyphens: auto; overflow-wrap: anywhere } }
+  :root:not(.searching) .tabs .n, .searching .tabs .none .n { display: none }
   .links .r { min-height: 2.75rem; align-items: center; flex-wrap: wrap; padding: .25rem 2rem .25rem 0; gap: 0 .5rem; align-content: center;
     > a { flex-basis: 100% } .more { position: absolute; right: 0; top: 0; margin-right: -.5rem } }
-  .group h2 { font-size: 1.125rem }
+  .group h2 { font-size: 1.375rem }
   .hit { padding-inline: .5rem }
 }

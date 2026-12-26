@@ -1,13 +1,13 @@
 /* The other pages: help, changes, MCP servers, suggestions, usage, tutorial */
 main { padding-bottom: 2rem }
-main .container { max-width: 46rem; padding-inline: var(--side); margin-inline: auto }
+main .container { max-width: 48rem; font-size: 1.0625rem; padding-inline: var(--side); margin-inline: auto }
 main .text-center { text-align: left !important }
 main a { text-decoration-color: var(--edge) }
 :root main h1 { font: 700 1.75rem/1.2 var(--heading); padding-block: 2rem .5rem }
 :root main .container h2 { font: 700 1.1875rem/1.3 var(--heading); padding-top: 1rem }
 main :is(h1, h2, h3) { font-weight: 700 }
 main p { margin-bottom: .75rem }
-.lead { font-size: 1rem; font-weight: 400 }
+.lead { font-size: 1.0625rem; font-weight: 400 }
 main ol, .plain-list { padding-left: 1.25rem; margin-bottom: 1rem; li { margin-bottom: .5rem } }
 .plain-list { list-style: disc }
 .offcenter { display: block; em { font-style: normal; font-size: .875rem; color: var(--soft) } }

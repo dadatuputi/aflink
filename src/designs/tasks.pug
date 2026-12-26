@@ -33,8 +33,10 @@ main#main.wrap(tabindex='-1')
       section.part(aria-labelledby=`p-${part.id}`)
         h2(id=`p-${part.id}`)= part.part
         each task in part.tasks
-          .task(id=task.id data-words=task.words)
-            h3= task.task
+          .task.hue(style=`--h:${task.hue}` id=task.id data-words=task.words)
+            h3
+              != icon(task.icon)
+              = task.task
             ul
               each link in task.links
                 li.t(data-id=link.id data-in=link.views.join(' ') class={ dead: link.dead })

@@ -271,7 +271,9 @@ const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '
         if (beta) {
             const read = file => JSON.parse(fs.readFileSync(path.resolve(srcDir, 'designs', file)));
             const home = buildHome({ categories: links, unofficial: links_unofficial, groups: read('groups.json'), tasks: read('tasks.json') });
-            writePage("", "designs/home.pug", { home, ACCESS, VIEWS, sync_display, sync_tooltip })
+            // An icon as an SVG that takes the color of the text beside it
+            const icon = name => name ? fs.readFileSync(path.resolve(process.cwd(), `node_modules/bootstrap-icons/icons/${name}.svg`), 'utf8').replace(/<svg.*?>/s, '<svg class="icon" viewBox="0 0 16 16" aria-hidden="true">').replace(/\s*\n\s*/g, '') : '';
+            writePage("", "designs/home.pug", { home, icon, ACCESS, VIEWS, sync_display, sync_tooltip })
         }
         writePage("tutorial", "tutorial.pug", { imageSize })
 

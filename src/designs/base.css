@@ -7,21 +7,21 @@
   --bs-secondary-color: var(--soft);
   --bs-tertiary-bg: var(--frame);
   --bs-border-color: var(--hair);
-  --bs-border-radius: 2px;
-  --bs-border-radius-sm: 2px;
-  --bs-border-radius-lg: 2px;
+  --bs-border-radius: 6px;
+  --bs-border-radius-sm: 6px;
+  --bs-border-radius-lg: 6px;
   --bs-body-font-family: var(--sans);
-  --bs-body-font-size: .9375rem;
-  --bs-body-line-height: 1.4;
+  --bs-body-font-size: 1rem;
+  --bs-body-line-height: 1.5;
   --bs-link-color: var(--ink);
   --bs-link-hover-color: var(--ink);
   --bs-heading-color: var(--ink);
-  --sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+  --sans: "Segoe UI", -apple-system, "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
   --heading: var(--sans);
   --side: 2rem;
   --max: 90rem;
 }
-:root { color-scheme: light dark; scroll-padding-top: 4.5rem }
+:root { --h: 260; color-scheme: light dark; scroll-padding-top: 4.5rem }
 [data-bs-theme=light] { color-scheme: light }
 [data-bs-theme=dark] { color-scheme: dark }
 [hidden]:not([hidden=until-found]) { display: none !important }
@@ -33,6 +33,14 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 a:hover { color: inherit; text-decoration-color: currentColor }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; box-shadow: none }
 main:focus-visible, [tabindex="-1"]:focus-visible { outline: 0 }
+/* A subject's color, from its hue (--h): one lightness for all, so each has the
+   same contrast. --c is text on paper; --fill goes under white text. */
+:root, .hue {
+  --c: light-dark(oklch(.44 .13 var(--h)), oklch(.83 .09 var(--h)));
+  --fill: light-dark(oklch(.44 .13 var(--h)), oklch(.4 .09 var(--h)));
+  --wash: light-dark(oklch(.955 .028 var(--h)), oklch(.27 .035 var(--h)));
+}
+.icon { width: 1.125em; height: 1.125em; fill: currentColor; flex: none; vertical-align: -.2em; margin-right: .5rem }
 .wrap { max-width: var(--max); margin-inline: auto; padding-inline: var(--side) }
 .n { color: var(--soft); font-weight: 400 }
 
@@ -41,7 +49,7 @@ main:focus-visible, [tabindex="-1"]:focus-visible { outline: 0 }
 
 /* Bootstrap's controls, in the page's colors */
 .btn {
-  --bs-btn-font-size: .875rem; --bs-btn-padding-y: .3125rem; --bs-btn-padding-x: .75rem; --bs-btn-border-radius: 2px;
+  --bs-btn-font-size: .875rem; --bs-btn-padding-y: .3125rem; --bs-btn-padding-x: .75rem; --bs-btn-border-radius: 6px;
   transition: none; white-space: nowrap;
   &:focus-visible { box-shadow: none; outline: 3px solid var(--focus) }
 }
@@ -72,11 +80,12 @@ main:focus-visible, [tabindex="-1"]:focus-visible { outline: 0 }
 .compare { display: flex; flex-wrap: wrap; column-gap: 1rem; padding: .375rem var(--side); font-size: .8125rem; background: var(--ink); color: var(--paper);
   a { color: inherit; text-decoration-color: currentColor }
   [aria-current=true] { font-weight: 700; text-decoration-thickness: 3px } }
-.top { position: sticky; top: 0; z-index: 3; background: var(--frame); border-bottom: 1px solid var(--rule);
-  .wrap { display: flex; align-items: center; gap: 1rem; height: 3.5rem } }
-.brand { font: 700 1.25rem/1 var(--heading); white-space: nowrap;
+.top { position: sticky; top: 0; z-index: 3; color: var(--ink); background: var(--bar); border-bottom: 1px solid var(--bar);
+  --ink: #fff; --paper: transparent; --edge: rgb(255 255 255 / .65); --frame: rgb(255 255 255 / .16); --focus: #ffd54a;
+  .wrap { display: flex; align-items: center; gap: 1rem; height: 4rem } }
+.brand { font: 700 1.375rem/1 var(--heading); white-space: nowrap; color: inherit;
   a { text-decoration: none }
-  span { font: 600 .75rem/1 var(--sans); border: 1px solid var(--ink); border-radius: 2px; padding: 2px 6px; margin-left: .375rem; vertical-align: .15em } }
+  span { font: 600 .75rem/1 var(--sans); border: 1px solid currentColor; border-radius: 4px; padding: 3px 7px; margin-left: .375rem; vertical-align: .15em } }
 .top .back { margin-left: .5rem }
 #theme { margin-left: auto }
 .foot { border-top: 1px solid var(--rule); margin-top: 3rem; padding-block: 1.25rem 2rem; font-size: .875rem; color: var(--soft);

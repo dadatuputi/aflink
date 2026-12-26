@@ -30,9 +30,10 @@ mixin row(link)
     +more(link)
 
 mixin group(group, heading = 'h2')
-  section.group(id=group.id aria-labelledby=`h-${group.id}`)
+  section.group.hue(style=`--h:${group.hue}` id=group.id aria-labelledby=`h-${group.id}`)
     header
       #{heading}(id=`h-${group.id}`)
+        != icon(group.icon)
         = group.name
         |  
         span.n= group.links.length
@@ -43,7 +44,7 @@ mixin group(group, heading = 'h2')
 
 //- Opens without JavaScript; home.js adds Pin, Copy and Report broken
 mixin details(link)
-  aside.details(popover id=`d-${link.id}` aria-labelledby=`t-${link.id}` data-category=link.category data-group=link.group data-terms=link.terms data-in=link.views.join(' ') data-access=link.access data-popular=link.popular data-official=String(link.official) data-dropped=link.dropped data-summary=link.summary)
+  aside.details(popover id=`d-${link.id}` aria-labelledby=`t-${link.id}` data-category=link.category data-group=link.group data-hue=link.hue data-terms=link.terms data-in=link.views.join(' ') data-access=link.access data-popular=link.popular data-official=String(link.official) data-dropped=link.dropped data-summary=link.summary)
     h2(id=`t-${link.id}`)= link.title
     a.url(href=link.url)= link.url
     .acts
@@ -98,7 +99,7 @@ mixin key
 //- Shown once home.js can answer it
 mixin search
   form.search(role='search' hidden)
-    input#q.form-control(type='search' aria-label='Search links' placeholder='Name, acronym or purpose' autocomplete='off' autocapitalize='off' spellcheck='false' enterkeyhint='go')
+    input#q.form-control(type='search' aria-label='Search links' placeholder='Try “leave” or “LES”' autocomplete='off' autocapitalize='off' spellcheck='false' enterkeyhint='go')
 
 //- The boxes work without JavaScript, through the :has() rules below
 mixin views
@@ -187,7 +188,7 @@ mixin home-end
       button.btn.btn-outline-secondary.report-button(type='button') Report broken
     p.report-status(role='status')
   template#hit
-    li.hit
+    li.hit.hue
       .what
         a
         p.sum
