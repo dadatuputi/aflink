@@ -84,3 +84,16 @@ main .container.mcp { max-width: 64rem }
   &::before { content: ''; position: absolute; left: .25rem; top: .3em; width: .5rem; height: .875rem; border: solid var(--gold); border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -.15em } } }
 .note { font-size: .875rem; color: var(--soft); margin-top: 1.5rem }
 main .container ol.list-group-numbered > li { counter-increment: step; padding-left: 2.5rem; border: 0; &::before { content: counter(step); top: .75rem } }
+.server .checked { --good: light-dark(#17703a, #6fd492); &.is-ok dd { color: var(--good); font-weight: 600 } &.is-off dd { color: var(--bad); font-weight: 600 } }
+.votes { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .625rem }
+.vote { display: inline-flex; align-items: center; gap: .375rem; min-height: 2rem; padding: .1875rem .75rem; border: 1px solid var(--edge); border-radius: 999px; background: none; color: var(--ink); font: 400 .8125rem/1.45 var(--sans);
+  &:hover { background: var(--frame) }
+  &:disabled { opacity: .6 }
+  .n { font-weight: 600; font-variant-numeric: tabular-nums; &:empty { display: none } }
+  &[aria-pressed='true'] { background: var(--frame); border-color: var(--ink); font-weight: 600 }
+  &[data-kind='star'][aria-pressed='true'] .icon { fill: var(--gold); stroke: var(--gold) }
+  &[data-kind='down'] { color: var(--soft); &[aria-pressed='true'] { color: var(--ink) } } }
+@media (pointer: coarse) { .vote { min-height: 2.75rem } }
+#mcp-human:not(:empty) { margin-top: 1rem }
+#mcp-said:not(.visually-hidden) { margin-top: 1rem; padding: .75rem 1rem; border-left: 4px solid var(--bad); background: var(--card); border-radius: .375rem }
+.server [hidden] { display: none !important }

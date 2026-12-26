@@ -5,11 +5,13 @@
 //                            kept in the D1 database until handled
 //   POST /feedback/report    a listed link that does not open
 //   POST /feedback/signals   one summary of how a visit's searching went
+//   POST /feedback/vote, GET /feedback/votes   see votes.js
 //
 // Reports and signals go to Workers Analytics Engine, which deletes them after
 // three months. No address, user agent or visitor id is stored.
 import '../../src/includes/js/scrub.js'
 import { hasContactInfo, hasEmail } from './contact-info.js'
+import { vote, votes } from './votes.js'
 
 const scrub = globalThis.aflinkScrub
 
@@ -45,6 +47,7 @@ export function createFeedback (links) {
     suggest: (body, env, request) => suggest(body, env, request, { byId, byAddress }),
     report: (body, env, request) => report(body, env, request, byId),
     signals,
+    vote: async (body, env, request) => { await slowDown(env.VOTE_LIMIT, request); return vote(body, env, { Refused, human }) },
   }
 
   return async function handleFeedback (request, env, action) {
@@ -53,6 +56,10 @@ export function createFeedback (links) {
     const cors = origin === site ? { 'access-control-allow-origin': site, 'access-control-allow-headers': 'content-type', vary: 'origin' } : {}
     const answer = (status, body) => Response.json(body, { status, headers: { ...cors, 'cache-control': 'no-store' } })
 
+    if (action === 'votes' && request.method === 'GET') {
+      if (!env.DB) return answer(503, { ok: false, error: 'Not available here' })
+      return Response.json({ ok: true, ...await votes(env) }, { headers: { 'cache-control': 'public, max-age=60' } })
+    }
     if (!Object.hasOwn(actions, action)) return answer(404, { ok: false, error: 'Not found' })
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
     if (request.method !== 'POST') return answer(405, { ok: false, error: 'POST only' })

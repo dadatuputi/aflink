@@ -23,8 +23,11 @@
   "ratelimits": [
     { "name": "SUGGEST_LIMIT", "namespace_id": "1003", "simple": { "limit": 5, "period": 60 } },
     { "name": "REPORT_LIMIT", "namespace_id": "1004", "simple": { "limit": 5, "period": 60 } },
-    { "name": "SIGNAL_LIMIT", "namespace_id": "1005", "simple": { "limit": 20, "period": 60 } }
+    { "name": "SIGNAL_LIMIT", "namespace_id": "1005", "simple": { "limit": 20, "period": 60 } },
+    { "name": "VOTE_LIMIT", "namespace_id": "1006", "simple": { "limit": 6, "period": 60 } }
   ],
+  // Daily: asks each hosted MCP server for its tools (src/votes.js)
+  "triggers": { "crons": ["40 9 * * *"] },
   "d1_databases": [
     { "binding": "DB", "database_name": "aflink-beta", "database_id": "f742d487-1dee-4983-8e6d-baf4ccb29ce1" }
   ],

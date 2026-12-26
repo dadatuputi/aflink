@@ -36,7 +36,7 @@ html.bg-spice-brown(lang='en')
             h2(id=key)= label
             ul.servers
               each server in servers
-                li.server
+                li.server(data-server=server.name)
                   h3
                     a(href=server.url)= server.name
                   if server.official
@@ -64,6 +64,12 @@ html.bg-spice-brown(lang='en')
                         +icon(server.registry ? 'check' : 'minus')
                         |  Registry
                       dd= server.registry ? 'Listed' : 'Not listed'
+                    if server.endpoint
+                      .checked(hidden)
+                        dt
+                          +icon('clock')
+                          |  Checked
+                        dd
                   if server.endpoint
                     p.address
                       +icon('link')
@@ -73,6 +79,19 @@ html.bg-spice-brown(lang='en')
                     p.address
                       +icon('download')
                       |  You host this one yourself
+                  //- Filled in and shown by mcp.js
+                  .votes(hidden)
+                    button.vote(type='button' data-kind='star' aria-pressed='false' title='Star it: it works well for me')
+                      +icon('star')
+                      span.n 0
+                      span.visually-hidden  stars. Star #{server.name}
+                    button.vote(type='button' data-kind='down' aria-pressed='false' title='Report that it is not working')
+                      +icon('flag')
+                      span.n
+                      span.label  Not working?
+                      span.visually-hidden  Report #{server.name}
+        #mcp-human
+        p#mcp-said.visually-hidden(role='status')
         h2 Official servers
         p
           | We found no MCP server run by the Department of Defense that opens from the public internet. If you know of one,
@@ -84,8 +103,10 @@ html.bg-spice-brown(lang='en')
           li We can name who runs it, and its data is public or official.
           li It only reads, or it says plainly what it can change.
           li We note whether it is in the official MCP Registry.
+          li Once a day we ask each hosted server for its list of tools, and show whether it answered.
+          li Stars and “not working” reports come from visitors. We keep the vote and nothing about who cast it.
         p.note
-          | Addresses checked against the Registry on #{day(directory.checked)}; we have not tested whether each server answers. Your
+          | Addresses checked against the Registry on #{day(directory.checked)}. Your
           | assistant can search this list too, with the search_mcp_servers tool on aflink’s own server.
   else
     main
@@ -145,3 +166,9 @@ html.bg-spice-brown(lang='en')
     include designs/foot.pug
   else
     include includes/foot.pug
+  if design
+    script(data-ours=ours).
+      var turnstileKey = !{JSON.stringify(turnstileKey)};
+    script(data-ours=ours)
+      include designs/mcp.js
+    script(data-cfasync='false' async src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit')

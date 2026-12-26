@@ -6,6 +6,7 @@ import fs from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 
 import { createFeedback, LIMITS } from '../search_worker/src/feedback.js'
+import { checkServer, checkServers, DAILY_CAP, DOWN_DAYS } from '../search_worker/src/votes.js'
 
 const SITE = 'https://beta.example'
 const LINKS = [{ contentId: 'pay', title: 'myPay', link: 'https://mypay.dfas.mil/' }]
@@ -13,11 +14,12 @@ const LINKS = [{ contentId: 'pay', title: 'myPay', link: 'https://mypay.dfas.mil
 // D1's interface over node:sqlite
 function database () {
   const db = new DatabaseSync(':memory:')
-  db.exec(fs.readFileSync(new URL('../search_worker/migrations/0001_suggestions.sql', import.meta.url), 'utf8'))
+  for (const file of ['0001_suggestions.sql', '0002_votes.sql']) db.exec(fs.readFileSync(new URL(`../search_worker/migrations/${file}`, import.meta.url), 'utf8'))
   const prepare = (sql, args = []) => ({
     bind: (...values) => prepare(sql, values),
     run: async () => db.prepare(sql).run(...args),
     first: async () => db.prepare(sql).get(...args) ?? null,
+    all: async () => ({ results: db.prepare(sql).all(...args) }),
   })
   return { prepare, all: sql => db.prepare(sql).all().map(r => ({ ...r })) }
 }
@@ -35,7 +37,11 @@ function site ({ human = true, ...env } = {}) {
     }), { DB, SIGNALS, TURNSTILE_SECRET: 'x', ...env }, action)
     return { status: res.status, ...await res.json() }
   }
-  return { DB, points, send }
+  const get = async action => {
+    const res = await handle(new Request(`${SITE}/feedback/${action}`), { DB, SIGNALS, ...env }, action)
+    return { status: res.status, ...await res.json() }
+  }
+  return { DB, points, send, get }
 }
 const ADD = { kind: 'add', title: 'New Site', url: 'new.af.mil', tags: ['dod-wide', 'made-up'], token: 't' }
 
@@ -123,4 +129,64 @@ test('scrub cuts long searches and drops personal ones', () => {
   assert.equal(globalThis.aflinkScrub('a'.repeat(60)).length, 40)
   for (const text of ['555 010 0199', '(555) 010-0199', '1.2.3.4.5.6', '123/45/6789', '123–45–6789', '123_45_6789', '01/02/1990', '１２３４５６', 'me@mail.mil', 'me＠mail.mil', '', null]) assert.equal(globalThis.aflinkScrub(text), null)
   assert.equal(globalThis.aflinkScrub('af form 1206'), 'af form 1206')
+})
+
+const STAR = { subject: 'mcp:aflink', kind: 'star', token: 't' }
+
+test('a star counts, can be taken back, and needs a listed server and the spam check', async () => {
+  const { DB, send, get } = site()
+  assert.deepEqual([(await send('vote', STAR)).count, (await send('vote', STAR)).count], [1, 2])
+  assert.equal((await send('vote', { ...STAR, undo: true })).count, 1)
+  assert.equal((await send('vote', { ...STAR, kind: 'down' })).count, 1)
+  assert.deepEqual((await get('votes')).servers.aflink, { star: 1, down: 1 })
+  assert.equal((await send('vote', { ...STAR, subject: 'mcp:Made up' })).status, 400)
+  assert.equal((await send('vote', { ...STAR, kind: 'boo' })).status, 400)
+  assert.equal((await send('vote', { ...STAR, token: '' })).status, 400)
+  assert.equal((await site({ human: false }).send('vote', STAR)).status, 400)
+  assert.deepEqual(Object.keys(DB.all('SELECT * FROM votes')[0]).sort(), ['day', 'id', 'kind', 'subject'])
+})
+
+test('a server takes only so many votes a day, and old reports stop counting', async () => {
+  const { DB, send, get } = site()
+  for (let i = 0; i < DAILY_CAP; i++) await send('vote', STAR)
+  assert.equal((await send('vote', STAR)).status, 429)
+  const old = new Date(Date.now() - DOWN_DAYS * 864e5).toISOString().slice(0, 10)
+  await DB.prepare("INSERT INTO votes (subject, kind, day) VALUES ('mcp:aflink', 'down', ?1), ('mcp:aflink', 'star', ?1)").bind(old).run()
+  assert.deepEqual((await get('votes')).servers.aflink, { star: DAILY_CAP + 1, down: 0 })
+  // Only a vote cast today can be taken back
+  await DB.prepare("DELETE FROM votes WHERE day <> ?1").bind(old).run()
+  assert.equal((await send('vote', { ...STAR, undo: true })).count, 1)
+})
+
+test('votes are refused past the rate limit', async () => {
+  const { send } = site({ VOTE_LIMIT: { limit: async () => ({ success: false }) } })
+  assert.equal((await send('vote', STAR)).status, 429)
+})
+
+test('the daily check records which servers list their tools', async () => {
+  const { DB, get } = site()
+  const answers = endpoint => endpoint.includes('aflink') ? { ok: 1, tools: 2, detail: '' } : { ok: 0, tools: 0, detail: endpoint.includes('veteranhq') ? '401' : 'TimeoutError' }
+  await checkServers({ DB }, async endpoint => answers(endpoint))
+  await checkServers({ DB }, async endpoint => answers(endpoint))
+  const { servers } = await get('votes')
+  const day = new Date().toISOString().slice(0, 10)
+  assert.deepEqual(servers.aflink.check, { day, ok: true, tools: 2, signIn: false })
+  assert.deepEqual(servers['VA disability benefits'].check, { day, ok: false, tools: 0, signIn: true })
+  assert.equal(servers['Military pay'], undefined)
+})
+
+test('a server is asked to start a session, then for its tools, as JSON or a stream', async () => {
+  const sent = []
+  const stream = body => new Response(`event: message\ndata: ${JSON.stringify(body)}\n\n`, { headers: { 'content-type': 'text/event-stream', 'mcp-session-id': 's1' } })
+  globalThis.fetch = async (url, { headers, body }) => {
+    const { id, method } = JSON.parse(body)
+    sent.push([method, headers['mcp-session-id'], headers['mcp-protocol-version']])
+    return method === 'initialize' ? stream({ jsonrpc: '2.0', id, result: { protocolVersion: '2025-03-26' } }) : Response.json({ jsonrpc: '2.0', id, result: { tools: [{}, {}, {}] } })
+  }
+  assert.deepEqual(await checkServer('https://mcp.example/mcp'), { ok: 1, tools: 3, detail: '' })
+  assert.deepEqual(sent, [['initialize', undefined, undefined], ['tools/list', 's1', '2025-03-26']])
+  globalThis.fetch = async () => new Response('', { status: 401 })
+  assert.deepEqual(await checkServer('https://mcp.example/mcp'), { ok: 0, tools: 0, detail: '401' })
+  globalThis.fetch = async () => { throw new DOMException('late', 'TimeoutError') }
+  assert.equal((await checkServer('https://mcp.example/mcp')).detail, 'TimeoutError')
 })

@@ -141,6 +141,43 @@ onPage('what changed is a year of dots, walked by dot, button and key', { ...bet
   await check(page, 1280)
 })
 
+onPage('an MCP server shows its last check, and takes a star and a report', { ...beta, serviceWorkers: 'block' }, async (page, site) => {
+  await open(page, site, '/mcp-servers/')
+  const sent = []
+  let stars = 3
+  await page.route('**/feedback/votes', route => route.fulfill({ json: { ok: true, servers: {
+    aflink: { star: stars, down: 0, check: { day: '2026-12-26', ok: true, tools: 2, signIn: false } },
+    'VA disability benefits': { star: 0, down: 2, check: { day: '2026-12-26', ok: false, tools: 0, signIn: false } },
+  } } }))
+  await page.route('**/feedback/vote', route => {
+    const body = JSON.parse(route.request().postData())
+    sent.push(body)
+    return body.subject === 'mcp:Military pay' ? route.fulfill({ status: 429, json: { ok: false, error: 'Try tomorrow.' } }) : route.fulfill({ json: { ok: true, count: body.undo ? --stars : ++stars } })
+  })
+  // The spam check's script, standing in: it passes at once
+  await page.route('https://challenges.cloudflare.com/**', route => route.fulfill({ contentType: 'text/javascript', body: 'window.turnstile = { render: (el, o) => { setTimeout(() => o.callback("t1")); window.asked = o; return 1 }, reset: () => setTimeout(() => window.asked.callback("t2")) }' }))
+  await page.reload()
+  const card = name => page.locator(`.server[data-server="${name}"]`)
+  await assert.doesNotReject(card('aflink').getByText('Answered 26 Dec, 2 tools').waitFor())
+  assert.equal(await card('VA disability benefits').getByText('No answer 26 Dec').isVisible(), true)
+  assert.equal(await card('VA disability benefits').getByText('2 reported this week').isVisible(), true)
+  assert.equal(await card('Military pay').locator('.checked').count(), 0)
+  const star = card('aflink').getByRole('button', { name: /Star aflink/ })
+  await star.click()
+  await assert.doesNotReject(card('aflink').locator('.vote[data-kind="star"][aria-pressed="true"]').waitFor())
+  assert.equal(await star.locator('.n').textContent(), '4')
+  assert.deepEqual(sent[0], { subject: 'mcp:aflink', kind: 'star', undo: false, token: 't1' })
+  // It is remembered, and a second press takes it back
+  await page.reload()
+  await assert.doesNotReject(card('aflink').locator('.vote[data-kind="star"][aria-pressed="true"]').waitFor())
+  await star.click()
+  await assert.doesNotReject(card('aflink').locator('.vote[data-kind="star"][aria-pressed="false"]').waitFor())
+  assert.equal(sent[1].undo, true)
+  await card('Military pay').getByRole('button', { name: /Report Military pay/ }).click()
+  await assert.doesNotReject(page.getByText('Try tomorrow.').waitFor())
+  await check(page, 1280)
+})
+
 onPage('without JavaScript the timeline is the spine, and its dots are links', { ...beta, javaScriptEnabled: false }, async (page, site) => {
   await page.goto(site.url + '/changes/')
   assert.equal(await page.locator('#tl').getAttribute('data-look'), 'spine')

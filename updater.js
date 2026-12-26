@@ -280,7 +280,7 @@ const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '
         fs.writeFileSync(path.resolve(outputDir, "changes.xml"), pug.renderFile(path.resolve(srcDir, "changes.xml.pug"), { ...options, ...locals, changeGroups, day }))
 
         writePage("access", "access.pug")
-        writePage("mcp-servers", "mcp-servers.pug", { directory: JSON.parse(fs.readFileSync(path.resolve(srcDir, "mcp_servers.json"))), day })
+        writePage("mcp-servers", "mcp-servers.pug", { directory: JSON.parse(fs.readFileSync(path.resolve(srcDir, "mcp_servers.json"))), day, turnstileKey }, { turnstile: beta })
         if (beta) writePage("suggest", "suggest.pug", { turnstileKey }, { turnstile: true })
 
         // write analytics page (only when the nightly pull has produced data)

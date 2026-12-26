@@ -210,6 +210,13 @@ changes the site by itself.
 | `/feedback/suggest` | links to add, correct or remove; needs Turnstile | D1 database `aflink-beta` ([table](migrations/0001_suggestions.sql)), until handled |
 | `/feedback/report` | links reported broken | Analytics Engine dataset `aflink_beta`, which deletes after three months |
 | `/feedback/signals` | how a visit's searching went, with scrubbed search text | the same dataset |
+| `/feedback/vote` | a star for an MCP server, or a report that it is not working; needs Turnstile | D1 ([table](migrations/0002_votes.sql)): subject, kind and day, nothing about the voter |
+
+`GET /feedback/votes` gives `/mcp-servers` each server's stars, its reports
+from the last seven days, and its last check. The check runs daily from the
+worker's cron trigger ([`src/votes.js`](src/votes.js)): it asks each hosted
+server to start a session and list its tools. A new migration is applied by
+hand: `npx wrangler d1 migrations apply aflink-beta --remote -c wrangler.beta.jsonc`.
 
 The dataset's rows are told apart by `blob1`:
 
