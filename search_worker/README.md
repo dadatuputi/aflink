@@ -234,6 +234,13 @@ Suggestions waiting for review (`closer_look` marks a site outside .mil and
 npx wrangler d1 execute aflink-beta --remote -c wrangler.beta.jsonc --command "SELECT * FROM suggestions WHERE status = 'new'"
 ```
 
+Delete each one once it is handled, since a note can hold anything a visitor
+typed:
+
+```sh
+npx wrangler d1 execute aflink-beta --remote -c wrangler.beta.jsonc --command "DELETE FROM suggestions WHERE id = 1"
+```
+
 `npm run beta:serve` in the repo root runs all of it locally on :8787.
 
 ## Development

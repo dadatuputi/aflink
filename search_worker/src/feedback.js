@@ -9,7 +9,7 @@
 // Reports and signals go to Workers Analytics Engine, which deletes them after
 // three months. No address, user agent or visitor id is stored.
 import '../../src/includes/js/scrub.js'
-import { hasContactInfo } from './contact-info.js'
+import { hasContactInfo, hasEmail } from './contact-info.js'
 
 const scrub = globalThis.aflinkScrub
 
@@ -17,6 +17,20 @@ export const LIMITS = { body: 8 * 1024, title: 120, url: 500, note: 500, searche
 export const TAGS = ['dod-wide', 'guard-reserve', 'civilian', 'space-force']
 const KINDS = ['add', 'correct', 'remove']
 const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
+
+// Six digits with no letter between them may be an ID, phone number or birth
+// date. A publication's number, such as 36-2903, may stay.
+const PUBLICATION = /(?<!\p{Nd}[^\p{L}\p{Nd},;]*)\d{2}-\d{3,4}(?![^\p{L}\p{Nd},;]*\p{Nd})/gu
+const isPersonal = text => {
+  text = text.normalize('NFKC')
+  return hasContactInfo(text) || text.includes('@') || /\p{Nd}(?:[^\p{L}\p{Nd}]*\p{Nd}){5}/u.test(text.replace(PUBLICATION, 'x'))
+}
+// Addresses hold long numbers of their own, so only these two shapes count
+const isPersonalAddress = url => {
+  let text = url.href
+  try { text = decodeURIComponent(text) } catch { /* not encoded text */ }
+  return hasEmail(text) || /(?<!\d)\d{3}-\d{2}-\d{4}(?!\d)/.test(text)
+}
 
 const address = url => url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '').toLowerCase()
 
@@ -73,7 +87,7 @@ const line = (value, name, max) => {
 function webAddress (value) {
   const text = line(value, 'The address', LIMITS.url)
   let url
-  try { url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(text) ? text : `https://${text}`) } catch { throw new Refused(400, 'That address is not a web address.') }
+  try { url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : `https://${text}`) } catch { throw new Refused(400, 'That address is not a web address.') }
   if (!/^https?:$/.test(url.protocol) || !url.hostname.includes('.') || url.username || url.password) throw new Refused(400, 'That address is not a web address.')
   return url
 }
@@ -89,7 +103,8 @@ async function suggest (body, env, request, { byId, byAddress }) {
   if (kind === 'add' && !title) throw new Refused(400, 'Give the link a name.')
   const url = kind === 'add' || body.url ? webAddress(body.url) : null
   if (kind === 'correct' && !title && !url && !note && !tags.length) throw new Refused(400, 'Say what should change.')
-  if ([title, note].some(text => hasContactInfo(text))) throw new Refused(400, 'Leave out names, phone numbers and email addresses.')
+  if ([title, note].some(isPersonal)) throw new Refused(400, 'Leave out names, email addresses, and phone, ID or date numbers.')
+  if (url && isPersonalAddress(url)) throw new Refused(400, 'That address holds an email address or ID number. Remove that part.')
 
   const listed = kind === 'add' && byAddress.get(address(url.href))
   if (listed) return { listed: listed.title, message: `Already listed as “${listed.title}”.` }

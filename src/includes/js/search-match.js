@@ -67,7 +67,9 @@
   // whole normalized form ("e-mail" → "email"), or failing that on all of its
   // multi-character punctuation-separated parts ("mail"; the lone "e" is
   // dropped so single characters never match on their own). Filler goes when
-  // other words remain: "put in for leave" searches for "leave".
+  // other words remain: "put in for leave" searches for "leave". A word keeps
+  // the filler typed just before it as its lead, so "my vector" can still put
+  // MyVector first.
   function parseQuery(value) {
     var words = String(value == null ? "" : value).toLowerCase()
       .split(/\s+/).filter(Boolean).map(function (w) {
@@ -77,8 +79,14 @@
             .filter(function (p) { return p.length > 1; })
         };
       }).filter(function (w) { return w.whole; });
-    var telling = words.filter(function (w) { return !FILLER.has(w.whole); });
-    return telling.length ? telling : words;
+    var telling = words.filter(function (w, i) {
+      var before = words[i - 1];
+      w.lead = before && FILLER.has(before.whole) ? before.whole : "";
+      return !FILLER.has(w.whole);
+    });
+    if (telling.length) return telling;
+    words.forEach(function (w) { w.lead = ""; });
+    return words;
   }
 
   var FILLER = new Set(("a an and any are ask book can could do does due find for from get go how i im in is last latest me my need of on one or " +
@@ -173,8 +181,11 @@
     if (words.length > 1) {
       if (title.norm.indexOf(phrase) > -1 || (terms && indexAtWordStart(terms, phrase) > -1)) score += RANK.phrase;
     }
+    // And when a name holds the filler too: "my training" is My Training
+    var led = words.map(function (w) { return w.lead + w.whole; }).join("");
+    if (led !== phrase && (indexAtWordStart(title, led) > -1 || (terms && indexAtWordStart(terms, led) > -1))) score += RANK.phrase;
     // Someone noted that this is what people mean by these very words
-    if (prepared.eachTerm.indexOf(phrase) > -1) score += RANK.wholeTerm;
+    if (prepared.eachTerm.indexOf(phrase) > -1 || prepared.eachTerm.indexOf(led) > -1) score += RANK.wholeTerm;
     if (words.length) score += prepared.popular * RANK.popular;
     // An unofficial link stays below every official one whose name matches
     if (prepared.unofficial) score = Math.min(score, RANK.strongPerWord * words.length);

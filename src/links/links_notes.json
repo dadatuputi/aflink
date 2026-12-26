@@ -146,6 +146,9 @@
       ]
     },
     "4d27d77b-4d4d-4dbb-8406-81fafa89b93a": {
+      "tags": [
+        "dod-wide"
+      ],
       "terms": [
         "will",
         "power of attorney",
@@ -451,7 +454,7 @@
     },
     "c330D98A14B794B63014BBCE882AB063C": {
       "tags": [
-        "space-force"
+        "dod-wide"
       ]
     },
     "c330D98A14C7C2B3E014CDD8000700F35": {
@@ -560,6 +563,7 @@
     },
     "c6925EC1B3DB20FB5E044080020E329A9": {
       "tags": [
+        "dod-wide",
         "civilian"
       ]
     },
@@ -640,11 +644,7 @@
     },
     "c6925EC1B75010FB5E044080020E329A9": {
       "tags": [
-        "civilian"
-      ]
-    },
-    "c6925EC1B781F0FB5E044080020E329A9": {
-      "tags": [
+        "dod-wide",
         "civilian"
       ]
     },
@@ -713,6 +713,7 @@
     },
     "c6925EC1B98880FB5E044080020E329A9": {
       "tags": [
+        "dod-wide",
         "civilian"
       ],
       "terms": [
@@ -792,6 +793,7 @@
     },
     "c88B4F00B39C57917013AE55DE8F63B8C": {
       "tags": [
+        "dod-wide",
         "guard-reserve"
       ]
     },
@@ -834,6 +836,7 @@
     },
     "c88B4F00B42819409014294D167ED0085": {
       "tags": [
+        "dod-wide",
         "civilian"
       ]
     },
@@ -856,6 +859,7 @@
     },
     "c88B4F00B448F00880144ACD167D90491": {
       "tags": [
+        "dod-wide",
         "civilian"
       ]
     },
@@ -868,6 +872,7 @@
     },
     "c9AE79FCC76AF75C60176AF937A700002": {
       "tags": [
+        "dod-wide",
         "civilian"
       ],
       "terms": [
@@ -997,11 +1002,6 @@
         "cert voucher"
       ]
     },
-    "cE3494DD051CB1089015217E067510437": {
-      "tags": [
-        "civilian"
-      ]
-    },
     "cE3494DD0590D665D015A299A20201694": {
       "tags": [
         "dod-wide"
@@ -1099,6 +1099,101 @@
       "terms": [
         "portal",
         "portal login"
+      ]
+    },
+    "cE3494DD0549DC90E0154A66E0C600004": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c330D98A15B059EB0015B49136E5B03BB": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c0ECF2BB8451FAFE501453DDB51030369": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "cE3494DD043D9330A0143DADE6C740052": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c6925EC1B96B70FB5E044080020E329A9": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c88B4F00B3B95416E013B9A6EABA80125": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "cF575FC8E2231B533012260CBD0BD0552": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "cE3494DD05BC6DC2D015C36FBB37E09AC": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "cF575FC8E2231B533012260C3294F054E": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c742E16CC8005A096018005EDBF75008E": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c6925EC1BD0E40FB5E044080020E329A9": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c6925EC1BE1C00FB5E044080020E329A9": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "cA4057E1F31340BF60131AFF08BA01718": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c6925EC1B627F0FB5E044080020E329A9": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c6925EC1BACEF0FB5E044080020E329A9": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c330D98A14A79627C014AB000A6FE012C": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "6f2d5817-b84b-44cc-b0c3-07f304ff1bf9": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "09f201d5-c92f-4d49-904b-10a9600933ef": {
+      "tags": [
+        "dod-wide"
+      ]
+    },
+    "c001A940387F316FC0187F466A0E70016": {
+      "tags": [
+        "space-force"
       ]
     }
   }

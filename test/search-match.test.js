@@ -132,6 +132,15 @@ test('score ranks whole title > title start > word start (or a capital inside on
   assert.ok(score('E-mail', 'e-mail') > score('Mail and E things', 'e-mail'))
 })
 
+test('filler typed before a word counts when the name holds it', () => {
+  const score = (title, query, extra = {}) => match({ title, url: '', category: '', ...extra }, query).score
+  assert.ok(score('MyVector', 'my vector') > score('Red Vector Program', 'my vector'))
+  assert.ok(score('My Training', 'go to my training') > score('Training and Force Development', 'go to my training'))
+  assert.ok(score('Legal', 'power of attorney', { terms: 'power of attorney' }) > score('Attorney power', 'power of attorney'))
+  assert.equal(score('LeaveWeb', 'my leave'), score('LeaveWeb', 'leave'))
+  assert.equal(score('My', 'my'), 100)
+})
+
 test('the reported case: exact and prefix title matches beat a description match', () => {
   const words = parseQuery('utap')
   const links = [

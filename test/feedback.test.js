@@ -76,6 +76,17 @@ test('refuses what it should', async () => {
   assert.deepEqual(DB.all('SELECT * FROM suggestions'), [])
 })
 
+test('a suggestion with personal details is refused, one with a publication number is not', async () => {
+  const { DB, send } = site()
+  for (const change of [{ note: 'my SSN is 123-45-6789' }, { note: 'DoD ID 1234567890' }, { note: 'ring 555–010–0199' }, { note: 'born 01/02/1990' },
+    { title: 'me＠example.com' }, { note: '36-2903 4567' }, { url: 'https://new.af.mil/?user=jane.doe%40example.com' }, { url: 'https://new.af.mil/123-45-6789' }]) {
+    assert.equal((await send('suggest', { ...ADD, ...change })).status, 400, JSON.stringify(change))
+  }
+  assert.deepEqual(DB.all('SELECT * FROM suggestions'), [])
+  assert.equal((await send('suggest', { ...ADD, url: 'new.af.mil:8443/Article/871839123', note: 'See AFI 36-2903, 36-2406 and Form 1206' })).status, 200)
+  assert.equal(DB.all('SELECT * FROM suggestions')[0].url, 'https://new.af.mil:8443/Article/871839123')
+})
+
 test('a failed spam check stores nothing', async () => {
   const { DB, send } = site({ human: false })
   assert.equal((await send('suggest', ADD)).status, 400)
@@ -110,6 +121,6 @@ test('the site worker, which has no storage, says so', async () => {
 test('scrub cuts long searches and drops personal ones', () => {
   assert.equal(globalThis.aflinkScrub('  LES  statement '), 'les statement')
   assert.equal(globalThis.aflinkScrub('a'.repeat(60)).length, 40)
-  for (const text of ['555 010 0199', '(555) 010-0199', '1.2.3.4.5.6', 'me@mail.mil', '', null]) assert.equal(globalThis.aflinkScrub(text), null)
+  for (const text of ['555 010 0199', '(555) 010-0199', '1.2.3.4.5.6', '123/45/6789', '123–45–6789', '123_45_6789', '01/02/1990', '１２３４５６', 'me@mail.mil', 'me＠mail.mil', '', null]) assert.equal(globalThis.aflinkScrub(text), null)
   assert.equal(globalThis.aflinkScrub('af form 1206'), 'af form 1206')
 })
