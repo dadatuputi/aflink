@@ -69,7 +69,7 @@ for (const [width, height] of [[1920, 1080], [1366, 768]]) {
     assert.ok(dock.top - search.bottom >= 100, `gap ${dock.top - search.bottom}`)
     assert.ok(dock.bottom <= height && dock.bottom > height - 40, `lists end at ${dock.bottom}`)
     assert.equal(await page.evaluate(() => document.activeElement.id), 'q')
-    for (const part of ['#pinned', '#most', '.dock .chips', '.key']) assert.equal(await page.locator(part).isVisible(), true, part)
+    for (const part of ['#pinned', '#most', '.dock .chips', '.dock .key']) assert.equal(await page.locator(part).isVisible(), true, part)
     // Saved beside Most opened
     assert.ok((await box(page, '#most')).left > (await box(page, '#pinned')).right)
   })
@@ -171,6 +171,48 @@ onPage('a task fills the list, takes a search, and Back, Escape or its chip leav
   assert.match(await page.locator('#scope').textContent(), /^All links/)
   await page.locator('#scope').click()
   assert.equal(await listing(page), false)
+})
+
+onPage('the box takes typing before the page has arrived, and searches for it', beta, async (page, site) => {
+  // Types as soon as the box exists, long before the script at the end runs
+  await page.addInitScript(() => new MutationObserver((_, watch) => {
+    const q = document.getElementById('q')
+    if (!q) return
+    watch.disconnect()
+    window.early = { shown: q.checkVisibility() }
+    q.value = 'leaveweb'
+  }).observe(document, { childList: true, subtree: true }))
+  await open(page, site)
+  assert.equal((await page.evaluate(() => window.early)).shown, true)
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'q')
+  assert.match(await page.locator('#hits a').first().textContent(), /^LeaveWeb/)
+})
+
+onPage('Escape leaves a search, a task and the filters in turn, and leaves no spent steps behind', beta, async (page, site) => {
+  await open(page, site)
+  const steps = await page.evaluate(() => history.length)
+  for (let round = 0; round < 3; round++) {
+    await page.locator('#q').pressSequentially('pay')
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => !location.search)
+  }
+  assert.ok(await page.evaluate(() => history.length) <= steps + 1)
+  await page.locator('#q').fill('pay')
+  await page.locator('.view', { hasText: 'No CAC' }).click()
+  await page.locator('#q').focus()
+  await page.keyboard.press('Escape')
+  assert.equal(await listing(page), true)
+  await page.keyboard.press('Escape')
+  assert.equal(await listing(page), false)
+  // The meaning of the signs comes with a list that has one
+  await page.locator('#q').fill('leaveweb')
+  assert.equal(await page.locator('#results .key').isVisible(), true)
+  assert.equal(await page.evaluate(() => { const r = document.querySelector('#hits .sign').getBoundingClientRect(); return document.elementFromPoint(r.x + 2, r.y - 12) !== null }), true)
+  await page.goto(`${site.url}/?in=constructor`)
+  assert.equal(await listing(page), false)
+  await page.goto(`${site.url}/?in=saved`)
+  assert.equal(await page.locator('#found').textContent(), 'No saved links yet')
+  assert.equal(await page.locator('#nothing').isVisible(), false)
 })
 
 onPage('a search shows the matching task, which opens it', beta, async (page, site) => {
@@ -276,6 +318,10 @@ onPage('an address-bar suggestion opens the link with that title and category', 
   const { title, category, url } = await page.locator('.details').nth(30).evaluate(el => ({ title: el.querySelector('h2').textContent, category: el.dataset.category, url: el.querySelector('.url').href }))
   await page.goto(`${site.url}/?q=${encodeURIComponent(`${title}\u200b {${category}}`)}`)
   await page.waitForURL(url)
+  // Back shows the search, and does not open the link again
+  await page.goBack()
+  await page.waitForTimeout(300)
+  assert.equal(new URL(page.url()).searchParams.get('q'), title)
 })
 
 onPage('a misspelling is corrected, and Enter does not follow the guess', beta, async (page, site) => {

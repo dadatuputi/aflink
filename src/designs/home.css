@@ -43,7 +43,7 @@
 :root:not(.ready):has(.views :checked) .group .n { display: none }
 .ready:not(.listing) :is(.views, #results) { display: none }
 .ready #browse { display: none }
-:root:not(.ready) { .first { min-height: 0 } .hint { display: none } .set::before { content: "Show only"; font-size: .875rem; color: var(--soft) } .dock { margin-top: 1.5rem } }
+:root:not(.ready) { .search { display: none } .first { min-height: 0 } .hint { display: none } .set::before { content: "Show only"; font-size: .875rem; color: var(--soft) } .dock { margin-top: 1.5rem } }
 
 /* The list: what a search, a task or "All links" shows */
 .listing {
@@ -56,7 +56,12 @@
 #results { width: 100%; max-width: 54rem; margin-inline: auto }
 #task-hits { align-items: center; &::before { content: "Tasks"; margin-right: .375rem; font-size: .875rem; color: var(--soft) } }
 .found { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; &:has(> :not([hidden])) { margin-bottom: 1rem } }
-.hits:not(:empty) { border: 1px solid var(--hair); border-radius: 10px; background: var(--card); overflow: clip }
+.hits:not(:empty) { border: 1px solid var(--hair); border-radius: 10px; background: var(--card) }
+.hits > :first-child { border-radius: 9px 9px 0 0 }
+.hits > :last-child { border-radius: 0 0 9px 9px }
+.hits > :only-child { border-radius: 9px }
+#results .key { justify-content: start; margin-top: .875rem; padding-top: 0; border: 0 }
+.hits:not(:has(.sign)) + .key { display: none }
 .hit { display: flex; align-items: center; gap: .75rem 1rem; padding: .875rem 1.25rem;
   & + li { border-top: 1px solid var(--hair) }
   .what { flex: 1; min-width: 0 }
@@ -147,3 +152,5 @@ mark { padding: 0 1px; border-radius: 2px; color: var(--ink); background: var(--
   .contents { .columns { grid-template-columns: 1fr 1fr; padding-top: .5rem } li a { padding-block: .6875rem } }
 }
 @media (max-width: 26rem) { .hero .brand { flex-wrap: wrap; justify-content: center; gap: .5rem; font-size: 1.5rem; img { height: 1.75rem } } }
+/* Windows high contrast drops backgrounds, which the signs are drawn with */
+@media (forced-colors: active) { .sign::before, .search::before, .pin::before, #h-saved::before { forced-color-adjust: none; background: CanvasText } }

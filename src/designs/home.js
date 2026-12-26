@@ -51,7 +51,9 @@
   // Saved and recent links, in this browser only. Storage can be blocked; they
   // then last as long as the page.
   const kept = {}
+  let unstored = false
   function read (name) {
+    if (unstored && kept[name]) return kept[name]
     try {
       const list = JSON.parse(localStorage.getItem('aflink-' + name) || '[]')
       return Array.isArray(list) ? list.filter(id => byId.has(id)) : []
@@ -59,7 +61,7 @@
   }
   function write (name, list) {
     kept[name] = list
-    try { localStorage.setItem('aflink-' + name, JSON.stringify(list)) } catch {}
+    try { localStorage.setItem('aflink-' + name, JSON.stringify(list)); unstored = false } catch { unstored = true }
   }
 
   // Runs a change that can remove the focused button, then keeps the focus on
@@ -99,7 +101,7 @@
     const on = before.includes(link.id)
     write('pins', on ? before.filter(id => id !== link.id) : [...before, link.id])
     redraw()
-    say(`${on ? 'Removed' : 'Saved'} ${link.title}`, () => { write('pins', before); redraw() })
+    say(`${on ? 'Removed' : 'Saved'} ${link.title}${unstored ? ', for this visit only: this browser’s storage is full or blocked' : ''}`, () => { write('pins', before); redraw() })
   }
   // The saved list is one of the things the list can show
   const redraw = () => keepFocus(() => { fillYours(); if (scope === 'saved') search() })
@@ -151,12 +153,13 @@
 
   // What the list is narrowed to: a task's id, 'all', 'saved' or nothing
   let scope = ''
-  const full = q.placeholder
+  // A narrow box gets the short invitation
+  const full = matchMedia('(max-width: 26rem)').matches ? `Search ${links.length} sites` : q.placeholder
   const SCOPES = { all: 'All links', saved: 'Saved' }
   const taskOf = id => tasks.find(task => task.id === id)
   const scopeName = () => SCOPES[scope] || taskOf(scope)?.name
   function setScope (to) {
-    scope = SCOPES[to] || taskOf(to) ? to : ''
+    scope = Object.hasOwn(SCOPES, to || '') || taskOf(to) ? to : ''
     const chip = $('#scope')
     chip.hidden = !scope
     chip.textContent = scopeName() || ''
@@ -271,9 +274,11 @@
     const total = scope ? inScope.size : links.length
     $('#found').textContent = !on ? '' :
       fixed ? `Nothing for “${query}”. Showing “${fixed}”.` :
-      !found.length ? (asked ? `Nothing for “${query}”` : 'Nothing here') :
+      !found.length ? (asked ? `Nothing for “${query}”` : scope === 'saved' ? 'No saved links yet' : 'Nothing here') :
       asked || found.length < total ? `${closest.length} of ${total}` : plural(found.length, 'link')
-    $('#nothing').hidden = !on || found.length > 0
+    $('#nothing').hidden = !on || found.length > 0 || (scope === 'saved' && !asked)
+    // Always on the page, so that the first count is read out too
+    $('#said').textContent = $('#found').textContent
     $('#wider').hidden = !elsewhere
     $('#every').hidden = !asked
     const suggest = new URL($('#suggest-missing').href)
@@ -306,12 +311,20 @@
 
   // The address holds the search, the task and the filters; Back leaves a list
   // before it leaves the site
+  // Closing a list returns to the step it was opened from, so that Back never
+  // walks through spent ones. `closing` holds the address still until then.
+  let closing = false
   function address (push) {
+    if (closing) return
+    if (results.hidden && history.state?.list) {
+      closing = true
+      return history.back()
+    }
     const next = new URLSearchParams()
     if (q.value.trim()) next.set('q', q.value)
     if (scope) next.set('in', scope)
     if (chosen().length) next.set('view', chosen().map(box => box.value).join(','))
-    history[push ? 'pushState' : 'replaceState'](null, '', location.pathname + (next.size ? '?' + next : ''))
+    history[push ? 'pushState' : 'replaceState'](push ? { list: true } : history.state, '', location.pathname + (next.size ? '?' + next : ''))
   }
   function restore () {
     const now = new URLSearchParams(location.search)
@@ -320,7 +333,12 @@
     setScope(now.get('in'))
     return search()
   }
-  addEventListener('popstate', restore)
+  addEventListener('popstate', () => {
+    if (!closing) return restore()
+    closing = false
+    // Typed since: that list gets its own step
+    if (!results.hidden) address(true)
+  })
   // One step in the history for each list, however it changes after
   function show (change) {
     const starts = results.hidden
@@ -371,20 +389,26 @@
     setViews([])
     setScope('')
     search()
-    address(true)
+    history.pushState(null, '', location.pathname)
     location.replace(a.hash)
   })
 
   // Following a link: a click is counted, remembered, and answered at once,
   // since many .mil sites take a long time to appear
-  document.addEventListener('click', event => {
+  function followed (event) {
     const a = event.target.closest('a[href]')
     const link = a && !a.closest('.fix') && linkOf(a)
     if (!link) return
     write('recent', [link.id, ...read('recent').filter(id => id !== link.id)].slice(0, 2 * RECENT))
     announce('follow', { row: link, position: hits.findIndex(hit => hit.link === link) + 1 })
     if (typeof gtag === 'function') gtag('event', 'link_click', { link_title: link.title, link_url: link.url, link_category: link.category })
-    if (event.ctrlKey || event.metaKey || event.shiftKey) return
+    return link
+  }
+  // A middle click opens a tab
+  document.addEventListener('auxclick', event => { if (event.button === 1) followed(event) })
+  document.addEventListener('click', event => {
+    const link = followed(event)
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return
     $('#leaving-title span').textContent = link.title
     $('.url', leaving).href = $('.url', leaving).textContent = link.url
     $('.mil-note', leaving).hidden = link.access !== 'mil'
@@ -436,9 +460,10 @@
     const at = $('a', event.target.closest('[data-id]') || $('template'))
     if (event.key === 'Escape' && toast.matches(':popover-open')) {
       hush()
-    } else if (event.key === 'Escape' && (q.value || scope) && (at || event.target === q)) {
+    } else if (event.key === 'Escape' && !results.hidden && (at || event.target === q)) {
       event.preventDefault()
-      show(() => { if (q.value) q.value = ''; else setScope('') })
+      // The search first, then the task, then the filters
+      show(() => { if (q.value) q.value = ''; else if (scope) setScope(''); else setViews([]) })
       q.focus()
     } else if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && (at || event.target === q)) {
       const all = walk()
@@ -480,13 +505,12 @@
   }
   addEventListener('hashchange', offerShared)
 
-  $('.search').hidden = false
-  root.classList.add('ready')
   fillYours()
   offerShared()
-  const found = restore()
-  // A narrow box gets the short invitation
-  if (!scope && q.scrollWidth > q.clientWidth) q.placeholder = `Search ${links.length} sites`
+  // What was typed while the page arrived is searched, unless the address asks
+  const early = q.value
+  let found = restore()
+  if (early && !params.has('q')) { q.value = early; show(() => {}) }
 
   // A suggestion picked in the address bar is "<title><hidden space> {CATEGORY}"
   // (search_worker/src/index.js): search the title, then follow the link with
@@ -494,8 +518,9 @@
   if (suggested && found.length) {
     const [title, tail = ''] = params.get('q').split('\u200b')
     const category = tail.match(/\{(.*)\}\s*$/)?.[1].toLowerCase()
+    // Back from the link returns to the search, not to the suggestion
+    history.replaceState(null, '', `${location.pathname}?q=${encodeURIComponent(title.trim())}`)
     const same = found.find(({ link }) => link.title.toLowerCase() === title.trim().toLowerCase() && (!category || link.category.toLowerCase() === category))
     $('.open', (same || found[0]).link.details).click()
   }
-  if (matchMedia('(pointer: fine)').matches && !location.hash) q.focus({ preventScroll: true })
 })()

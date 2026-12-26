@@ -22,6 +22,8 @@ head
       var saved = localStorage.getItem('aflink-theme');
       if (saved === 'light' || saved === 'dark') document.documentElement.dataset.bsTheme = saved;
     } catch (e) {}
+    // Scripts run: the search box shows at once, and the plain list stays away
+    document.documentElement.classList.add('ready');
   style !{designCss}
 
 mixin navigation(home)
