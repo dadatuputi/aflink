@@ -4,11 +4,13 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
-import { chromium, firefox } from 'playwright'
+import { chromium, firefox, webkit } from 'playwright'
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' }
 
-export const BROWSERS = [['chromium', chromium], ['firefox', firefox]]
+// BROWSERS=webkit runs a test in Safari's engine instead
+const ENGINES = { chromium, firefox, webkit }
+export const BROWSERS = (process.env.BROWSERS || 'chromium,firefox').split(',').map(name => [name, ENGINES[name]])
 
 export function serveSite (dir = '_site') {
   assert.ok(fs.existsSync(path.join(dir, 'index.html')), 'run `npm run dev:build` first (`npm run beta:build` for _beta)')
