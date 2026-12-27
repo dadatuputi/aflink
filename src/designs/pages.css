@@ -55,7 +55,6 @@ main img { border: 1px solid var(--edge); max-width: 100%; height: auto }
 @media (max-width: 48rem) { :root main h1 { font-size: 1.5rem } .view-button, .btn-outline-dark { min-height: 2.75rem; display: inline-flex; align-items: center } .chart-card { overflow: hidden } }
 
 /* Structure the eye can follow: marked headings, numbered steps, cards */
-.icon { flex: none; vertical-align: -.1875em }
 :root main .container h2 { margin-top: 2.25rem; padding: 0 0 .5rem .75rem; border-bottom: 1px solid var(--hair); position: relative; font-size: 1.25rem; scroll-margin-top: 1rem;
   &::before { content: ''; position: absolute; left: 0; top: .2em; height: 1em; width: 4px; border-radius: 2px; background: var(--gold) } }
 main .container ol { list-style: none; counter-reset: step; padding-left: 0;

@@ -20,14 +20,15 @@ const scriptHashes = html => [...html.matchAll(OUR_SCRIPT)]
 export const TURNSTILE = 'https://challenges.cloudflare.com'
 
 // Puts the page's policy right after <meta charset>, ahead of everything it
-// governs. turnstile: the page has the spam check.
-export function addCsp (html, { turnstile = false } = {}) {
+// governs. turnstile: the page has the spam check. forms: it opens /suggest
+// over itself.
+export function addCsp (html, { turnstile = false, forms = false } = {}) {
   const charset = '<meta charset="utf-8">'
   if (!html.includes(charset)) throw new Error('no <meta charset> to put the Content-Security-Policy after')
   const policy = [
     "default-src 'self'",
     `script-src ${[...new Set(scriptHashes(html))].join(' ')} ${TAG}${turnstile ? ` ${TURNSTILE}` : ''}`,
-    ...(turnstile ? [`frame-src ${TURNSTILE}`] : []),
+    ...(turnstile || forms ? [`frame-src${forms ? " 'self'" : ''}${turnstile ? ` ${TURNSTILE}` : ''}`] : []),
     "worker-src 'self'",
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: ${ANALYTICS}`,

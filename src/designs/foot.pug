@@ -12,6 +12,9 @@ footer.foot
     p Unofficial. Not run or endorsed by the Air Force or the Department of Defense.
 script(data-ours=ours)
   include theme.js
+if beta && !suggestPage
+  script(data-ours=ours)
+    include forms.js
 script(data-ours=ours).
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
 if !beta

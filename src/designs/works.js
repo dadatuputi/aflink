@@ -6,6 +6,7 @@
   const block = $('#works').content.firstElementChild
   const buttons = [...block.querySelectorAll('.vote')]
   const said = $('.said', block)
+  const where = $('.where', block)
   const SPAN = { home: 'in a year', mil: 'in a year', down: 'this week', cac: 'this week', moved: 'this month' }
   const BROKEN = ['down', 'cac', 'moved']
   const today = () => new Date().toISOString().slice(0, 10)
@@ -30,23 +31,21 @@
       const n = counts[link.id]?.[kind] || 0
       button.setAttribute('aria-pressed', cast(link.id, kind))
       $('.n', button).textContent = n || ''
-      const label = $('.label', button).textContent
-      if (n) button.setAttribute('aria-label', `${label}, ${n} ${SPAN[kind]}`)
-      else button.removeAttribute('aria-label')
+      button.setAttribute('aria-label', n ? `${button.dataset.tip}, ${n} ${SPAN[kind]}` : button.dataset.tip)
     }
   }
 
   document.addEventListener('aflink:details', event => {
     link = event.detail.row
     said.textContent = ''
+    where.hidden = true
     $('.human', block).replaceChildren()
     $('.fix', link.details).before(block)
     show()
   })
 
-  async function vote (button) {
+  async function send (button, kind, place) {
     const { id } = link
-    const kind = button.dataset.kind
     const undo = cast(id, kind)
     // Not the disabled attribute, which would drop the keyboard focus
     if (button.ariaDisabled === 'true') return
@@ -54,7 +53,7 @@
     said.textContent = ''
     try {
       const token = await aflinkHuman($('.human', block))
-      const res = await fetch('/feedback/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ subject: `link:${id}`, kind, undo, token }) })
+      const res = await fetch('/feedback/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ subject: `link:${id}`, kind, undo, place, token }) })
       const answer = await res.json()
       if (!answer.ok) throw new Error(answer.error)
       mine[id] = { ...mine[id], [kind]: undo ? '' : today() }
@@ -67,10 +66,25 @@
     }
     button.ariaDisabled = 'false'
     if (link.id === id) show()
+    return link.id === id
   }
-  block.addEventListener('click', event => {
+
+  const down = buttons.find(button => button.dataset.kind === 'down')
+  block.addEventListener('click', async event => {
     const button = event.target.closest('.vote')
-    if (button) vote(button)
+    const place = event.target.closest('.where button')?.dataset.place
+    if (place) {
+      where.hidden = true
+      // A site that keeps to government networks looks down from anywhere else
+      const fenced = place === 'home' && link.access === 'mil'
+      const shown = await send(fenced ? buttons.find(b => b.dataset.kind === 'mil') : down, fenced ? 'mil' : 'down', place)
+      if (shown && fenced && said.textContent.startsWith('Thank')) said.textContent = 'This site opens only on a government network, so that is expected. Counted as “Only on .mil”.'
+      down.focus()
+    } else if (button === down && !cast(link.id, 'down')) {
+      // Down from where? A site can be up and still not open from home
+      where.hidden = false
+      $('button', where).focus()
+    } else if (button) send(button, button.dataset.kind)
   })
 
   fetch('/feedback/votes').then(res => res.ok ? res.json() : Promise.reject(new Error())).then(all => {

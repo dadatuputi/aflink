@@ -18,6 +18,18 @@ export const KINDS = { mcp: ['star', 'down'], link: ['home', 'mil', 'down', 'cac
 export const DAILY_CAP = 20
 // A report says how a thing is now, so old ones stop counting. A star lasts.
 export const DAYS = { down: 7, cac: 7, moved: 30, home: 365, mil: 365 }
+// Where the visitor says they were when a link did not work
+export const PLACES = ['gov', 'home']
+
+// The kind of network a request came over, from the name of the network that
+// owns its address: the DoD's own, a cloud browser the DoD puts between its
+// computers and the internet (Menlo Security), or any other. The address is
+// not read here and never stored.
+const DOD = /\b(dod network information center|dnic|defense information systems|usaisc|navy network information center|air force systems networking)\b/i
+export const netOf = request => {
+  const owner = request.cf?.asOrganization || ''
+  return DOD.test(owner) ? 'mil' : /menlo security/i.test(owner) ? 'isolated' : 'other'
+}
 const CHECK_AS = 'aflink-mcp-check (+https://aflink.us/mcp-servers)'
 const PROTOCOL = '2025-06-18'
 
@@ -28,7 +40,7 @@ const kindsOf = (subject, links) => typeof subject !== 'string' ? null
   : SUBJECTS.has(subject) ? KINDS.mcp
     : subject.startsWith('link:') && links.has(subject.slice(5)) ? KINDS.link : null
 
-export async function vote (body, env, { Refused, human, links }) {
+export async function vote (body, env, { Refused, human, links, net = '' }) {
   const { subject, kind } = body
   const kinds = kindsOf(subject, links)
   if (!kinds) throw new Refused(400, 'That is not on the list any more.')
@@ -40,7 +52,9 @@ export async function vote (body, env, { Refused, human, links }) {
   } else {
     const { n } = await env.DB.prepare('SELECT COUNT(*) AS n FROM votes WHERE subject = ?1 AND kind = ?2 AND day = ?3').bind(subject, kind, today).first()
     if (n >= DAILY_CAP) throw new Refused(429, 'That one has taken all the votes it can today. Try tomorrow.')
-    await env.DB.prepare('INSERT INTO votes (subject, kind, day) VALUES (?1, ?2, ?3)').bind(subject, kind, today).run()
+    const about = kinds === KINDS.link
+    await env.DB.prepare('INSERT INTO votes (subject, kind, day, place, net) VALUES (?1, ?2, ?3, ?4, ?5)')
+      .bind(subject, kind, today, about && PLACES.includes(body.place) ? body.place : '', about ? net : '').run()
   }
   return { count: await count(env, subject, kind) }
 }

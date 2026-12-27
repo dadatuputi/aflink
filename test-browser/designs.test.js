@@ -451,8 +451,22 @@ onPage('a link takes "Did it work?", shows its reports, and leaving sends one su
   await cac.click()
   await assert.doesNotReject(works.locator('.vote[data-kind="cac"][aria-pressed="false"]').waitFor())
   assert.deepEqual([votes[1].undo, votes[1].token], [true, 't2'])
+  // "Site is down" asks from where before it counts
+  await works.getByRole('button', { name: 'Site is down, 2 this week' }).click()
+  assert.equal(votes.length, 2)
+  await works.getByRole('button', { name: 'A government network' }).click()
+  await assert.doesNotReject(works.locator('.vote[data-kind="down"][aria-pressed="true"]').waitFor())
+  assert.deepEqual([votes[2].kind, votes[2].place], ['down', 'gov'])
+  assert.equal(await works.locator('.where').isHidden(), true)
   await check(page, 1280)
-  await page.keyboard.press('Escape')
+  // The form opens over the page, with the link filled in
+  await page.locator('.details:popover-open .fix a').first().click()
+  const form = page.frameLocator('#form iframe')
+  await assert.doesNotReject(form.locator('#current strong').getByText('myPay').waitFor())
+  assert.equal(await form.locator('header.top').isVisible(), false)
+  assert.equal(await page.getByRole('dialog', { name: 'Fix a link' }).isVisible(), true)
+  await form.locator('#note').press('Escape')
+  await assert.doesNotReject(page.locator('#form:not([open])').waitFor({ state: 'attached' }))
   // A click that would open a tab, without the tab: browsers differ in what the page behind then hears
   await hit.locator('.what > a').evaluate(a => {
     a.addEventListener('click', event => event.preventDefault(), { once: true })
@@ -465,4 +479,23 @@ onPage('a link takes "Did it work?", shows its reports, and leaving sends one su
   await page.waitForTimeout(200)
   assert.deepEqual(sent.map(s => s.to), ['/feedback/signals'])
   assert.deepEqual([sent[0].body.searches[0].q, sent[0].body.link], ['mypay', id])
+})
+
+onPage('"Site is down" from home, on a site that keeps to government networks, counts as .mil only', { ...beta, serviceWorkers: 'block' }, async (page, site) => {
+  await open(page, site)
+  const votes = []
+  await page.route('**/feedback/vote', route => {
+    votes.push(JSON.parse(route.request().postData()))
+    return route.fulfill({ json: { ok: true, count: 1 } })
+  })
+  await page.route('https://challenges.cloudflare.com/**', route => route.fulfill({ contentType: 'text/javascript', body: HUMAN }))
+  await page.reload()
+  const id = await page.evaluate(() => document.querySelector('.details[data-access="mil"]').id.slice(2))
+  await page.evaluate(id => document.getElementById(`d-${id}`).showPopover(), id)
+  const works = page.locator('.details:popover-open .works')
+  await works.getByRole('button', { name: 'Site is down' }).click()
+  await works.getByRole('button', { name: 'Home or elsewhere' }).click()
+  await assert.doesNotReject(works.getByText('Counted as “Only on .mil”').waitFor())
+  assert.deepEqual(votes, [{ subject: `link:${id}`, kind: 'mil', undo: false, place: 'home', token: 't1' }])
+  assert.equal(await works.locator('.vote[data-kind="down"]').getAttribute('aria-pressed'), 'false')
 })

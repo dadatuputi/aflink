@@ -260,7 +260,7 @@ const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '
                     designCss: [bootstrapCss, css('base'), css(name ? 'pages' : 'home'), css(design.id)].join('\n'),
                 }
                 const html = pug.renderFile(path.resolve(srcDir, template), { ...options, ...look, ...locals })
-                fs.writeFileSync(file, addCsp(design ? html.replace(PAGE_LINK, `href="${design.root}$1"`) : html, csp))
+                fs.writeFileSync(file, addCsp(design ? html.replace(PAGE_LINK, `href="${design.root}$1"`) : html, { ...csp, forms: Boolean(design && beta) }))
             }
             console.log(`Wrote ${name || 'home'} page`)
         }

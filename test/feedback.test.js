@@ -14,7 +14,7 @@ const LINKS = [{ contentId: 'pay', title: 'myPay', link: 'https://mypay.dfas.mil
 // D1's interface over node:sqlite
 function database () {
   const db = new DatabaseSync(':memory:')
-  for (const file of ['0001_suggestions.sql', '0002_votes.sql']) db.exec(fs.readFileSync(new URL(`../search_worker/migrations/${file}`, import.meta.url), 'utf8'))
+  for (const file of ['0001_suggestions.sql', '0002_votes.sql', '0003_vote_place.sql']) db.exec(fs.readFileSync(new URL(`../search_worker/migrations/${file}`, import.meta.url), 'utf8'))
   const prepare = (sql, args = []) => ({
     bind: (...values) => prepare(sql, values),
     run: async () => db.prepare(sql).run(...args),
@@ -31,10 +31,10 @@ function site ({ human = true, ...env } = {}) {
   const indexes = new Set()
   const SIGNALS = { writeDataPoint: p => { assert.ok(!indexes.has(p.indexes[0])); indexes.add(p.indexes[0]); points.push([...p.blobs, ...p.doubles]) } }
   globalThis.fetch = async () => Response.json({ success: human })
-  const send = async (action, body, { origin = SITE, ip = '192.0.2.1' } = {}) => {
-    const res = await handle(new Request(`${SITE}/feedback/${action}`, {
+  const send = async (action, body, { origin = SITE, ip = '192.0.2.1', owner } = {}) => {
+    const res = await handle(Object.assign(new Request(`${SITE}/feedback/${action}`, {
       method: 'POST', headers: { origin, 'cf-connecting-ip': ip }, body: typeof body === 'string' ? body : JSON.stringify(body),
-    }), { DB, SIGNALS, TURNSTILE_SECRET: 'x', ...env }, action)
+    }), { cf: { asOrganization: owner } }), { DB, SIGNALS, TURNSTILE_SECRET: 'x', ...env }, action)
     return { status: res.status, ...await res.json() }
   }
   const get = async action => {
@@ -147,7 +147,8 @@ test('a star counts, can be taken back, and needs a listed server and the spam c
   assert.equal((await send('vote', { ...STAR, kind: 'boo' })).status, 400)
   assert.equal((await send('vote', { ...STAR, token: '' })).status, 400)
   assert.equal((await site({ human: false }).send('vote', STAR)).status, 400)
-  assert.deepEqual(Object.keys(DB.all('SELECT * FROM votes')[0]).sort(), ['day', 'id', 'kind', 'subject'])
+  assert.deepEqual(Object.keys(DB.all('SELECT * FROM votes')[0]).sort(), ['day', 'id', 'kind', 'net', 'place', 'subject'])
+  assert.deepEqual(DB.all('SELECT DISTINCT place, net FROM votes'), [{ place: '', net: '' }])
 })
 
 test('a server takes only so many votes a day, and old reports stop counting', async () => {
@@ -173,6 +174,18 @@ test('a link takes reports of how it went, and each kind counts for its own time
   await DB.prepare("INSERT INTO votes (subject, kind, day) VALUES ('link:pay', 'down', ?1), ('link:pay', 'mil', ?1), ('link:gone', 'down', ?2)").bind(ago(DAYS.down), ago(0)).run()
   await went('moved')
   assert.deepEqual(await get('votes'), { status: 200, ok: true, servers: {}, links: { pay: { home: 1, mil: 1, down: 2, moved: 1 } } })
+})
+
+test('a report on a link keeps where it came from, and never the address', async () => {
+  const { DB, send } = site()
+  const down = (place, owner) => send('vote', { subject: 'link:pay', kind: 'down', place, token: 't' }, { owner, ip: '203.0.113.7' })
+  await down('home', 'Comcast Cable')
+  await down('gov', 'DoD Network Information Center')
+  await down('gov', 'Menlo Security, Inc.')
+  await down('the moon')
+  const rows = DB.all('SELECT * FROM votes ORDER BY id')
+  assert.deepEqual(rows.map(r => [r.place, r.net]), [['home', 'other'], ['gov', 'mil'], ['gov', 'isolated'], ['', 'other']])
+  assert.ok(!JSON.stringify(rows).includes('203.0.113.7'))
 })
 
 test('votes are refused past the rate limit', async () => {

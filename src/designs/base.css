@@ -120,3 +120,19 @@ main:focus-visible, [tabindex="-1"]:focus-visible { outline: 0 }
   &[data-kind='star'][aria-pressed='true'] .icon { fill: var(--gold); stroke: var(--gold) } }
 .server .vote[data-kind='down'] { color: var(--soft); &[aria-pressed='true'] { color: var(--ink) } }
 @media (pointer: coarse) { .vote { min-height: 2.75rem } }
+
+.icon { flex: none; vertical-align: -.1875em }
+/* A symbol names itself on hover or focus. Where nothing hovers, its words show instead. */
+@media (hover: hover) {
+  .details [data-tip] { position: relative; .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap } }
+  .details [data-tip]:is(:hover, :focus-visible)::after { content: attr(data-tip); position: absolute; z-index: 4; left: 0; bottom: calc(100% + .375rem); padding: .1875rem .5rem; border-radius: 4px; font: 400 .8125rem/1.4 var(--sans); white-space: nowrap; color: var(--paper); background: var(--ink); pointer-events: none }
+}
+
+/* The suggestion form, opened over the page (forms.js) */
+#form { width: min(34rem, calc(100vw - 1rem)); height: min(44rem, calc(100dvh - 1rem)); padding: .75rem; border: 1px solid var(--edge); border-radius: 10px; color: var(--ink); background: var(--paper); box-shadow: 0 8px 28px rgb(0 0 0 / .3);
+  &[open] { display: flex; flex-direction: column; gap: .5rem }
+  &::backdrop { background: rgb(0 0 0 / .45) }
+  .btn { align-self: flex-end }
+  iframe { flex: 1; width: 100%; border: 0 }
+}
+.embedded :is(.top, .foot, .skip) { display: none }

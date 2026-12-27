@@ -4,6 +4,13 @@ function showTurnstile() {
   turnstileWidget = turnstile.render('#turnstile', { sitekey: turnstileKey, theme: document.documentElement.dataset.theme || document.documentElement.dataset.bsTheme });
 }
 (function () {
+  // Opened over another page (forms.js), it shows the form alone
+  if (window !== window.parent) {
+    document.documentElement.classList.add('embedded');
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') window.parent.postMessage('aflink:close-form', window.location.origin);
+    });
+  }
   var form = document.getElementById('suggest-form');
   var status = document.getElementById('suggest-status');
   var kind = form.elements.kind;

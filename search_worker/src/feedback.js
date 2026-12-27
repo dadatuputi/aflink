@@ -11,7 +11,7 @@
 // three months. No address, user agent or visitor id is stored.
 import '../../src/includes/js/scrub.js'
 import { hasContactInfo, hasEmail } from './contact-info.js'
-import { vote, votes } from './votes.js'
+import { netOf, vote, votes } from './votes.js'
 
 const scrub = globalThis.aflinkScrub
 
@@ -49,7 +49,7 @@ export function createFeedback (links) {
     signals: (body, env, request) => signals(body, env, request, byId),
     vote: async (body, env, request) => {
       await slowDown(env.VOTE_LIMIT, request)
-      const cast = await vote(body, env, { Refused, human, links: byId })
+      const cast = await vote(body, env, { Refused, human, links: byId, net: netOf(request) })
       counted = null
       return cast
     },
