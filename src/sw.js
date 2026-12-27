@@ -50,7 +50,8 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith(
     Promise.resolve(event.preloadResponse)
-      .then((preloaded) => preloaded || fetch(req))
+      // Offline, Firefox gives an error response where Chrome rejects
+      .then((preloaded) => (preloaded && preloaded.type !== 'error' ? preloaded : fetch(req)))
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();
