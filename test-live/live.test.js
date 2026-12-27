@@ -57,6 +57,12 @@ for (const path of ['/', '/tutorial/', '/overrides/', '/analytics/']) {
   })
 }
 
+onLivePage('typing a search adds no page views', '/', async (page, reports) => {
+  await page.locator('#search-form').pressSequentially('travel voucher', { delay: 150 })
+  await page.waitForTimeout(8000)
+  assert.deepEqual(reports.filter(event => event === 'page_view'), ['page_view'], reports.join())
+})
+
 onLivePage('a link click is counted once', '/?q=mypay', async (page, reports) => {
   await page.evaluate(() => document.addEventListener('click', event => event.preventDefault()))
   await page.locator('#search-results .main-link').first().click()
