@@ -35,6 +35,9 @@ if (beta) {
 }
 // Cloudflare's test key, which always passes, unless the build is given a real one
 const turnstileKey = process.env.TURNSTILE_SITE_KEY || "1x00000000000000000000AA";
+// Turns on WebMCP (src/designs/webmcp.js) in Chrome's trial, for this address
+// only: https://developer.chrome.com/origintrials/#/register_trial/4163014905550602241
+const webmcpToken = process.env.WEBMCP_TOKEN;
 // The beta's redesign, with every page under its root
 const DESIGNS = [
     { id: 'tasks', name: 'By task', root: '/' },
@@ -268,7 +271,7 @@ const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '
         if (beta) {
             const read = file => JSON.parse(fs.readFileSync(path.resolve(srcDir, 'designs', file)));
             const home = buildHome({ categories: links, unofficial: links_unofficial, groups: read('groups.json'), tasks: read('tasks.json') });
-            writePage("", "designs/home.pug", { home, ACCESS, VIEWS, sync_display, sync_tooltip, turnstileKey }, { turnstile: true })
+            writePage("", "designs/home.pug", { home, ACCESS, VIEWS, sync_display, sync_tooltip, turnstileKey, webmcpToken }, { turnstile: true })
         }
         writePage("tutorial", "tutorial.pug", { imageSize })
 
@@ -301,8 +304,13 @@ const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '
         fs.writeFileSync(path.resolve(outputDir, "osdd.xml"), osdd)
         console.log("Wrote osdd")
 
-        // A beta keeps search engines out of every file, not only its pages
-        if (beta) fs.writeFileSync(path.resolve(outputDir, "_headers"), "/*\n  X-Robots-Tag: noindex\n")
+        // A beta keeps search engines out of every file, not only its pages. The
+        // homepage is one file whatever is searched, so browsers keep one copy.
+        if (beta) fs.writeFileSync(path.resolve(outputDir, "_headers"), `/*
+  X-Robots-Tag: noindex
+/
+  No-Vary-Search: params=("q" "in" "view")
+`)
 
         // copy static dir recursively
         const staticDestDir = path.resolve(outputDir, "static");

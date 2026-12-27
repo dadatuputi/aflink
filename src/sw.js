@@ -4,6 +4,9 @@
 // network is always tried first and every successful response replaces the
 // cached copy. The cache is only read when the network fails — offline users
 // get the last successfully loaded version.
+//
+// Navigation preload sends a page's request while this worker is still
+// starting, so that being network-first costs no start-up time.
 
 const CACHE = 'aflink-v4';
 
@@ -30,7 +33,8 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
+    Promise.resolve(self.registration.navigationPreload?.enable())
+      .then(() => caches.keys())
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
@@ -45,7 +49,8 @@ self.addEventListener('fetch', (event) => {
   const key = page ? new URL(req.url).pathname : req;
 
   event.respondWith(
-    fetch(req)
+    Promise.resolve(event.preloadResponse)
+      .then((preloaded) => preloaded || fetch(req))
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();

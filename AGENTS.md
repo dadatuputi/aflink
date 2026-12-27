@@ -18,7 +18,9 @@ Every pull request body carries one line naming the principles it follows, such 
   and `head.pug`, or by the one page that needs them,
   so they are plain scripts, not modules
 - `scripts/csp.js` — adds each page's Content-Security-Policy, with a hash of
-  every inline script; a page that loads from a new host needs it listed there
+  every inline script; a page that loads from a new host needs it listed there.
+  It also turns on Trusted Types: assigning text to `innerHTML`, or a script
+  address it does not list, throws
 - `src/designs/` — the beta's redesign, on Bootstrap 5.3: `tasks.pug` is the
   homepage (a search box, with saved links, most opened and tasks below it;
   a search or a task fills one list), `home.js` runs it, and `shared.pug`,

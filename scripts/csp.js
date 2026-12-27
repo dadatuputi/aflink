@@ -19,12 +19,20 @@ const scriptHashes = html => [...html.matchAll(OUR_SCRIPT)]
 // https://developers.cloudflare.com/turnstile/reference/content-security-policy/
 export const TURNSTILE = 'https://challenges.cloudflare.com'
 
+// Trusted Types: script addresses must pass this check, and text can never
+// become HTML or code. The spam check adds its own script and can replace it.
+const trustedTypes = turnstile => `<script data-ours="${OURS}">window.trustedTypes?.createPolicy('default', { createScriptURL (url) {
+  const { origin, pathname } = new URL(url, location.href)
+  if (origin === location.origin && pathname === '/sw.js'${turnstile ? ` || origin === '${TURNSTILE}'` : ''}) return url
+} })</script>`
+
 // Puts the page's policy right after <meta charset>, ahead of everything it
 // governs. turnstile: the page has the spam check. forms: it opens /suggest
 // over itself.
-export function addCsp (html, { turnstile = false, forms = false } = {}) {
+export function addCsp (page, { turnstile = false, forms = false } = {}) {
   const charset = '<meta charset="utf-8">'
-  if (!html.includes(charset)) throw new Error('no <meta charset> to put the Content-Security-Policy after')
+  if (!page.includes(charset)) throw new Error('no <meta charset> to put the Content-Security-Policy after')
+  const html = page.replace(charset, () => charset + trustedTypes(turnstile))
   const policy = [
     "default-src 'self'",
     `script-src ${[...new Set(scriptHashes(html))].join(' ')} ${TAG}${turnstile ? ` ${TURNSTILE}` : ''}`,
@@ -36,6 +44,9 @@ export function addCsp (html, { turnstile = false, forms = false } = {}) {
     "base-uri 'none'",
     "object-src 'none'",
     "form-action 'none'",
+    "require-trusted-types-for 'script'",
+    // Google's tag makes the second one
+    'trusted-types default goog#html',
   ].join('; ')
   // Cloudflare's Rocket Loader rewrites a script without data-cfasync="false",
   // and the policy then blocks it
