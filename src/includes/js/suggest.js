@@ -10,6 +10,17 @@ function showTurnstile() {
   var asked = new URLSearchParams(window.location.search);
   var match = asked.get('match');
 
+  // Everyone in the DoD takes in the other three, so it stands alone
+  var tags = Array.from(form.querySelectorAll('[name=tags]'));
+  tags.forEach(function (box) {
+    box.addEventListener('change', function () {
+      if (!box.checked) return;
+      tags.forEach(function (other) {
+        if (other !== box && (box.value === 'dod-wide' || other.value === 'dod-wide')) other.checked = false;
+      });
+    });
+  });
+
   function showFields() {
     form.querySelectorAll('.field').forEach(function (field) {
       field.hidden = field.dataset.kinds.split(' ').indexOf(kind.value) < 0;

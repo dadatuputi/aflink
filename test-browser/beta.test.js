@@ -55,6 +55,12 @@ onPage('beta: a search that finds nothing leads to a filled-in suggestion', beta
   await page.locator('#suggest-missing').click()
   assert.equal(await page.locator('#title').inputValue(), 'zzqx nothing')
   await page.locator('#url').fill('https://new.af.mil')
+  // Everyone in the DoD stands alone: it clears the others, and another clears it
+  await page.getByLabel('Space Force').check()
+  await page.getByLabel(/Everyone in the DoD/).check()
+  assert.equal(await page.getByLabel('Space Force').isChecked(), false)
+  await page.getByLabel('Civilians').check()
+  assert.equal(await page.getByLabel(/Everyone in the DoD/).isChecked(), false)
   await page.getByLabel(/Everyone in the DoD/).check()
   await page.getByRole('button', { name: 'Send' }).click()
   await page.getByText('Thank you.').waitFor()

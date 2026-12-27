@@ -13,7 +13,7 @@
   const leaving = $('#leaving')
   const viewForm = $('#views')
   const boxes = $$('input', viewForm)
-  const SIGN = { open: 'No CAC needed', mil: 'Government network only' }
+  const SIGN = { open: 'CAC optional', mil: 'Government network only' }
   const RECENT = 4
 
   const announce = (name, detail) => document.dispatchEvent(new CustomEvent('aflink:' + name, { detail }))
@@ -106,7 +106,7 @@
   // The saved list is one of the things the list can show
   const redraw = () => keepFocus(() => { fillYours(); if (scope === 'saved') search() })
 
-  // The link's sign, for a government network only or for no CAC
+  // The link's sign, for a government network only or for CAC optional
   function signOf (link) {
     const el = document.createElement('span')
     if (!link.official) return Object.assign(el, { className: 'access is-unofficial', textContent: 'Unofficial' })

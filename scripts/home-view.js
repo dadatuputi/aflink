@@ -11,7 +11,7 @@ export const VIEWS = [
   { id: 'new', name: 'New' },
 ]
 export const ACCESS = {
-  open: { word: 'No CAC', sign: 'No CAC needed', long: 'Opens without a CAC, as far as we know. It may still ask for a username.' },
+  open: { word: 'No CAC', sign: 'CAC optional', long: 'Opens without a CAC, as far as we know. It may ask for a username, and may take a CAC too.' },
   cac: { word: 'CAC', long: 'Needs a CAC or another government login.' },
   mil: { word: '.mil only', sign: 'Government network only', long: 'Marked .mil only: it may open only on a government network.' },
 }
