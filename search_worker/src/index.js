@@ -13,6 +13,7 @@
 import '../../src/includes/js/search-match.js'
 import { handleSubmit, handleSubmission } from './submit.js'
 import { createMcp } from './mcp.js'
+import { chromeRow } from './chrome-row.js'
 // Written by build-links.js before every deploy (wrangler's build command)
 import bundledLinks from './links.generated.js'
 
@@ -115,14 +116,18 @@ async function handleRequest(request, env, { search, handleMcp }) {
         return new Response("Malformed search term", { status: 400 });
       }
 
-      const results = term.length > MAX_TERM_LENGTH ? [] : search(term).results
+      const { results, fixed } = term.length > MAX_TERM_LENGTH ? { results: [], fixed: null } : search(term)
 
       // Compose suggestions with a hidden space for the page javascript to parse
       let suggestions = results.map(result => `${result.title}${HIDDEN_SPACE} {${result.cat}}`)
-      // The term goes back exactly as sent: Chrome drops a response whose echo differs
-      const relevance = suggestions.map((_, i) => TOP_RELEVANCE - i)
-      // The two empty lists are descriptions and URLs, which come before the scores
-      return new Response(JSON.stringify([term, suggestions, [], [], { "google:suggestrelevance": relevance }]), {
+      const words = parseQuery(fixed || term)
+      const forChrome = {
+        "google:suggestrelevance": results.map((_, i) => TOP_RELEVANCE - i),
+        "google:suggestdetail": results.map(result => chromeRow(result, words)),
+      }
+      // The term goes back exactly as sent: Chrome drops a response whose echo differs.
+      // The two empty lists are descriptions and URLs.
+      return new Response(JSON.stringify([term, suggestions, [], [], forChrome]), {
         status: 200,
         headers: {
           "content-type": "application/json;charset=UTF-8",

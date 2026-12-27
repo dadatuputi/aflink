@@ -127,6 +127,57 @@ test('scores the suggestions for Chrome, best first and under what the user type
   assert.ok(scores[0] < 1300 && scores.at(-1) > 920, scores.join())
 })
 
+// The text of each part of a Chrome row, with [brackets] around what is bold
+function chromeRow(detail) {
+  const fields = bytes => {
+    const out = []
+    let i = 0
+    const varint = () => { let n = 0, shift = 0, b; do { b = bytes[i++]; n |= (b & 127) << shift; shift += 7 } while (b & 128); return n }
+    while (i < bytes.length) {
+      const key = varint(), n = varint()
+      out.push([key >> 3, key & 7 ? bytes.subarray(i, i += n) : n])
+    }
+    return out
+  }
+  const text = bytes => {
+    const parts = fields(bytes)
+    const whole = Buffer.from(parts.find(([f]) => f === 1)[1]).toString()
+    const starts = parts.filter(([f]) => f === 2).map(([, b]) => Object.fromEntries(fields(b)))
+    assert.equal(starts[0]?.[1], 0, 'Chrome falls back to its own bolding without a part at 0')
+    return starts.map((s, i) => {
+      const piece = whole.slice(s[1], starts[i + 1]?.[1])
+      return s[4] ? `[${piece}]` : piece
+    }).join('')
+  }
+  const [title, category] = fields(Buffer.from(detail['google:suggesttemplate'], 'base64')).map(([, b]) => text(b))
+  return { title, category }
+}
+
+async function chromeRows(term, env = environment()) {
+  const res = await env.worker.fetch(new Request('https://worker.dev/search/' + encodeURIComponent(term)))
+  const [, suggestions, , , extra] = await res.json()
+  assert.equal(extra['google:suggestdetail'].length, suggestions.length)
+  return extra['google:suggestdetail'].map(chromeRow)
+}
+
+test('Chrome gets the typed words in bold, as the page marks them', async () => {
+  assert.deepEqual(await chromeRows('force weather'), [
+    { title: 'AFW-WEBS (Air [Force] [Weather]-Web Services)', category: '[WEATHER] & TIME' },
+  ])
+  // Found in the description only: nothing is bold
+  assert.deepEqual(await chromeRows('flying'), [
+    { title: 'AFW-WEBS (Air Force Weather-Web Services)', category: 'WEATHER & TIME' },
+  ])
+  // A corrected spelling marks the word it found
+  assert.equal((await chromeRows('milsiute'))[0].title, '[milSuite]')
+})
+
+test('bold starts in the right place after characters outside ASCII', async () => {
+  const title = 'é – 🛩️ ' + 'x'.repeat(200) + ' Travel Pay'
+  const env = environment({ links: [{ category: 'OTHER', links: [{ title, link: 'https://dts.mil' }] }] })
+  assert.equal((await chromeRows('travel', env))[0].title, title.replace('Travel', '[Travel]'))
+})
+
 test('answers from the bundled links without fetching anything', async () => {
   const env = environment()
   await suggest('weather', env)

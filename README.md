@@ -13,7 +13,7 @@
     - 🔒 A content security policy on every page: only aflink's own scripts and Google Analytics can run
     - 🔎 Every link request gets a check on its issue that shows exactly what it will change; approving applies only what was shown
     - 📱 The phone menu closes when you pick a section, and typing in the search box is faster on slow phones
-    - ⌨️ Chrome's address bar lists as many aflink suggestions as it has room for, instead of three at most
+    - ⌨️ Chrome's address bar lists as many aflink suggestions as it has room for, instead of three at most, with your search words in bold
 - **Nov 2026**
     - 🖥️ Links that open only from a government network carry a "mil" monitor icon with an explanation on hover or tap, in place of the old "(.mil only)" title text; search "mil only" to list them, and mark or unmark a link from the edit form
     - 🎯 Ranked search: best match first, each result tagged with its category; address-bar suggestions use the same order
