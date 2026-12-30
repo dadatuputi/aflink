@@ -22,7 +22,7 @@ export const LIMITS = { body: 8 * 1024, title: 120, url: 500, note: 500, comment
 export const TAGS = ['dod-wide', 'guard-reserve', 'civilian', 'space-force']
 const KINDS = ['add', 'correct', 'remove']
 // What a comment on the site can be about
-export const ABOUT = ['theme', 'colors', 'vibe', 'organization', 'search', 'speed']
+export const ABOUT = ['look', 'layout', 'search', 'links', 'speed', 'missing']
 const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
 
 // Six digits with no letter between them may be an ID, phone number or birth

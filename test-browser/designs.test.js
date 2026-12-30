@@ -475,14 +475,14 @@ onPage('a link takes "Did it work?", shows its reports, and leaving sends one su
   await assert.doesNotReject(good.waitFor())
   assert.deepEqual([await form.locator('#title').isVisible(), await form.locator('#note').isVisible(), await form.locator('#rate-about').isVisible()], [false, false, false])
   await good.click()
-  await assert.doesNotReject(form.getByRole('button', { name: 'Colors' }).waitFor())
+  await assert.doesNotReject(form.getByRole('button', { name: 'Layout' }).waitFor())
   assert.equal(await good.getAttribute('aria-pressed'), 'true')
-  await form.getByRole('button', { name: 'Colors' }).click()
-  await assert.doesNotReject(form.locator('[data-about="colors"][aria-pressed="true"]').waitFor())
+  await form.getByRole('button', { name: 'Layout' }).click()
+  await assert.doesNotReject(form.locator('[data-about="layout"][aria-pressed="true"]').waitFor())
   await form.locator('#note').fill('Fast')
   await form.getByRole('button', { name: 'Send comment' }).click()
   await assert.doesNotReject(form.locator('#suggest-status').getByText('A person reads every comment.').waitFor())
-  assert.deepEqual(said.map(({ token, ...rest }) => rest), [{ page: '/', vote: 'up' }, { ref: 'r1', categories: ['colors'] }, { ref: 'r1', note: 'Fast' }])
+  assert.deepEqual(said.map(({ token, ...rest }) => rest), [{ page: '/', vote: 'up' }, { ref: 'r1', categories: ['layout'] }, { ref: 'r1', note: 'Fast' }])
   await page.getByRole('dialog', { name: 'Feedback' }).getByRole('button', { name: 'Close' }).click()
   // A click that would open a tab, without the tab: browsers differ in what the page behind then hears
   await hit.locator('.what > a').evaluate(a => {

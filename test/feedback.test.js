@@ -228,10 +228,10 @@ test('a thumb starts a comment, and what it is about and a note add to it', asyn
   const row = () => DB.all('SELECT day, page, note, net, vote, categories FROM comments')
   assert.deepEqual(row(), [{ day: new Date().toISOString().slice(0, 10), page: '/changes/', note: '', net: 'mil', vote: 'down', categories: '' }])
   // Each later request names the comment and needs no spam check
-  assert.equal((await send('comment', { ref: first.ref, categories: ['colors', 'made-up', 'theme'] })).status, 200)
+  assert.equal((await send('comment', { ref: first.ref, categories: ['layout', 'made-up', 'look'] })).status, 200)
   assert.equal((await send('comment', { ref: first.ref, note: ' Dark mode is\nhard to read. ' })).status, 200)
   assert.equal((await send('comment', { ref: first.ref, vote: 'up' })).status, 200)
-  assert.deepEqual(row().map(r => [r.vote, r.categories, r.note]), [['up', 'theme,colors', 'Dark mode is hard to read.']])
+  assert.deepEqual(row().map(r => [r.vote, r.categories, r.note]), [['up', 'look,layout', 'Dark mode is hard to read.']])
   assert.equal((await send('comment', { ref: first.ref, categories: [] })).status, 200)
   assert.equal(row()[0].categories, '')
   for (const body of [{ note: 'Good', token: 't' }, { vote: 'up' }, { vote: 'sideways', token: 't' }, { ref: 'made-up', note: 'Good' }, { ref: '', vote: 'up', token: 't' },
