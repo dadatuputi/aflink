@@ -248,10 +248,9 @@ few public links whether they answer, and once a day hands a beat to the MCP che
 `vars` in [`wrangler.beta.jsonc`](wrangler.beta.jsonc). Read the marks with
 `SELECT * FROM link_status WHERE state != 'up'`.
 
-`npm run beta:deploy` applies any
-new migration and then deploys; until the beta's Workers Builds deploy command is set to it (and its
-token may edit D1), a new migration is applied by hand:
-`npx wrangler d1 migrations apply aflink-beta --remote -c wrangler.beta.jsonc`.
+The beta's Workers Builds deploy command applies any new migration before it deploys
+(`npx wrangler d1 migrations apply aflink-beta --remote -c wrangler.beta.jsonc`), so a migration file
+only has to be pushed.
 
 The dataset's rows are told apart by `blob1`:
 

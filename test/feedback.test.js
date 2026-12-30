@@ -19,7 +19,7 @@ const LINKS = [
 // D1's interface over node:sqlite
 function database () {
   const db = new DatabaseSync(':memory:')
-  for (const file of ['0001_suggestions.sql', '0002_votes.sql', '0003_vote_place.sql', '0004_comments.sql', '0005_comment_thumbs.sql', '0006_link_status.sql']) db.exec(fs.readFileSync(new URL(`../search_worker/migrations/${file}`, import.meta.url), 'utf8'))
+  for (const file of ['0001_suggestions.sql', '0002_votes.sql', '0003_vote_place.sql', '0004_comments.sql', '0005_comment_thumbs.sql', '0006_link_status.sql', '0007_comments_new.sql']) db.exec(fs.readFileSync(new URL(`../search_worker/migrations/${file}`, import.meta.url), 'utf8'))
   const prepare = (sql, args = []) => ({
     bind: (...values) => prepare(sql, values),
     run: async () => db.prepare(sql).run(...args),
