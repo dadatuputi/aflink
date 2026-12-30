@@ -136,3 +136,4 @@ main:focus-visible, [tabindex="-1"]:focus-visible { outline: 0 }
   iframe { flex: 1; width: 100%; border: 0 }
 }
 .embedded :is(.top, .foot, .skip) { display: none }
+.vote[data-vote='down'] .icon { transform: scaleY(-1) }

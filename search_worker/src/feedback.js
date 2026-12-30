@@ -3,8 +3,9 @@
 //
 //   POST /feedback/suggest   a link to add, correct or remove; needs Turnstile;
 //                            kept in the D1 database until handled
-//   POST /feedback/comment   a comment on the site itself; needs Turnstile;
-//                            kept in the D1 database
+//   POST /feedback/comment   a thumb up or down on the site itself, which
+//                            needs Turnstile; then what it is about and a
+//                            note, each added to it; kept in the D1 database
 //   POST /feedback/report    a listed link that does not open (the earlier look)
 //   POST /feedback/signals   one summary of how a visit's searching went
 //   POST /feedback/vote, GET /feedback/votes   see votes.js
@@ -20,6 +21,8 @@ const scrub = globalThis.aflinkScrub
 export const LIMITS = { body: 8 * 1024, title: 120, url: 500, note: 500, comment: 1000, page: 100, searches: 10, categories: 10 }
 export const TAGS = ['dod-wide', 'guard-reserve', 'civilian', 'space-force']
 const KINDS = ['add', 'correct', 'remove']
+// What a comment on the site can be about
+export const ABOUT = ['theme', 'colors', 'vibe', 'organization', 'search', 'speed']
 const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
 
 // Six digits with no letter between them may be an ID, phone number or birth
@@ -140,17 +143,34 @@ async function suggest (body, env, request, { byId, byAddress }) {
   return { message: 'Thank you. A person reviews every suggestion before it reaches the list.' }
 }
 
+// The thumb comes first and passes the spam check. It answers with a ref, and
+// each later request (the other thumb, what it is about, a note) names that
+// ref to add to the same comment, on the same day.
 async function comment (body, env, request) {
-  await slowDown(env.SUGGEST_LIMIT, request)
-  const note = line(body.note, 'The comment', LIMITS.comment)
-  if (!note) throw new Refused(400, 'Say what you think first.')
-  if (isPersonal(note)) throw new Refused(400, 'Leave out names, email addresses, and phone, ID or date numbers.')
+  await slowDown(env.VOTE_LIMIT, request)
+  const day = new Date().toISOString().slice(0, 10)
+  const vote = ['up', 'down'].includes(body.vote) ? body.vote : null
+  const categories = Array.isArray(body.categories) ? ABOUT.filter(c => body.categories.includes(c)).join(',') : null
+  const note = body.note === undefined ? null : line(body.note, 'The comment', LIMITS.comment)
+  if (note && isPersonal(note)) throw new Refused(400, 'Leave out names, email addresses, and phone, ID or date numbers.')
+  const message = 'Thank you. A person reads every comment.'
+
+  if (body.ref !== undefined) {
+    const ref = typeof body.ref === 'string' ? body.ref : ''
+    const row = ref && await env.DB.prepare('SELECT id FROM comments WHERE ref = ?1 AND day = ?2').bind(ref, day).first()
+    if (!row) throw new Refused(400, 'That comment has closed. Start again with a thumb.')
+    await env.DB.prepare('UPDATE comments SET vote = coalesce(?2, vote), categories = coalesce(?3, categories), note = coalesce(?4, note) WHERE id = ?1')
+      .bind(row.id, vote, categories, note).run()
+    return { ref, message }
+  }
+  if (!vote) throw new Refused(400, 'Pick a thumb first.')
   // Only a path on this site: the form says which page it was opened from
   const page = typeof body.page === 'string' && /^\/[a-z0-9/-]*$/.test(body.page) ? body.page.slice(0, LIMITS.page) : ''
   await human(body.token, env)
-  await env.DB.prepare('INSERT INTO comments (day, page, note, net) VALUES (?1, ?2, ?3, ?4)')
-    .bind(new Date().toISOString().slice(0, 10), page, note, netOf(request)).run()
-  return { message: 'Thank you. A person reads every comment.' }
+  const ref = crypto.randomUUID()
+  await env.DB.prepare('INSERT INTO comments (day, page, note, net, ref, vote, categories) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)')
+    .bind(day, page, note ?? '', netOf(request), ref, vote, categories ?? '').run()
+  return { ref, message }
 }
 
 async function human (token, env) {

@@ -467,15 +467,22 @@ onPage('a link takes "Did it work?", shows its reports, and leaving sends one su
   assert.equal(await page.getByRole('dialog', { name: 'Fix a link' }).isVisible(), true)
   await form.locator('#note').press('Escape')
   await assert.doesNotReject(page.locator('#form:not([open])').waitFor({ state: 'attached' }))
-  // Feedback is the same form with one box, and says which page it is about
+  // Feedback starts with a thumb; what it is about and a note each send by themselves
   await page.locator('.foot').getByRole('link', { name: 'Feedback' }).click()
-  await assert.doesNotReject(form.getByLabel('What works, what doesn’t, what’s missing').waitFor())
-  assert.equal(await form.locator('#title').isVisible(), false)
+  const said = []
+  await page.route('**/feedback/comment', route => { said.push(JSON.parse(route.request().postData())); return route.fulfill({ json: { ok: true, ref: 'r1', message: 'Thank you. A person reads every comment.' } }) })
+  const good = form.getByRole('button', { name: 'Good', exact: true })
+  await assert.doesNotReject(good.waitFor())
+  assert.deepEqual([await form.locator('#title').isVisible(), await form.locator('#note').isVisible(), await form.locator('#rate-about').isVisible()], [false, false, false])
+  await good.click()
+  await assert.doesNotReject(form.getByRole('button', { name: 'Colors' }).waitFor())
+  assert.equal(await good.getAttribute('aria-pressed'), 'true')
+  await form.getByRole('button', { name: 'Colors' }).click()
+  await assert.doesNotReject(form.locator('[data-about="colors"][aria-pressed="true"]').waitFor())
   await form.locator('#note').fill('Fast')
-  await page.route('**/feedback/comment', route => { votes.push(JSON.parse(route.request().postData())); return route.fulfill({ json: { ok: true, message: 'Thank you. A person reads every comment.' } }) })
-  await form.getByRole('button', { name: 'Send' }).click()
+  await form.getByRole('button', { name: 'Send comment' }).click()
   await assert.doesNotReject(form.locator('#suggest-status').getByText('A person reads every comment.').waitFor())
-  assert.deepEqual([votes.at(-1).note, votes.at(-1).page], ['Fast', '/'])
+  assert.deepEqual(said.map(({ token, ...rest }) => rest), [{ page: '/', vote: 'up' }, { ref: 'r1', categories: ['colors'] }, { ref: 'r1', note: 'Fast' }])
   await page.getByRole('dialog', { name: 'Feedback' }).getByRole('button', { name: 'Close' }).click()
   // A click that would open a tab, without the tab: browsers differ in what the page behind then hears
   await hit.locator('.what > a').evaluate(a => {

@@ -222,7 +222,7 @@ changes the site by itself.
 | Sent to | Holds | Kept in |
 | --- | --- | --- |
 | `/feedback/suggest` | links to add, correct or remove; needs Turnstile | D1 database `aflink-beta` ([table](migrations/0001_suggestions.sql)), until handled |
-| `/feedback/comment` | a comment on the site itself, up to 1,000 characters; needs Turnstile | D1 ([table](migrations/0004_comments.sql)): the day, the page it was sent from, the text and the kind of network, kept until a person deletes it. Read with `SELECT * FROM comments ORDER BY id DESC` |
+| `/feedback/comment` | a thumb up or down on the site itself, which needs Turnstile; then what it is about and a note of up to 1,000 characters, each sent by itself and added to the same row | D1 (tables [0004](migrations/0004_comments.sql), [0005](migrations/0005_comment_thumbs.sql)): the day, the page it was sent from, the thumb, the categories, the text and the kind of network, kept until a person deletes it. Read with `SELECT * FROM comments ORDER BY id DESC` |
 | `/feedback/report` | links reported broken, from the earlier look at `/old/` | Analytics Engine dataset `aflink_beta`, which deletes after three months |
 | `/feedback/signals` | how a visit's searching went, with scrubbed search text | the same dataset |
 | `/feedback/vote` | a star for an MCP server, a report that it is not working, or how a link went (opened at home, .mil only, down, CAC refused, moved); needs Turnstile | D1 ([table](migrations/0002_votes.sql)): subject, kind and day; for a link also where the visitor said they were, and whether their network is the DoD's, a cloud browser the DoD uses, or another. Never the address |

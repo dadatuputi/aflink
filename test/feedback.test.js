@@ -14,7 +14,7 @@ const LINKS = [{ contentId: 'pay', title: 'myPay', link: 'https://mypay.dfas.mil
 // D1's interface over node:sqlite
 function database () {
   const db = new DatabaseSync(':memory:')
-  for (const file of ['0001_suggestions.sql', '0002_votes.sql', '0003_vote_place.sql', '0004_comments.sql']) db.exec(fs.readFileSync(new URL(`../search_worker/migrations/${file}`, import.meta.url), 'utf8'))
+  for (const file of ['0001_suggestions.sql', '0002_votes.sql', '0003_vote_place.sql', '0004_comments.sql', '0005_comment_thumbs.sql']) db.exec(fs.readFileSync(new URL(`../search_worker/migrations/${file}`, import.meta.url), 'utf8'))
   const prepare = (sql, args = []) => ({
     bind: (...values) => prepare(sql, values),
     run: async () => db.prepare(sql).run(...args),
@@ -221,16 +221,27 @@ test('a server is asked to start a session, then for its tools, as JSON or a str
   assert.equal((await checkServer('https://mcp.example/mcp')).detail, 'TimeoutError')
 })
 
-test('a comment on the site is kept with its page and network, and never the address', async () => {
+test('a thumb starts a comment, and what it is about and a note add to it', async () => {
   const { DB, send } = site()
-  assert.equal((await send('comment', { note: ' The search is fast.\nDark mode is hard to read. ', page: '/changes/', token: 't' }, { owner: 'DoD Network Information Center' })).status, 200)
-  assert.deepEqual(DB.all('SELECT day, page, note, net, status FROM comments'), [{ day: new Date().toISOString().slice(0, 10), page: '/changes/', note: 'The search is fast. Dark mode is hard to read.', net: 'mil', status: 'new' }])
-  assert.equal((await send('comment', { note: 'Good', page: 'https://evil.example/', token: 't' })).status, 200)
-  assert.equal(DB.all('SELECT page FROM comments')[1].page, '')
-  for (const note of ['', 'x'.repeat(1001), 'Call me on 555-867-5309', 'write to someone@example.com']) {
-    assert.equal((await send('comment', { note, token: 't' })).status, 400, note.slice(0, 20))
+  const first = await send('comment', { vote: 'down', page: '/changes/', token: 't' }, { owner: 'DoD Network Information Center' })
+  assert.equal(first.status, 200)
+  const row = () => DB.all('SELECT day, page, note, net, vote, categories FROM comments')
+  assert.deepEqual(row(), [{ day: new Date().toISOString().slice(0, 10), page: '/changes/', note: '', net: 'mil', vote: 'down', categories: '' }])
+  // Each later request names the comment and needs no spam check
+  assert.equal((await send('comment', { ref: first.ref, categories: ['colors', 'made-up', 'theme'] })).status, 200)
+  assert.equal((await send('comment', { ref: first.ref, note: ' Dark mode is\nhard to read. ' })).status, 200)
+  assert.equal((await send('comment', { ref: first.ref, vote: 'up' })).status, 200)
+  assert.deepEqual(row().map(r => [r.vote, r.categories, r.note]), [['up', 'theme,colors', 'Dark mode is hard to read.']])
+  assert.equal((await send('comment', { ref: first.ref, categories: [] })).status, 200)
+  assert.equal(row()[0].categories, '')
+  for (const body of [{ note: 'Good', token: 't' }, { vote: 'up' }, { vote: 'sideways', token: 't' }, { ref: 'made-up', note: 'Good' }, { ref: '', vote: 'up', token: 't' },
+    { ref: first.ref, note: 'x'.repeat(1001) }, { ref: first.ref, note: 'Call me on 555-867-5309' }, { ref: first.ref, note: 'write to someone@example.com' }]) {
+    assert.equal((await send('comment', body)).status, 400, JSON.stringify(body).slice(0, 40))
   }
-  assert.equal((await send('comment', { note: 'Good' })).status, 400)
-  assert.equal(DB.all('SELECT * FROM comments').length, 2)
+  assert.equal(row().length, 1)
+  assert.equal(row()[0].note, 'Dark mode is hard to read.')
+  // Yesterday's comment has closed
+  DB.all("SELECT 1"); await DB.prepare("UPDATE comments SET day = '2026-01-01'").run()
+  assert.equal((await send('comment', { ref: first.ref, note: 'More' })).status, 400)
   assert.doesNotMatch(JSON.stringify(DB.all('SELECT * FROM comments')), /192\.0\.2/)
 })

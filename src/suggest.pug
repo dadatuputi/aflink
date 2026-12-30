@@ -22,7 +22,7 @@ html.bg-spice-brown(lang='en')
             a(href='https://github.com/dadatuputi/aflink/issues/new/choose') Suggest it on GitHub instead
             | , which needs an account.
         form#suggest-form(novalidate)
-          .mb-3
+          .mb-3.field(data-kinds='add correct remove')
             label.form-label(for='kind') What would you like to do?
             select#kind.form-control(name='kind')
               option(value='add') Add a link
@@ -45,12 +45,26 @@ html.bg-spice-brown(lang='en')
               .form-check
                 input.form-check-input(type='checkbox' name='tags' value=tag id=`tag-${tag}`)
                 label.form-check-label(for=`tag-${tag}`)= label
-          .mb-3
-            label.form-label(for='note' data-comment='What works, what doesn’t, what’s missing') What it’s for, or what’s wrong (optional)
+          if beta
+            .mb-3.field.rate(data-kinds='comment')
+              p#rate-asks.form-label How is the new site?
+              .votes(role='group' aria-labelledby='rate-asks')
+                each name, vote in { up: 'Good', down: 'Not good' }
+                  button.vote(type='button' data-vote=vote aria-pressed='false')
+                    if design
+                      +icon('thumb')
+                    span= name
+            fieldset#rate-about.mb-3(hidden)
+              legend.form-label What about it? (optional)
+              .votes
+                each name, about in { theme: 'Theme', colors: 'Colors', vibe: 'Vibe', organization: 'Organization', search: 'Search', speed: 'Speed' }
+                  button.vote(type='button' data-about=about aria-pressed='false')= name
+          #note-group.mb-3
+            label.form-label(for='note' data-comment='Anything to add? (optional)') What it’s for, or what’s wrong (optional)
             textarea#note.form-control(name='note' rows='3' maxlength='500' aria-describedby='note-help')
             #note-help.form-text Leave out names, phone numbers, email addresses and anything sensitive.
           #turnstile.mb-3
-          button.btn.btn-request(type='submit') Send
+          button.btn.btn-request(type='submit' data-comment='Send comment') Send
         p#suggest-status.mt-3(role='status')
         p.small.text-muted.mt-4
           | We keep what you type here, and with a comment whether it came over a military network. Nothing else about you, and never your address.
