@@ -13,7 +13,7 @@
 import '../../src/includes/js/search-match.js'
 import { handleSubmit, handleSubmission } from './submit.js'
 import { createFeedback } from './feedback.js'
-import { checkServers } from './votes.js'
+import { heartbeat } from './status.js'
 import { createMcp } from './mcp.js'
 import { chromeRow } from './chrome-row.js'
 // Written by build-links.js before every deploy (wrangler's build command)
@@ -161,9 +161,9 @@ export function createWorker(linksData) {
     async fetch(request, env) {
       return handleRequest(request, env, { search, handleMcp, handleFeedback });
     },
-    // The beta's daily look at the servers on /mcp-servers; see votes.js
+    // The beta's heartbeat: whatever is due, see status.js
     async scheduled(event, env, ctx) {
-      if (env.DB) ctx.waitUntil(checkServers(env));
+      if (env.DB) ctx.waitUntil(heartbeat(env, entries));
     },
   };
 }

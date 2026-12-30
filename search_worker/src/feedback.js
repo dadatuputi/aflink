@@ -9,12 +9,14 @@
 //   POST /feedback/report    a listed link that does not open (the earlier look)
 //   POST /feedback/signals   one summary of how a visit's searching went
 //   POST /feedback/vote, GET /feedback/votes   see votes.js
+//   POST /feedback/opened    see status.js
 //
 // Reports and signals go to Workers Analytics Engine, which deletes them after
 // three months. No address, user agent or visitor id is stored.
 import '../../src/includes/js/scrub.js'
 import { hasContactInfo, hasEmail } from './contact-info.js'
 import { netOf, vote, votes } from './votes.js'
+import { opened, reported, statuses } from './status.js'
 
 const scrub = globalThis.aflinkScrub
 
@@ -56,8 +58,21 @@ export function createFeedback (links) {
     vote: async (body, env, request) => {
       await slowDown(env.VOTE_LIMIT, request)
       const cast = await vote(body, env, { Refused, human, links: byId, net: netOf(request) })
+      // A report that a link is down may start a check of it
+      const link = body.kind === 'down' && body.undo !== true && byId.get(String(body.subject).slice(5))
+      if (link) await reported(env, link)
       counted = null
       return cast
+    },
+    // On a link marked down: did it open for this visitor?
+    opened: async (body, env, request) => {
+      await slowDown(env.VOTE_LIMIT, request)
+      const link = byId.get(body.link)
+      if (!link || typeof body.yes !== 'boolean') throw new Refused(400, 'That is not on the list any more.')
+      const passed = await human(body.token, env, body.pass)
+      await opened(env, link, body.yes)
+      counted = null
+      return passed
     },
   }
   // The counts are the same for everyone, so one reading serves a minute
@@ -71,7 +86,7 @@ export function createFeedback (links) {
 
     if (action === 'votes' && request.method === 'GET') {
       if (!env.DB) return answer(503, { ok: false, error: 'Not available here' })
-      if (!counted || Date.now() - counted.at > 60_000) counted = { at: Date.now(), all: await votes(env, byId) }
+      if (!counted || Date.now() - counted.at > 60_000) counted = { at: Date.now(), all: { ...await votes(env, byId), marked: await statuses(env) } }
       return Response.json({ ok: true, ...counted.all }, { headers: { 'cache-control': 'public, max-age=60' } })
     }
     if (!Object.hasOwn(actions, action)) return answer(404, { ok: false, error: 'Not found' })

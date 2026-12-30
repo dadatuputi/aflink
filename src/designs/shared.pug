@@ -204,6 +204,12 @@ mixin home-end
   if beta
     template#works
       section.works(aria-labelledby='h-works')
+        .seems(hidden)
+          p.state
+          .opened
+            span Did it open?
+            button.vote(type='button' data-opened='yes') Yes
+            button.vote(type='button' data-opened='no') No
         h3#h-works Did it work?
         .votes
           each answer, kind in { home: ['house', 'Worked at home'], mil: ['screen', 'Only on .mil'], down: ['warn', 'Site is down'], cac: ['card', 'CAC refused'], moved: ['moved', 'Page moved'] }

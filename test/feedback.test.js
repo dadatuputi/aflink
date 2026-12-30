@@ -7,14 +7,19 @@ import { DatabaseSync } from 'node:sqlite'
 
 import { createFeedback, LIMITS } from '../search_worker/src/feedback.js'
 import { checkServer, checkServers, DAILY_CAP, DAYS } from '../search_worker/src/votes.js'
+import { heartbeat, probe, reportsNeeded, settings } from '../search_worker/src/status.js'
 
 const SITE = 'https://beta.example'
-const LINKS = [{ contentId: 'pay', title: 'myPay', link: 'https://mypay.dfas.mil/' }]
+const LINKS = [
+  { contentId: 'pay', title: 'myPay', link: 'https://mypay.dfas.mil/' },
+  { contentId: 'rare', title: 'A Rarely Opened Site', link: 'https://rare.example/' },
+  { contentId: 'fenced', title: 'A Fenced Site', link: 'https://fenced.example.mil/', milOnly: true },
+]
 
 // D1's interface over node:sqlite
 function database () {
   const db = new DatabaseSync(':memory:')
-  for (const file of ['0001_suggestions.sql', '0002_votes.sql', '0003_vote_place.sql', '0004_comments.sql', '0005_comment_thumbs.sql']) db.exec(fs.readFileSync(new URL(`../search_worker/migrations/${file}`, import.meta.url), 'utf8'))
+  for (const file of ['0001_suggestions.sql', '0002_votes.sql', '0003_vote_place.sql', '0004_comments.sql', '0005_comment_thumbs.sql', '0006_link_status.sql']) db.exec(fs.readFileSync(new URL(`../search_worker/migrations/${file}`, import.meta.url), 'utf8'))
   const prepare = (sql, args = []) => ({
     bind: (...values) => prepare(sql, values),
     run: async () => db.prepare(sql).run(...args),
@@ -194,7 +199,7 @@ test('a link takes reports of how it went, and each kind counts for its own time
   const ago = days => new Date(Date.now() - days * 864e5).toISOString().slice(0, 10)
   await DB.prepare("INSERT INTO votes (subject, kind, day) VALUES ('link:pay', 'down', ?1), ('link:pay', 'mil', ?1), ('link:gone', 'down', ?2)").bind(ago(DAYS.down), ago(0)).run()
   await went('moved')
-  assert.deepEqual(await get('votes'), { status: 200, ok: true, servers: {}, links: { pay: { home: 1, mil: 1, down: 2, moved: 1 } } })
+  assert.deepEqual(await get('votes'), { status: 200, ok: true, servers: {}, links: { pay: { home: 1, mil: 1, down: 2, moved: 1 } }, marked: {} })
 })
 
 test('a report on a link keeps where it came from, and never the address', async () => {
@@ -267,4 +272,148 @@ test('a thumb starts a comment, and what it is about and a note add to it', asyn
   DB.all("SELECT 1"); await DB.prepare("UPDATE comments SET day = '2026-01-01'").run()
   assert.equal((await send('comment', { ref: first.ref, note: 'More' })).status, 400)
   assert.doesNotMatch(JSON.stringify(DB.all('SELECT * FROM comments')), /192\.0\.2/)
+})
+
+// The heartbeat with a stand-in for the network: answers[address] is what a check finds
+const MINUTE = 60_000
+function beating (DB, answers, env = {}) {
+  let now = Date.now()
+  const asked = []
+  const servers = []
+  const once = () => heartbeat({ DB, ...env }, LINKS, { now, look: async url => { asked.push(url); return answers[url] ?? 'up' }, servers: async () => servers.push(now) })
+  // A day's first beat after 09:40 UTC goes to the MCP servers: beat again for the links
+  const beat = async (minutes = 5) => {
+    now += minutes * MINUTE
+    const before = servers.length
+    await once()
+    if (servers.length > before) await once()
+  }
+  return { beat, asked, servers, state: id => DB.all('SELECT * FROM link_status').find(r => r.link === id) }
+}
+const RARE = 'https://rare.example/'
+const downFrom = (send, id, place, n = 1) => Promise.all(Array.from({ length: n }, () => send('vote', { subject: `link:${id}`, kind: 'down', place, token: 't' })))
+
+test('a report starts a check, three failed checks mark the link down, and two good ones clear it', async () => {
+  const { DB, send, get } = site()
+  const answers = {}
+  const { beat, asked, state } = beating(DB, answers)
+  // The walk finds that the site answers us, so a later failure can be believed
+  await beat()
+  assert.ok(state('rare').seen > 0)
+  assert.equal(state('fenced'), undefined, 'a .mil-only site is never asked')
+  answers[RARE] = 'down'
+  await downFrom(send, 'rare', 'home')
+  assert.equal(state('rare').state, 'checking')
+  await beat(); await beat()
+  assert.deepEqual([state('rare').state, state('rare').fails], ['checking', 2])
+  await beat()
+  assert.equal(state('rare').state, 'down')
+  const { marked } = await get('votes')
+  assert.deepEqual(Object.keys(marked), ['rare'])
+  assert.equal(marked.rare.state, 'down')
+  assert.ok(marked.rare.since < Date.now() + 11 * MINUTE, 'since the first failed check')
+  // Marked down, it is asked every half hour, not every beat
+  const before = asked.filter(url => url === RARE).length
+  await beat(); await beat()
+  assert.equal(asked.filter(url => url === RARE).length, before)
+  await beat(30)
+  assert.equal(asked.filter(url => url === RARE).length, before + 1)
+  // A visitor says it opened: the next beat checks, and a second good check clears the mark
+  answers[RARE] = 'up'
+  assert.equal((await send('opened', { link: 'rare', yes: true, token: 't' })).status, 200)
+  await beat()
+  assert.deepEqual([state('rare').state, state('rare').oks], ['down', 1])
+  await beat()
+  assert.equal(state('rare').state, 'up')
+  assert.deepEqual((await get('votes')).marked, {})
+})
+
+test('a report about a site that answers marks nothing, and reports then rest', async () => {
+  const { DB, send } = site()
+  const { beat, asked, state } = beating(DB, {})
+  await beat()
+  await downFrom(send, 'rare', 'home')
+  await beat()
+  assert.equal(state('rare').state, 'up')
+  assert.ok(state('rare').rest > Date.now())
+  const before = asked.length
+  await downFrom(send, 'rare', 'home', 3)
+  assert.equal(state('rare').state, 'up')
+  await beat()
+  // Only the walk asked anything
+  assert.ok(asked.length - before <= 4)
+})
+
+test('one failed check, or a site that refuses us, never marks a link down', async () => {
+  const { DB, send } = site()
+  const answers = {}
+  const { beat, state } = beating(DB, answers)
+  await beat()
+  // Down once, then back
+  answers[RARE] = 'down'
+  await downFrom(send, 'rare', 'home')
+  await beat()
+  answers[RARE] = 'up'
+  await beat()
+  assert.equal(state('rare').state, 'up')
+  // A site that has never answered us: a failure says nothing
+  const fresh = site()
+  const other = beating(fresh.DB, { [RARE]: 'down', 'https://mypay.dfas.mil/': 'unknown' })
+  await downFrom(fresh.send, 'rare', 'home')
+  for (let i = 0; i < 4; i++) await other.beat()
+  assert.deepEqual([other.state('rare').state, other.state('rare').seen], ['up', -1])
+  assert.equal(other.state('pay').seen, -1)
+})
+
+test('a site we cannot check is marked only by many reports, and visitors clear it', async () => {
+  const { DB, send, get } = site({ REPORTED_DOWN: '4' })
+  const { beat, asked, state } = beating(DB, {}, { REPORTED_DOWN: '4' })
+  // From home, a .mil-only site always looks down
+  await downFrom(send, 'fenced', 'home', 6)
+  assert.equal(state('fenced'), undefined)
+  await downFrom(send, 'fenced', 'gov', 3)
+  assert.equal(state('fenced'), undefined)
+  await downFrom(send, 'fenced', 'gov')
+  assert.equal((await get('votes')).marked.fenced.state, 'reported')
+  // "Did it open?" needs the spam check, a listed link and a yes or no
+  assert.equal((await send('opened', { link: 'fenced', yes: true })).status, 400)
+  assert.equal((await send('opened', { link: 'gone', yes: true, token: 't' })).status, 400)
+  assert.equal((await send('opened', { link: 'fenced', yes: 'yes', token: 't' })).status, 400)
+  const first = await send('opened', { link: 'fenced', yes: true, token: 't' })
+  assert.equal(state('fenced').state, 'reported')
+  await send('opened', { link: 'fenced', yes: true, pass: first.pass })
+  assert.equal(state('fenced').state, 'up')
+  // Marked again, it runs out a day after the last report or "no"
+  await downFrom(send, 'fenced', 'gov')
+  await send('opened', { link: 'fenced', yes: false, token: 't' })
+  await beat(23 * 60)
+  assert.equal(state('fenced').state, 'reported')
+  await beat(2 * 60)
+  assert.equal(state('fenced').state, 'up')
+  assert.ok(!asked.includes('https://fenced.example.mil/'))
+})
+
+test('the busier a link, the more reports start a check; the settings come from the worker', async () => {
+  const analytics = JSON.parse(fs.readFileSync(new URL('../src/analytics.json', import.meta.url), 'utf8'))
+  const [top] = analytics.ranges['30'].topLinks
+  const s = settings({})
+  assert.equal(reportsNeeded({ title: 'A Rarely Opened Site' }, s), 1)
+  assert.equal(reportsNeeded({ title: top.title }, s), Math.min(5, Math.max(1, Math.round(0.03 * top.clicks / 30))))
+  assert.equal(reportsNeeded({ title: top.title }, settings({ DOWN_REPORT_SHARE: '1', DOWN_REPORTS_MAX: '7' })), 7)
+  assert.deepEqual([settings({ RECHECK_MINUTES: '45' }).RECHECK_MINUTES, settings({ RECHECK_MINUTES: 'soon' }).RECHECK_MINUTES, settings({ RECHECK_MINUTES: '' }).RECHECK_MINUTES], [45, 30, 30])
+})
+
+test('a check reads an answer, a server error and no answer; the servers get one beat a day', async () => {
+  const real = globalThis.fetch
+  const seen = []
+  globalThis.fetch = async (url, init) => { seen.push(init.headers['user-agent']); if (url.includes('gone')) throw new Error('no such host'); return new Response('', { status: Number(new URL(url).searchParams.get('s')) }) }
+  assert.deepEqual(await Promise.all(['https://a.example/?s=200', 'https://a.example/?s=503', 'https://a.example/?s=403', 'https://a.example/?s=404', 'https://gone.example/'].map(probe)), ['up', 'down', 'unknown', 'unknown', 'down'])
+  assert.match(seen[0], /^aflink-link-check /)
+  globalThis.fetch = real
+  const { DB } = site()
+  const { servers, asked } = beating(DB, {})
+  const at = hour => heartbeat({ DB }, LINKS, { now: Date.parse(`2026-06-01T${hour}:00Z`), look: async url => { asked.push(url); return 'up' }, servers: async () => servers.push(hour) })
+  await at('09:35'); await at('09:40'); await at('09:45'); await at('23:55')
+  assert.deepEqual(servers, ['09:40'])
+  assert.equal(asked.length, 6)
 })

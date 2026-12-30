@@ -34,7 +34,7 @@ const CHECK_AS = 'aflink-mcp-check (+https://aflink.us/mcp-servers)'
 const PROTOCOL = '2025-06-18'
 
 const SUBJECTS = new Set(directory.servers.map(server => `mcp:${server.name}`))
-const day = (back = 0) => new Date(Date.now() - back * 864e5).toISOString().slice(0, 10)
+export const day = (back = 0) => new Date(Date.now() - back * 864e5).toISOString().slice(0, 10)
 // The kinds a subject takes, or nothing if it is not listed. links: by content id.
 const kindsOf = (subject, links) => typeof subject !== 'string' ? null
   : SUBJECTS.has(subject) ? KINDS.mcp

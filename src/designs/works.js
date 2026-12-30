@@ -1,18 +1,22 @@
 // "Did it work?" in a link's details: how the link went for this visitor, and
 // how many said the same (votes.js in the worker). Links with reports from
-// this week get a sign, which home.js draws. Runs after home.js and human.js.
+// this week get a sign, which home.js draws. A link the worker has marked down
+// (status.js) says so, and asks whether it opened. Runs after home.js and human.js.
 (function () {
   const $ = (selector, from = document) => from.querySelector(selector)
   const block = $('#works').content.firstElementChild
   const buttons = [...block.querySelectorAll('.vote[data-kind]')]
   const said = $('.said', block)
   const where = $('.where', block)
+  const mark = $('.seems', block)
   const SPAN = { home: 'in a year', mil: 'in a year', down: 'this week', cac: 'this week', moved: 'this month' }
   const BROKEN = ['down', 'cac', 'moved']
   const NAME = Object.fromEntries(buttons.map(button => [button.dataset.kind, button.dataset.tip]))
   const today = () => new Date().toISOString().slice(0, 10)
 
   let counts = {}
+  // Links marked down: { state, since }
+  let marked = {}
   let link = null
   // What this browser said today, so a second press takes it back
   let mine = {}
@@ -20,13 +24,21 @@
   const keep = () => { try { localStorage.setItem('aflink-link-votes', JSON.stringify(mine)) } catch {} }
   const cast = (id, kind) => mine[id]?.[kind] === today()
 
+  // "Tue 2:10 PM", or the date once that weekday could be last week's
+  const when = since => new Date(since).toLocaleString([], Date.now() - since < 6 * 864e5 ? { weekday: 'short', hour: 'numeric', minute: '2-digit' } : { month: 'short', day: 'numeric' })
+  const markOf = id => !marked[id] ? '' : marked[id].state === 'down' ? `Seems down since ${when(marked[id].since)}` : 'Reported down by people on government networks'
+
   function publish () {
+    window.aflinkMarked = Object.fromEntries(Object.keys(marked).map(id => [id, markOf(id)]))
     window.aflinkReports = Object.fromEntries(Object.entries(counts)
       .map(([id, of]) => [id, BROKEN.reduce((sum, kind) => sum + (of[kind] || 0), 0)]))
     document.dispatchEvent(new CustomEvent('aflink:reports'))
   }
 
   function show () {
+    mark.hidden = !marked[link.id]
+    $('.state', mark).textContent = marked[link.id] ? `${markOf(link.id)}. You can still try it.` : ''
+    $('.opened', mark).hidden = cast(link.id, 'opened')
     for (const button of buttons) {
       const kind = button.dataset.kind
       const n = counts[link.id]?.[kind] || 0
@@ -76,11 +88,38 @@
     return link.id === id
   }
 
+  // On a marked link: whether it opened, which is worth more than a report
+  async function opened (button, yes) {
+    const { id } = link
+    if (button.ariaDisabled === 'true') return
+    button.ariaDisabled = 'true'
+    said.textContent = ''
+    try {
+      const proof = await aflinkHuman($('.human', block))
+      const res = await fetch('/feedback/opened', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ link: id, yes, ...proof }) })
+      const answer = await res.json()
+      aflinkHuman.passed(answer)
+      if (!answer.ok) throw new Error(answer.error)
+      mine[id] = { ...mine[id], opened: today() }
+      keep()
+      if (link.id === id) said.textContent = yes && marked[id]?.state === 'down' ? 'Thank you. Checking it again.' : 'Thank you. Noted.'
+    } catch (e) {
+      if (link.id === id) said.textContent = e.message || 'That did not go through. Try again.'
+    }
+    button.ariaDisabled = 'false'
+    if (link.id === id) show()
+  }
+
   const down = buttons.find(button => button.dataset.kind === 'down')
   block.addEventListener('click', async event => {
     const button = event.target.closest('.vote')
     const place = event.target.closest('.where button')?.dataset.place
-    if (place) {
+    if (button?.dataset.opened) {
+      const focus = document.activeElement === button
+      await opened(button, button.dataset.opened === 'yes')
+      // The question goes away once answered
+      if (focus && $('.opened', mark).hidden) down.focus()
+    } else if (place) {
       where.hidden = true
       // A site that keeps to government networks looks down from anywhere else
       const fenced = place === 'home' && link.access === 'mil'
@@ -97,6 +136,7 @@
 
   fetch('/feedback/votes').then(res => res.ok ? res.json() : Promise.reject(new Error())).then(all => {
     counts = all.links || {}
+    marked = all.marked || {}
     publish()
     if (link) show()
   }).catch(() => {})

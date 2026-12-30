@@ -231,13 +231,24 @@ changes the site by itself.
 | `/feedback/comment` | a thumb up or down on the site itself, which needs Turnstile; then what it is about and a note of up to 1,000 characters, each sent by itself and added to the same row | D1 (tables [0004](migrations/0004_comments.sql), [0005](migrations/0005_comment_thumbs.sql)): the day, the page it was sent from, the thumb, the categories, the text and the kind of network, kept until a person deletes it. Read with `SELECT * FROM comments ORDER BY id DESC` |
 | `/feedback/report` | links reported broken, from the earlier look at `/old/` | Analytics Engine dataset `aflink_beta`, which deletes after three months |
 | `/feedback/signals` | how a visit's searching went, with scrubbed search text | the same dataset |
+| `/feedback/opened` | on a link marked down: whether it opened for this visitor; needs Turnstile or the pass | nothing of the visitor: it moves the link's row in D1 ([table](migrations/0006_link_status.sql)) |
 | `/feedback/vote` | a star for an MCP server, a report that it is not working, or how a link went (opened at home, .mil only, down, CAC refused, moved); needs Turnstile once, then the two-hour pass that vote answered with | D1 ([table](migrations/0002_votes.sql)): subject, kind and day; for a link also where the visitor said they were, and whether their network is the DoD's, a cloud browser the DoD uses, or another. Never the address |
 
 `GET /feedback/votes` gives `/mcp-servers` each server's stars, its reports
 from the last seven days, and its last check, and gives the homepage each
-link's reports (how long each kind counts is `DAYS` in [`src/votes.js`](src/votes.js)). The check runs daily from the
-worker's cron trigger ([`src/votes.js`](src/votes.js)): it asks each hosted
-server to start a session and list its tools. `npm run beta:deploy` applies any
+link's reports (how long each kind counts is `DAYS` in [`src/votes.js`](src/votes.js)), and the links marked down. The check runs daily
+([`src/votes.js`](src/votes.js)): it asks each hosted
+server to start a session and list its tools.
+
+[`src/status.js`](src/status.js) marks a link down by itself. A "Site is down" report only starts a check;
+three failed checks five minutes apart mark a public link "Seems down", two good ones clear it, and a site
+we cannot check (.mil only, or one that refuses us) gets "Reported down" from enough reports, for a day.
+The worker's one cron trigger is its heartbeat, every five minutes: it runs the checks that are due, asks a
+few public links whether they answer, and once a day hands a beat to the MCP check. The numbers are the
+`vars` in [`wrangler.beta.jsonc`](wrangler.beta.jsonc). Read the marks with
+`SELECT * FROM link_status WHERE state != 'up'`.
+
+`npm run beta:deploy` applies any
 new migration and then deploys; until the beta's Workers Builds deploy command is set to it (and its
 token may edit D1), a new migration is applied by hand:
 `npx wrangler d1 migrations apply aflink-beta --remote -c wrangler.beta.jsonc`.

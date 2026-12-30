@@ -26,8 +26,22 @@
     { "name": "SIGNAL_LIMIT", "namespace_id": "1005", "simple": { "limit": 20, "period": 60 } },
     { "name": "VOTE_LIMIT", "namespace_id": "1006", "simple": { "limit": 6, "period": 60 } }
   ],
-  // Daily: asks each hosted MCP server for its tools (src/votes.js)
-  "triggers": { "crons": ["40 9 * * *"] },
+  // The heartbeat: checks links that may be down, and once a day the MCP servers (src/status.js)
+  "triggers": { "crons": ["*/5 * * * *"] },
+  // When a link is marked down, and when the mark clears; each is explained in src/status.js
+  "vars": {
+    "DOWN_REPORT_SHARE": "0.03",
+    "DOWN_REPORTS_MAX": "5",
+    "DOWN_CHECKS_TO_MARK": "3",
+    "CHECK_MINUTES": "5",
+    "UP_CHECKS_TO_CLEAR": "2",
+    "RECHECK_MINUTES": "30",
+    "REST_HOURS": "6",
+    "REPORTED_DOWN": "8",
+    "REPORTED_HOURS": "24",
+    "OPENED_TO_CLEAR": "2",
+    "WALK_LINKS": "4"
+  },
   "d1_databases": [
     { "binding": "DB", "database_name": "aflink-beta", "database_id": "f742d487-1dee-4983-8e6d-baf4ccb29ce1" }
   ],

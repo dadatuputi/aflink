@@ -116,14 +116,15 @@
     el.ariaLabel = el.dataset.tip = SIGN[link.access]
     return el
   }
-  // Shown once two visitors said this week that the link did not work
+  // Shown on a link marked down, or once two visitors said this week that it did not work
   function reportsOf (link) {
     const n = window.aflinkReports?.[link.id] || 0
-    if (n < 2) return ''
+    const mark = window.aflinkMarked?.[link.id]
+    if (!mark && n < 2) return ''
     const el = document.createElement('span')
     el.className = 'sign is-reported'
     el.role = 'img'
-    el.ariaLabel = el.dataset.tip = `${n} reports that it did not work`
+    el.ariaLabel = el.dataset.tip = mark || `${n} reports that it did not work`
     return el
   }
   function shortRow (id) {

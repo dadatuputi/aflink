@@ -452,6 +452,39 @@ onPage('a misspelling is corrected, and Enter does not follow the guess', beta, 
   assert.ok(page.url().startsWith(site.url))
 })
 
+onPage('a link marked down says so, and asks once whether it opened', { ...beta, serviceWorkers: 'block' }, async (page, site) => {
+  await open(page, site)
+  await page.locator('#q').fill('mypay')
+  const id = await page.locator('#hits .hit').first().getAttribute('data-id')
+  const since = Date.now() - 2 * 3600000
+  const said = []
+  await page.route('**/feedback/votes', route => route.fulfill({ json: { ok: true, servers: {}, links: {}, marked: { [id]: { state: 'down', since } } } }))
+  await page.route('**/feedback/opened', route => { said.push(JSON.parse(route.request().postData())); return route.fulfill({ json: { ok: true } }) })
+  await page.route('https://challenges.cloudflare.com/**', route => route.fulfill({ contentType: 'text/javascript', body: HUMAN }))
+  await page.reload()
+  await page.locator('#q').fill('mypay')
+  const hit = page.locator('#hits .hit').first()
+  const when = await page.evaluate(since => new Date(since).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }), since)
+  await assert.doesNotReject(hit.getByRole('img', { name: `Seems down since ${when}` }).waitFor())
+  assert.equal(await page.locator('#hits .sign.is-reported').count(), 1)
+  // The link still opens: the mark only warns
+  assert.match(await hit.locator('a').first().getAttribute('href'), /^https:/)
+  await hit.locator('.more').click()
+  const works = page.locator('.details:popover-open .works')
+  assert.equal(await works.getByText(`Seems down since ${when}. You can still try it.`).isVisible(), true)
+  await works.getByRole('button', { name: 'Yes', exact: true }).click()
+  await assert.doesNotReject(works.getByText('Thank you. Checking it again.').waitFor())
+  assert.deepEqual(said, [{ link: id, yes: true, token: 't1' }])
+  assert.equal(await works.locator('.opened').isHidden(), true)
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.kind), 'down')
+  await check(page, 1280)
+  // A link that is not marked asks nothing
+  await page.keyboard.press('Escape')
+  await page.locator('#q').fill('leave')
+  await page.locator('#hits .hit .more').first().click()
+  assert.equal(await page.locator('.details:popover-open .works .seems').isHidden(), true)
+})
+
 onPage('a link takes "Did it work?", shows its reports, and leaving sends one summary', { ...beta, serviceWorkers: 'block' }, async (page, site) => {
   const sent = await open(page, site)
   await page.locator('#q').fill('mypay')
