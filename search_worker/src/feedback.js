@@ -166,11 +166,11 @@ async function comment (body, env, request) {
   if (!vote) throw new Refused(400, 'Pick a thumb first.')
   // Only a path on this site: the form says which page it was opened from
   const page = typeof body.page === 'string' && /^\/[a-z0-9/-]*$/.test(body.page) ? body.page.slice(0, LIMITS.page) : ''
-  await human(body.token, env)
+  const passed = await human(body.token, env, body.pass)
   const ref = crypto.randomUUID()
   await env.DB.prepare('INSERT INTO comments (day, page, note, net, ref, vote, categories) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)')
     .bind(day, page, note ?? '', netOf(request), ref, vote, categories ?? '').run()
-  return { ref, message }
+  return { ref, message, ...passed }
 }
 
 // A pass is its own expiry time, signed with the spam check's secret. It says

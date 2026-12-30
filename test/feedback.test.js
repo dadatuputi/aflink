@@ -149,6 +149,11 @@ test('a vote answers with a pass that stands in for the spam check for two hours
   for (const pass of [late, long, first.pass.replace(/.$/, c => c === '0' ? '1' : '0'), '', 7]) {
     assert.equal((await send('vote', { subject: 'mcp:aflink', kind: 'down', pass })).status, 400)
   }
+  // A thumb on the site takes the pass too, and a refused one stores nothing
+  const thumbs = site({ human: false })
+  assert.equal((await thumbs.send('comment', { vote: 'up', page: '/', pass: first.pass })).status, 200)
+  assert.equal((await thumbs.send('comment', { vote: 'up', page: '/', pass: late })).status, 400)
+  assert.equal(thumbs.DB.all('SELECT vote FROM comments').length, 1)
   // A pass signed with another secret is no pass
   assert.equal((await site({ human: false, TURNSTILE_SECRET: 'y' }).send('vote', { subject: 'mcp:aflink', kind: 'down', pass: first.pass })).status, 400)
 })

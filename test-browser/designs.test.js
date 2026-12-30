@@ -505,6 +505,8 @@ onPage('a link takes "Did it work?", shows its reports, and leaving sends one su
   await form.locator('#note').press('Escape')
   await assert.doesNotReject(page.locator('#form:not([open])').waitFor({ state: 'attached' }))
   // Feedback starts with a thumb; what it is about and a note each send by themselves
+  // The pass an earlier spam check left stands in for a new one
+  const pass = await page.evaluate(() => { const p = `${Date.now() + 3600000}.${'a'.repeat(64)}`; sessionStorage.setItem('aflink-pass', p); return p })
   await page.locator('.foot').getByRole('link', { name: 'Feedback' }).click()
   const said = []
   await page.route('**/feedback/comment', route => { said.push(JSON.parse(route.request().postData())); return route.fulfill({ json: { ok: true, ref: 'r1', message: 'Thank you. A person reads every comment.' } }) })
@@ -519,7 +521,7 @@ onPage('a link takes "Did it work?", shows its reports, and leaving sends one su
   await form.locator('#note').fill('Fast')
   await form.getByRole('button', { name: 'Send comment' }).click()
   await assert.doesNotReject(form.locator('#suggest-status').getByText('A person reads every comment.').waitFor())
-  assert.deepEqual(said.map(({ token, ...rest }) => rest), [{ page: '/', vote: 'up' }, { ref: 'r1', categories: ['layout'] }, { ref: 'r1', note: 'Fast' }])
+  assert.deepEqual(said, [{ page: '/', pass, vote: 'up' }, { ref: 'r1', categories: ['layout'] }, { ref: 'r1', note: 'Fast' }])
   await page.getByRole('dialog', { name: 'Feedback' }).getByRole('button', { name: 'Close' }).click()
   // A click that would open a tab, without the tab: browsers differ in what the page behind then hears
   await hit.locator('.what > a').evaluate(a => {

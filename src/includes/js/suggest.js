@@ -48,20 +48,33 @@ function showTurnstile() {
   }
 
   // Each press sends by itself and adds to the same comment
-  // The spam check can still be working when a thumb is pressed: give it eight seconds
+  // The pass an earlier spam check left in this tab (designs/human.js), while a minute of it remains
+  function pass() {
+    try {
+      var kept = sessionStorage.getItem('aflink-pass');
+      return kept && Number(kept.slice(0, 13)) > Date.now() + 60000 ? kept : '';
+    } catch (e) { return ''; }
+  }
+  // The spam check can still be working, or waiting for its box to be ticked: give it a minute
   function spamCheck(tries) {
     var token = window.turnstile && turnstileWidget !== null ? turnstile.getResponse(turnstileWidget) : '';
     if (token || tries <= 0) return Promise.resolve(token);
+    if (tries % 10 === 0) say('Waiting for the spam check below. If it shows a box, tick it.');
     return new Promise(function (resolve) { setTimeout(resolve, 200); }).then(function () { return spamCheck(tries - 1); });
   }
   function sendComment(extra, done) {
-    return (ref ? Promise.resolve() : spamCheck(40)).then(function (token) {
+    var proof = ref ? {} : pass() ? { pass: pass() } : null;
+    return (proof ? Promise.resolve(proof) : spamCheck(300).then(function (token) { return { token: token }; })).then(function (proof) {
       return fetch('/feedback/comment', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(Object.assign({ ref: ref || undefined, page: ref ? undefined : asked.get('from') || '', token: token }, extra))
+        body: JSON.stringify(Object.assign({ ref: ref || undefined, page: ref ? undefined : asked.get('from') || '' }, proof, extra))
       });
     }).then(function (res) { return res.json(); }).then(function (answer) {
+      try {
+        if (answer.pass) sessionStorage.setItem('aflink-pass', answer.pass);
+        else if (!answer.ok && !ref) sessionStorage.removeItem('aflink-pass');
+      } catch (e) {}
       if (!answer.ok) return say(answer.error, true);
       ref = answer.ref;
       done(answer);
