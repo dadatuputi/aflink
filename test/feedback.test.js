@@ -159,6 +159,9 @@ test('a vote answers with a pass that stands in for the spam check for two hours
   assert.equal((await thumbs.send('comment', { vote: 'up', page: '/', pass: first.pass })).status, 200)
   assert.equal((await thumbs.send('comment', { vote: 'up', page: '/', pass: late })).status, 400)
   assert.equal(thumbs.DB.all('SELECT vote FROM comments').length, 1)
+  // So does a new address for a page that moved
+  assert.equal((await thumbs.send('suggest', { kind: 'correct', match: 'pay', url: 'https://mypay.example.mil/new', note: 'Page moved', pass: first.pass })).status, 200)
+  assert.deepEqual(thumbs.DB.all('SELECT kind, content_id, url, note FROM suggestions'), [{ kind: 'correct', content_id: 'pay', url: 'https://mypay.example.mil/new', note: 'Page moved' }])
   // A pass signed with another secret is no pass
   assert.equal((await site({ human: false, TURNSTILE_SECRET: 'y' }).send('vote', { subject: 'mcp:aflink', kind: 'down', pass: first.pass })).status, 400)
 })

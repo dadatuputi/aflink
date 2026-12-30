@@ -221,6 +221,10 @@ mixin home-end
           span Down from where?
           button.vote(type='button' data-place='gov') A government network
           button.vote(type='button' data-place='home') Home or elsewhere
+        form.moved(hidden)
+          label(for='moved-to') Where did it move? Optional.
+          input#moved-to.form-control(type='text' inputmode='url' autocomplete='off' spellcheck='false' placeholder='New address')
+          button.vote(type='submit') Send
         .human
         p.said(role='status')
   template#hit

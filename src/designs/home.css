@@ -108,6 +108,7 @@ mark { padding: 0 1px; border-radius: 2px; color: var(--ink); background: var(--
   h3 { font: 400 .875rem/1.5 var(--sans); color: var(--soft); margin: 0 }
   .votes { margin-top: .375rem }
   .where { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .5rem; margin-top: .75rem; font-size: .875rem; span { flex-basis: 100%; color: var(--soft) } }
+  .moved { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .5rem; margin-top: .75rem; font-size: .875rem; label { flex-basis: 100%; color: var(--soft) } input { flex: 1 1 12rem; min-width: 0 } }
   .seems { margin-bottom: .75rem; font-size: .875rem;
     .state { margin: 0; color: var(--bad); font-weight: 600 }
     .opened { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .5rem; margin-top: .375rem; span { color: var(--soft) } } }

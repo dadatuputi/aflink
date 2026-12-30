@@ -9,6 +9,7 @@
   const said = $('.said', block)
   const where = $('.where', block)
   const mark = $('.seems', block)
+  const moved = $('.moved', block)
   const SPAN = { home: 'in a year', mil: 'in a year', down: 'this week', cac: 'this week', moved: 'this month' }
   const BROKEN = ['down', 'cac', 'moved']
   const NAME = Object.fromEntries(buttons.map(button => [button.dataset.kind, button.dataset.tip]))
@@ -55,7 +56,8 @@
   document.addEventListener('aflink:details', event => {
     link = event.detail.row
     said.textContent = ''
-    where.hidden = true
+    where.hidden = moved.hidden = true
+    moved.reset()
     $('.human', block).replaceChildren()
     $('.fix', link.details).before(block)
     show()
@@ -114,6 +116,7 @@
   block.addEventListener('click', async event => {
     const button = event.target.closest('.vote')
     const place = event.target.closest('.where button')?.dataset.place
+    if (button?.type === 'submit') return
     if (button?.dataset.opened) {
       const focus = document.activeElement === button
       await opened(button, button.dataset.opened === 'yes')
@@ -131,7 +134,39 @@
       where.hidden = false
       said.textContent = ''
       $('button', where).focus()
-    } else if (button) send(button, button.dataset.kind)
+    } else if (button) {
+      const kind = button.dataset.kind
+      const counted = await send(button, kind)
+      // A page that moved went somewhere: ask where, for a person to check
+      moved.hidden = !(counted && kind === 'moved' && cast(link.id, 'moved'))
+    }
+  })
+
+  // The new address goes in with the suggestions (the worker's /feedback/suggest)
+  moved.addEventListener('submit', async event => {
+    event.preventDefault()
+    const { id } = link
+    const url = moved.elements['moved-to'].value.trim()
+    const button = $('button', moved)
+    if (!url) { moved.hidden = true; return }
+    if (button.ariaDisabled === 'true') return
+    button.ariaDisabled = 'true'
+    said.textContent = ''
+    try {
+      const proof = await aflinkHuman($('.human', block))
+      const res = await fetch('/feedback/suggest', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'correct', match: id, url, note: 'Page moved', ...proof }) })
+      const answer = await res.json()
+      aflinkHuman.passed(answer)
+      if (!answer.ok) throw new Error(answer.error)
+      if (link.id === id) {
+        moved.hidden = true
+        said.textContent = 'Thank you. A person checks the new address before the link changes.'
+        buttons.find(b => b.dataset.kind === 'moved').focus()
+      }
+    } catch (e) {
+      if (link.id === id) said.textContent = e.message || 'That did not go through. Try again.'
+    }
+    button.ariaDisabled = 'false'
   })
 
   fetch('/feedback/votes').then(res => res.ok ? res.json() : Promise.reject(new Error())).then(all => {

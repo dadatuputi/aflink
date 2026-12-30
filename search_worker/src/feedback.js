@@ -145,7 +145,7 @@ async function suggest (body, env, request, { byId, byAddress }) {
   const listed = kind === 'add' && byAddress.get(address(url.href))
   if (listed) return { listed: listed.title, message: `Already listed as “${listed.title}”.` }
 
-  await human(body.token, env)
+  const passed = await human(body.token, env, body.pass)
 
   const waiting = await env.DB.prepare("SELECT id FROM suggestions WHERE status = 'new' AND kind = ?1 AND address = ?2 AND content_id IS ?3")
     .bind(kind, url ? address(url.href) : '', match?.contentId ?? null).first()
@@ -155,7 +155,7 @@ async function suggest (body, env, request, { byId, byAddress }) {
   const closer = !!url && !/\.(mil|gov)$/i.test(url.hostname)
   await env.DB.prepare('INSERT INTO suggestions (day, kind, content_id, title, url, address, note, tags, closer_look) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)')
     .bind(new Date().toISOString().slice(0, 10), kind, match?.contentId ?? null, title, url?.href ?? '', url ? address(url.href) : '', note, tags.join(','), closer ? 1 : 0).run()
-  return { message: 'Thank you. A person reviews every suggestion before it reaches the list.' }
+  return { message: 'Thank you. A person reviews every suggestion before it reaches the list.', ...passed }
 }
 
 // The thumb comes first and passes the spam check. It answers with a ref, and

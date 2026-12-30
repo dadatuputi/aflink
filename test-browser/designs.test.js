@@ -528,6 +528,19 @@ onPage('a link takes "Did it work?", shows its reports, and leaving sends one su
   await assert.doesNotReject(works.locator('.vote[data-kind="down"][aria-pressed="true"]').waitFor())
   assert.deepEqual([votes[2].kind, votes[2].place], ['down', 'gov'])
   assert.equal(await works.locator('.where').isHidden(), true)
+  // "Page moved" counts at once, then offers a box for the new address
+  assert.equal(await works.locator('.moved').isHidden(), true)
+  await works.getByRole('button', { name: 'Page moved' }).click()
+  await assert.doesNotReject(works.locator('.vote[data-kind="moved"][aria-pressed="true"]').waitFor())
+  assert.equal(votes.at(-1).kind, 'moved')
+  await works.getByLabel('Where did it move? Optional.').fill('https://mypay.example.mil/new')
+  sent.length = 0
+  await works.getByLabel('Where did it move? Optional.').press('Enter')
+  await assert.doesNotReject(works.getByText('A person checks the new address before the link changes.').waitFor())
+  const { token, pass: used, ...moved } = sent.find(s => s.to === '/feedback/suggest').body
+  assert.deepEqual(moved, { kind: 'correct', match: id, url: 'https://mypay.example.mil/new', note: 'Page moved' })
+  sent.length = 0
+  assert.equal(await works.locator('.moved').isHidden(), true)
   await check(page, 1280)
   // The form opens over the page, with the link filled in
   await page.locator('.details:popover-open .fix a').first().click()
