@@ -4,6 +4,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
+import { execSync } from 'node:child_process'
+import fs from 'node:fs'
+
+// One-off, not for merging: that branch's pages with Google's real tag
+execSync('git fetch -q --depth 1 origin claude/live-web-features-179861911221990 && rm -rf _new && git worktree prune && git worktree add -q --detach _new FETCH_HEAD && ln -s ../node_modules _new/node_modules && cd _new && npm run dev:build', { stdio: 'inherit' })
 
 const SITE = process.env.SITE_URL || 'https://aflink.us'
 // Browsers that added aflink before November 2026 still ask the second one
@@ -20,7 +25,7 @@ function onLivePage (label, path, fn) {
       const reports = []
       // Cloudflare's tag gateway adds a second copy of the tag, which reports
       // through the site's address, so a report is known by the tag's id
-      await context.route(url => url.searchParams.has('tid') || url.hostname.endsWith('google-analytics.com'), route => {
+      await context.route(url => url.searchParams.has('tid') || /(^|\.)google-analytics\.com$/.test(url.hostname), route => {
         const request = route.request()
         const { searchParams } = new URL(request.url())
         // An event is named in the address, or several in the body, one to a line
@@ -30,9 +35,17 @@ function onLivePage (label, path, fn) {
         // The tag sends a report that fails a second time, so each one gets the usual answer
         return route.fulfill({ status: 204 })
       })
+      let served = 0
+      await context.route(url => url.origin === SITE && /\/$/.test(url.pathname), (route, req) => req.resourceType() === 'document'
+        ? (served++, route.fulfill({ contentType: 'text/html', body: fs.readFileSync('_new/_site' + new URL(req.url()).pathname + 'index.html', 'utf8') }))
+        : route.continue())
       const page = await context.newPage()
+      const violations = []
+      page.on('console', m => { if (/trusted|security|policy/i.test(m.text())) violations.push(m.text()) })
+      page.on('pageerror', e => violations.push(String(e)))
       await page.goto(SITE + path)
       await fn(page, reports)
+      console.log('ONEOFF', label, JSON.stringify({ served, reports, violations, trustedTypes: /trusted-types default/.test(await page.content()), tag: await page.evaluate(() => typeof window.google_tag_manager) }))
     } finally {
       await browser.close()
     }
@@ -56,6 +69,12 @@ for (const path of ['/', '/tutorial/', '/overrides/', '/analytics/']) {
     assert.deepEqual(reports.filter(event => event === 'page_view'), ['page_view'])
   })
 }
+
+onLivePage('typing a search adds no page views', '/', async (page, reports) => {
+  await page.locator('#search-form').pressSequentially('travel voucher', { delay: 150 })
+  await page.waitForTimeout(8000)
+  assert.deepEqual(reports.filter(event => event === 'page_view'), ['page_view'], reports.join())
+})
 
 onLivePage('a link click is counted once', '/?q=mypay', async (page, reports) => {
   await page.evaluate(() => document.addEventListener('click', event => event.preventDefault()))
