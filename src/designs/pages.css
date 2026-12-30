@@ -62,7 +62,9 @@ main .container ol { list-style: none; counter-reset: step; padding-left: 0;
   > li::before { content: counter(step); position: absolute; left: 0; top: .0625rem; display: grid; place-items: center; width: 1.625rem; height: 1.625rem; border-radius: 50%; background: var(--tint); border: 1px solid var(--edge); color: var(--ink); font: 700 .8125rem/1 var(--sans) } }
 .plain-list li::marker { color: var(--gold) }
 main .text-muted, main .small.text-muted { color: var(--soft) !important }
-main .alert { display: flex; gap: .75rem; padding: 1rem 1.125rem; border: 1px solid var(--hair); border-left: 4px solid var(--gold); border-radius: .5rem; background: var(--card); .icon { width: 1.375rem; height: 1.375rem; margin-top: .125rem; color: var(--gold) } }
+/* Beside its icon, when it has one */
+main .alert:has(> .icon) { display: flex; gap: .75rem }
+main .alert { padding: 1rem 1.125rem; border: 1px solid var(--hair); border-left: 4px solid var(--gold); border-radius: .5rem; background: var(--card); .icon { width: 1.375rem; height: 1.375rem; margin-top: .125rem; color: var(--gold) } }
 .mcp .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1.25rem 0;
   .chip { display: inline-flex; align-items: center; gap: .375rem; min-height: 2.75rem; padding: .3125rem .875rem; border-radius: 999px; font: 400 .875rem/1.45 var(--sans); color: var(--ink); text-decoration: none; &:hover { background: var(--frame) } }
   .n { color: var(--soft); font-variant-numeric: tabular-nums } }

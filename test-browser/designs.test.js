@@ -204,6 +204,37 @@ onPage('without JavaScript every link, task, filter and detail works', { ...beta
   assert.ok(await page.locator('.details:popover-open .open').isVisible())
 })
 
+// What a page looks like when its layout has come apart, whatever its words
+const mess = () => {
+  const seen = e => e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().width > 0
+  const say = e => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${typeof e.className === 'string' && e.className ? '.' + e.className.split(' ')[0] : ''} "${(e.getAttribute('aria-label') || e.textContent).trim().slice(0, 30)}"`
+  const all = [...document.querySelectorAll('body *')].filter(seen)
+  return {
+    // The page scrolls sideways
+    wide: document.documentElement.scrollWidth - innerWidth,
+    // A button with nothing behind it: no form, no popover, no label or summary
+    dead: all.filter(e => e.matches('button, select, [role="button"]') && !(e.popoverTargetElement || e.form || e.closest('label, summary'))).map(say),
+    // A sentence set as columns: words on both sides of an element, in a flex or grid box
+    split: all.filter(e => /flex|grid/.test(getComputedStyle(e).display) && e.children.length &&
+      [...e.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim()).length > 1).map(say),
+    // A box drawn around nothing
+    empty: all.filter(e => e.matches('main section, main ul, main ol, main table, main form') && !e.textContent.trim()).map(say),
+  }
+}
+
+for (const [width, colorScheme] of [[1280, 'dark'], [390, 'light']]) {
+  onPage(`without JavaScript no page is a mess, ${width} wide`, { ...beta, javaScriptEnabled: false, viewport: { width, height: 800 }, colorScheme }, async (page, site) => {
+    for (const path of ['/', '/changes/', '/access/', '/mcp-servers/', '/analytics/', '/tutorial/', '/suggest/', '/overrides/']) {
+      await page.goto(site.url + path)
+      assert.ok(await page.locator('h1').first().isVisible(), path)
+      assert.deepEqual(await page.evaluate(mess), { wide: 0, dead: [], split: [], empty: [] }, path)
+    }
+    // The form's way out, for someone who cannot use it
+    await page.goto(site.url + '/suggest/')
+    assert.ok(await page.getByRole('link', { name: 'Suggest it on GitHub instead' }).isVisible())
+  })
+}
+
 onPage('search, arrow keys, Escape, Back and Enter', beta, async (page, site) => {
   await open(page, site)
   await page.locator('#q').pressSequentially('pay')
