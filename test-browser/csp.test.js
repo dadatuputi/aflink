@@ -1,6 +1,7 @@
 // The Content-Security-Policy (scripts/csp.js) blocks what the site does not
 // use and nothing that it does.
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 
 import { onPage } from './site.js'
 
@@ -31,12 +32,9 @@ for (const path of ['/', '/tutorial/', '/overrides/', '/analytics/']) {
 
 onPage('an injected script, form or request to another site is blocked', { path: null }, async (page, site) => {
   await watchViolations(page)
+  site.changed['/'] = fs.readFileSync('_site/index.html', 'utf8') + '<img src="/missing" onerror="window.ran = true"><script>window.ran = true</script>'
   await page.goto(site.url)
   await page.evaluate(async () => {
-    document.body.insertAdjacentHTML('beforeend', '<img src="/missing" onerror="window.ran = true">')
-    const script = document.createElement('script')
-    script.textContent = 'window.ran = true'
-    document.body.append(script)
     const form = document.createElement('form')
     form.action = 'https://example.com/'
     document.body.append(form)
@@ -47,6 +45,22 @@ onPage('an injected script, form or request to another site is blocked', { path:
   await page.waitForFunction(() => window.blocked.length >= 4)
   assert.equal(await page.evaluate(() => window.ran), undefined)
   assert.deepEqual([...new Set((await blocked(page)).map(b => b.split(' ')[0]))].sort(), ['connect-src', 'form-action', 'script-src-attr', 'script-src-elem'])
+})
+
+onPage('text cannot become HTML or code, nor load a script from elsewhere', {}, async page => {
+  const ran = await page.evaluate(() => {
+    if (!window.trustedTypes) return []
+    const script = document.createElement('script')
+    const tries = {
+      html: () => { document.createElement('div').innerHTML = '<b>x</b>' },
+      code: () => { script.textContent = 'window.ran = true' },
+      elsewhere: () => { script.src = 'https://example.com/x.js' },
+      ours: () => { script.src = '/links.json' },
+      policy: () => trustedTypes.createPolicy('own', {}),
+    }
+    return Object.keys(tries).filter(name => { try { tries[name](); return true } catch { return false } })
+  })
+  assert.deepEqual(ran, [])
 })
 
 onPage('Google Analytics loads and reports', { path: null }, async (page, site) => {

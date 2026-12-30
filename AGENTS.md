@@ -18,7 +18,9 @@ Every pull request body carries one line naming the principles it follows, such 
   and `head.pug`, or by the one page that needs them,
   so they are plain scripts, not modules
 - `scripts/csp.js` — adds each page's Content-Security-Policy, with a hash of
-  every inline script; a page that loads from a new host needs it listed there
+  every inline script; a page that loads from a new host needs it listed there.
+  It also turns on Trusted Types: assigning text to `innerHTML`, or a script
+  address it does not list, throws
 - `src/links/` — link data: `links_af.json` (portal sync), `links_other.json`
   (community `OTHER` links), `links_unofficial.json` (third-party),
   `links_override.json` (corrections and deletions, matched by `contentId`)
