@@ -54,20 +54,19 @@ jobs:
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
-            // The digest on the last check (link_screen.yml) posted before the
-            // issue was closed. Only a workflow here can comment as this bot,
-            // and none starts a comment with text from an issue. A check that
-            // changed in the last 5 minutes may not be the one they read.
+            // The digest on the check link_screen.yml keeps on the issue, if
+            // that is what they read: not touched since the closing, nor
+            // edited in the 5 minutes before it. Only a workflow here can
+            // comment as this bot, and none starts a comment with text from
+            // an issue.
             const closed = Date.parse(context.payload.issue.closed_at);
             const comments = await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number: context.issue.number, per_page: 100 });
-            const checks = comments
-              .filter(c => c.user?.login === 'github-actions[bot]' && c.user.type === 'Bot' && Date.parse(c.created_at) < closed)
-              .map(c => ({ at: Date.parse(c.created_at), digest: c.body.match(/^<!-- link-request ([0-9a-f]{64}) -->/)?.[1] }))
-              .filter(c => c.digest);
+            const checks = comments.filter(c => c.user?.login === 'github-actions[bot]' && c.user.type === 'Bot' && c.body.startsWith('<!-- link-request '));
             const last = checks.at(-1);
-            const since = checks.findLastIndex(c => c.digest !== last.digest) + 1;
-            const justChanged = since > 0 && closed - checks[since].at < 5 * 60_000;
-            core.setOutput('digest', last && !justChanged ? last.digest : '');
+            const changed = Date.parse(last?.updated_at);
+            const first = checks.length === 1 && last.updated_at === last.created_at;
+            const read = changed < closed && (first || closed - changed >= 5 * 60_000);
+            core.setOutput('digest', read && last.body.match(/^<!-- link-request ([0-9a-f]{64}) -->/)?.[1] || '');
 
   # The deploy runs these tests too, so a change that fails them would hold up
   # every later one. npm packages run here, so the token can only read, and the
@@ -202,7 +201,7 @@ jobs:
             } else if (is('COMMITTED')) {
               body = `⚠️ **The change is saved, but a later step failed.** It goes live with the next deploy, daily at the latest. Please don't submit it again.${what}\n\nRun: ${run}`;
             } else if (process.env.UNSEEN === 'true') {
-              body = `❌ **Not done:** ${request.error}. ${retry}${what}\n\nA new check follows. Read it, then a maintainer closes the issue again, at least 5 minutes after the last change.`;
+              body = `❌ **Not done:** ${request.error}. ${retry}\n\nRead the check on this issue (one that is missing or out of date is redone in a minute). Then a maintainer closes the issue again, at least 5 minutes after the check last changed.`;
             } else if (request.error) {
               body = `❌ **Not done:** ${request.error}.\n\n${retry} Edit it to fix this, then a maintainer closes it again.`;
             } else if (is('FLAGGED')) {
