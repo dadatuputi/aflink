@@ -36,7 +36,8 @@ Every pull request body carries one line naming the principles it follows, such 
   410 outside .mil (opens an issue, changes nothing)
 - `scripts/link-request.js` — applies a link request, or previews it: the
   preview `link_screen.yml` posts carries a digest, and `link_request.yml`
-  applies only a request whose digest was posted before the issue was closed
+  applies only a request whose digest was on the issue when it was closed. An
+  issue has one check comment, edited in place; a short diff follows each edit
 - `scripts/inert.js` — wrap any text from a link or a request in `code()` or
   `cell()` before it goes in a comment, issue or pull request
 - `test/` — `npm test` (node's test runner, no dependencies);
