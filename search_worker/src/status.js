@@ -6,8 +6,8 @@
 //   POST /feedback/opened   a visitor tried a marked link: `yes` true or false
 //
 // A link we can check is one outside .mil-only that has answered a check
-// before. One we cannot check (.mil only, or a site that refuses us) gets the
-// softer "reported" mark from visitors alone, and that mark runs out.
+// before. One we cannot check (.mil only, or a site we have never reached) gets
+// the softer "reported" mark from visitors alone, and that mark runs out.
 //
 // One timer, every few minutes, does whatever is due: the checks of links in
 // doubt or down, a slow walk over every public link, and the daily look at
@@ -41,15 +41,33 @@ export const settings = env => Object.fromEntries(Object.entries(DEFAULTS).map((
 const OPENS = new Map((analytics.ranges?.['30']?.topLinks || []).map(link => [link.title, link.clicks / 30]))
 export const reportsNeeded = (link, s) => Math.min(s.DOWN_REPORTS_MAX, Math.max(1, Math.round(s.DOWN_REPORT_SHARE * (OPENS.get(link.title) || 0))))
 
-// up: it answered. down: no answer, or its server failed. unknown: it
-// refused us or asked for a sign-in, which says nothing either way.
-export async function probe (url) {
+// Whether a site is there, the way a port scanner asks: any answer below 500
+// is up, even a refusal or a missing page. With no answer at all, a server
+// that still takes a connection is up too (many .mil sites ask for a CAC
+// before they say anything). down: its server failed, or nothing is there.
+export async function probe (url, tcp = connects) {
   try {
     const res = await fetch(url, { headers: { 'user-agent': CHECK_AS }, redirect: 'follow', signal: AbortSignal.timeout(15_000) })
     await res.body?.cancel()
-    return res.status >= 500 ? 'down' : res.status < 400 ? 'up' : 'unknown'
+    return res.status >= 500 ? 'down' : 'up'
   } catch {
-    return 'down'
+    const { hostname, port, protocol } = new URL(url)
+    return await tcp(hostname, Number(port) || (protocol === 'http:' ? 80 : 443)) ? 'up' : 'down'
+  }
+}
+
+// True if the port takes a connection within eight seconds
+async function connects (hostname, port) {
+  let socket
+  try {
+    const { connect } = await import('cloudflare:sockets')
+    socket = connect({ hostname, port })
+    await Promise.race([socket.opened, new Promise((resolve, reject) => setTimeout(reject, 8_000))])
+    return true
+  } catch {
+    return false
+  } finally {
+    socket?.close().catch(() => {})
   }
 }
 

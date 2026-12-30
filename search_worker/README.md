@@ -241,8 +241,8 @@ link's reports (how long each kind counts is `DAYS` in [`src/votes.js`](src/vote
 server to start a session and list its tools.
 
 [`src/status.js`](src/status.js) marks a link down by itself. A "Site is down" report only starts a check;
-three failed checks five minutes apart mark a public link "Seems down", two good ones clear it, and a site
-we cannot check (.mil only, or one that refuses us) gets "Reported down" from enough reports, for a day.
+three failed checks five minutes apart (no answer below 500 and no open port) mark a public link "Seems down", two good ones clear it, and a site
+we cannot check (.mil only, or one we have never reached) gets "Reported down" from enough reports, for a day.
 The worker's one cron trigger is its heartbeat, every five minutes: it runs the checks that are due, asks a
 few public links whether they answer, and once a day hands a beat to the MCP check. The numbers are the
 `vars` in [`wrangler.beta.jsonc`](wrangler.beta.jsonc). Read the marks with

@@ -406,11 +406,12 @@ test('the busier a link, the more reports start a check; the settings come from 
   assert.deepEqual([settings({ RECHECK_MINUTES: '45' }).RECHECK_MINUTES, settings({ RECHECK_MINUTES: 'soon' }).RECHECK_MINUTES, settings({ RECHECK_MINUTES: '' }).RECHECK_MINUTES], [45, 30, 30])
 })
 
-test('a check reads an answer, a server error and no answer; the servers get one beat a day', async () => {
+test('a check reads an answer, a refusal, a server error, an open port and nothing; the servers get one beat a day', async () => {
   const real = globalThis.fetch
   const seen = []
-  globalThis.fetch = async (url, init) => { seen.push(init.headers['user-agent']); if (new URL(url).hostname === 'gone.example') throw new Error('no such host'); return new Response('', { status: Number(new URL(url).searchParams.get('s')) }) }
-  assert.deepEqual(await Promise.all(['https://a.example/?s=200', 'https://a.example/?s=503', 'https://a.example/?s=403', 'https://a.example/?s=404', 'https://gone.example/'].map(probe)), ['up', 'down', 'unknown', 'unknown', 'down'])
+  globalThis.fetch = async (url, init) => { seen.push(init.headers['user-agent']); if (new URL(url).hostname !== 'a.example') throw new Error('no such host'); return new Response('', { status: Number(new URL(url).searchParams.get('s')) }) }
+  const open = async host => host === 'cac.example'
+  assert.deepEqual(await Promise.all(['https://a.example/?s=200', 'https://a.example/?s=503', 'https://a.example/?s=403', 'https://a.example/?s=404', 'https://gone.example/', 'https://cac.example/'].map(url => probe(url, open))), ['up', 'down', 'up', 'up', 'down', 'up'])
   assert.match(seen[0], /^aflink-link-check /)
   globalThis.fetch = real
   const { DB } = site()
