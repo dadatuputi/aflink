@@ -210,10 +210,11 @@ Three newer browser features are on in the beta:
   for `/` with the same value.
 - **Trusted Types**, in the pages' security policy (`scripts/csp.js`).
 - **WebMCP** (`src/designs/webmcp.js`): an assistant in Chrome can search the
-  page. Chrome runs it as a trial, so it needs a token for the beta's address:
-  [register](https://developer.chrome.com/origintrials/#/register_trial/4163014905550602241),
-  then add `WEBMCP_TOKEN=<token>` to `beta:release` in `package.json`. The token
-  is public. Without one, `chrome://flags/#enable-webmcp-testing` turns it on in
+  page. Chrome runs it as a trial, so `beta:release` in `package.json` carries a
+  `WEBMCP_TOKEN` for the beta's address. The token is public and ends with the
+  trial on 24 May 2027; aflink.us needs its own
+  ([register](https://developer.chrome.com/origintrials/#/register_trial/4163014905550602241)).
+  On any other address, `chrome://flags/#enable-webmcp-testing` turns it on in
   your own Chrome.
 
 [`src/feedback.js`](src/feedback.js) takes what visitors send. Nothing in it
