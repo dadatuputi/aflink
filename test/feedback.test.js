@@ -14,7 +14,7 @@ const LINKS = [{ contentId: 'pay', title: 'myPay', link: 'https://mypay.dfas.mil
 // D1's interface over node:sqlite
 function database () {
   const db = new DatabaseSync(':memory:')
-  for (const file of ['0001_suggestions.sql', '0002_votes.sql', '0003_vote_place.sql']) db.exec(fs.readFileSync(new URL(`../search_worker/migrations/${file}`, import.meta.url), 'utf8'))
+  for (const file of ['0001_suggestions.sql', '0002_votes.sql', '0003_vote_place.sql', '0004_comments.sql']) db.exec(fs.readFileSync(new URL(`../search_worker/migrations/${file}`, import.meta.url), 'utf8'))
   const prepare = (sql, args = []) => ({
     bind: (...values) => prepare(sql, values),
     run: async () => db.prepare(sql).run(...args),
@@ -219,4 +219,18 @@ test('a server is asked to start a session, then for its tools, as JSON or a str
   assert.deepEqual(await checkServer('https://mcp.example/mcp'), { ok: 0, tools: 0, detail: '401' })
   globalThis.fetch = async () => { throw new DOMException('late', 'TimeoutError') }
   assert.equal((await checkServer('https://mcp.example/mcp')).detail, 'TimeoutError')
+})
+
+test('a comment on the site is kept with its page and network, and never the address', async () => {
+  const { DB, send } = site()
+  assert.equal((await send('comment', { note: ' The search is fast.\nDark mode is hard to read. ', page: '/changes/', token: 't' }, { owner: 'DoD Network Information Center' })).status, 200)
+  assert.deepEqual(DB.all('SELECT day, page, note, net, status FROM comments'), [{ day: new Date().toISOString().slice(0, 10), page: '/changes/', note: 'The search is fast. Dark mode is hard to read.', net: 'mil', status: 'new' }])
+  assert.equal((await send('comment', { note: 'Good', page: 'https://evil.example/', token: 't' })).status, 200)
+  assert.equal(DB.all('SELECT page FROM comments')[1].page, '')
+  for (const note of ['', 'x'.repeat(1001), 'Call me on 555-867-5309', 'write to someone@example.com']) {
+    assert.equal((await send('comment', { note, token: 't' })).status, 400, note.slice(0, 20))
+  }
+  assert.equal((await send('comment', { note: 'Good' })).status, 400)
+  assert.equal(DB.all('SELECT * FROM comments').length, 2)
+  assert.doesNotMatch(JSON.stringify(DB.all('SELECT * FROM comments')), /192\.0\.2/)
 })

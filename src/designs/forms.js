@@ -20,7 +20,10 @@
     if (to.origin !== location.origin || !/\/suggest\/$/.test(to.pathname)) return
     event.preventDefault()
     if (!dialog) build()
-    const name = to.searchParams.get('kind') === 'remove' ? 'Ask to remove a link' : to.searchParams.get('match') ? 'Fix a link' : 'Suggest a link'
+    const kind = to.searchParams.get('kind')
+    // A comment says which page it is about
+    if (kind === 'comment') to.searchParams.set('from', location.pathname)
+    const name = kind === 'comment' ? 'Feedback' : kind === 'remove' ? 'Ask to remove a link' : to.searchParams.get('match') ? 'Fix a link' : 'Suggest a link'
     dialog.setAttribute('aria-label', name)
     Object.assign(dialog.lastChild, { title: name, src: to })
     dialog.showModal()

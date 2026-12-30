@@ -467,6 +467,16 @@ onPage('a link takes "Did it work?", shows its reports, and leaving sends one su
   assert.equal(await page.getByRole('dialog', { name: 'Fix a link' }).isVisible(), true)
   await form.locator('#note').press('Escape')
   await assert.doesNotReject(page.locator('#form:not([open])').waitFor({ state: 'attached' }))
+  // Feedback is the same form with one box, and says which page it is about
+  await page.locator('.foot').getByRole('link', { name: 'Feedback' }).click()
+  await assert.doesNotReject(form.getByLabel('What works, what doesn’t, what’s missing').waitFor())
+  assert.equal(await form.locator('#title').isVisible(), false)
+  await form.locator('#note').fill('Fast')
+  await page.route('**/feedback/comment', route => { votes.push(JSON.parse(route.request().postData())); return route.fulfill({ json: { ok: true, message: 'Thank you. A person reads every comment.' } }) })
+  await form.getByRole('button', { name: 'Send' }).click()
+  await assert.doesNotReject(form.locator('#suggest-status').getByText('A person reads every comment.').waitFor())
+  assert.deepEqual([votes.at(-1).note, votes.at(-1).page], ['Fast', '/'])
+  await page.getByRole('dialog', { name: 'Feedback' }).getByRole('button', { name: 'Close' }).click()
   // A click that would open a tab, without the tab: browsers differ in what the page behind then hears
   await hit.locator('.what > a').evaluate(a => {
     a.addEventListener('click', event => event.preventDefault(), { once: true })

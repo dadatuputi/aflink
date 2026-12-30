@@ -3,6 +3,8 @@
 //
 //   POST /feedback/suggest   a link to add, correct or remove; needs Turnstile;
 //                            kept in the D1 database until handled
+//   POST /feedback/comment   a comment on the site itself; needs Turnstile;
+//                            kept in the D1 database
 //   POST /feedback/report    a listed link that does not open (the earlier look)
 //   POST /feedback/signals   one summary of how a visit's searching went
 //   POST /feedback/vote, GET /feedback/votes   see votes.js
@@ -15,7 +17,7 @@ import { netOf, vote, votes } from './votes.js'
 
 const scrub = globalThis.aflinkScrub
 
-export const LIMITS = { body: 8 * 1024, title: 120, url: 500, note: 500, searches: 10, categories: 10 }
+export const LIMITS = { body: 8 * 1024, title: 120, url: 500, note: 500, comment: 1000, page: 100, searches: 10, categories: 10 }
 export const TAGS = ['dod-wide', 'guard-reserve', 'civilian', 'space-force']
 const KINDS = ['add', 'correct', 'remove']
 const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
@@ -45,6 +47,7 @@ export function createFeedback (links) {
   const byAddress = new Map(links.map(l => [address(l.link), l]))
   const actions = {
     suggest: (body, env, request) => suggest(body, env, request, { byId, byAddress }),
+    comment,
     report: (body, env, request) => report(body, env, request, byId),
     signals: (body, env, request) => signals(body, env, request, byId),
     vote: async (body, env, request) => {
@@ -135,6 +138,19 @@ async function suggest (body, env, request, { byId, byAddress }) {
   await env.DB.prepare('INSERT INTO suggestions (day, kind, content_id, title, url, address, note, tags, closer_look) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)')
     .bind(new Date().toISOString().slice(0, 10), kind, match?.contentId ?? null, title, url?.href ?? '', url ? address(url.href) : '', note, tags.join(','), closer ? 1 : 0).run()
   return { message: 'Thank you. A person reviews every suggestion before it reaches the list.' }
+}
+
+async function comment (body, env, request) {
+  await slowDown(env.SUGGEST_LIMIT, request)
+  const note = line(body.note, 'The comment', LIMITS.comment)
+  if (!note) throw new Refused(400, 'Say what you think first.')
+  if (isPersonal(note)) throw new Refused(400, 'Leave out names, email addresses, and phone, ID or date numbers.')
+  // Only a path on this site: the form says which page it was opened from
+  const page = typeof body.page === 'string' && /^\/[a-z0-9/-]*$/.test(body.page) ? body.page.slice(0, LIMITS.page) : ''
+  await human(body.token, env)
+  await env.DB.prepare('INSERT INTO comments (day, page, note, net) VALUES (?1, ?2, ?3, ?4)')
+    .bind(new Date().toISOString().slice(0, 10), page, note, netOf(request)).run()
+  return { message: 'Thank you. A person reads every comment.' }
 }
 
 async function human (token, env) {

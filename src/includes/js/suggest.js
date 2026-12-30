@@ -28,10 +28,17 @@ function showTurnstile() {
     });
   });
 
+  // A comment on the site is one longer box
+  var worded = [form.querySelector('[for=note]'), document.getElementById('suggest-title'), document.getElementById('no-account')];
+  var usual = worded.map(function (el) { return el.textContent; });
   function showFields() {
+    var comment = kind.value === 'comment';
     form.querySelectorAll('.field').forEach(function (field) {
       field.hidden = field.dataset.kinds.split(' ').indexOf(kind.value) < 0;
     });
+    worded.forEach(function (el, i) { el.textContent = comment ? el.dataset.comment : usual[i]; });
+    form.elements.note.maxLength = comment ? 1000 : 500;
+    form.elements.note.rows = comment ? 6 : 3;
   }
 
   if (match) {
@@ -42,6 +49,7 @@ function showTurnstile() {
     current.hidden = false;
   } else {
     kind.querySelectorAll('.for-listed').forEach(function (option) { option.disabled = true; });
+    if (asked.get('kind') === 'comment' && kind.querySelector('[value=comment]')) kind.value = 'comment';
     form.elements.title.value = asked.get('title') || '';
     form.elements.note.value = asked.get('note') || '';
   }
@@ -63,11 +71,12 @@ function showTurnstile() {
     }
     button.disabled = true;
     say('Sending…');
-    fetch('/feedback/suggest', {
+    fetch(kind.value === 'comment' ? '/feedback/comment' : '/feedback/suggest', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         kind: kind.value,
+        page: asked.get('from') || '',
         match: match,
         title: form.elements.title.value,
         url: form.elements.url.value,
