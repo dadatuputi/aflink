@@ -40,7 +40,7 @@
     "REPORTED_DOWN": "8",
     "REPORTED_HOURS": "24",
     "OPENED_TO_CLEAR": "2",
-    "WALK_LINKS": "4"
+    "WALK_LINKS": "10"
   },
   "d1_databases": [
     { "binding": "DB", "database_name": "aflink-beta", "database_id": "f742d487-1dee-4983-8e6d-baf4ccb29ce1" }

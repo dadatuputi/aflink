@@ -31,7 +31,7 @@ const DEFAULTS = {
   REPORTED_DOWN: 8,          // reports in a day that mark a link we cannot check
   REPORTED_HOURS: 24,        // how long that mark lasts after the last report
   OPENED_TO_CLEAR: 2,        // visitors saying it opened who clear that mark
-  WALK_LINKS: 4,             // public links checked on each beat, to know which answer us
+  WALK_LINKS: 10,            // public links checked on each beat, to know which answer us
 }
 export const settings = env => Object.fromEntries(Object.entries(DEFAULTS).map(([name, value]) =>
   [name, Number.isFinite(Number(env[name])) && env[name] !== '' && env[name] != null ? Number(env[name]) : value]))
