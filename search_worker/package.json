@@ -7,6 +7,7 @@
     "dev": "wrangler dev",
     "beta": "wrangler d1 migrations apply aflink-beta --local -c wrangler.beta.jsonc && AFLINK_BETA=1 wrangler dev -c wrangler.beta.jsonc --var TURNSTILE_SECRET:1x0000000000000000000000000000000AA",
     "deploy": "wrangler deploy",
+    "beta:deploy": "wrangler d1 migrations apply aflink-beta --remote -c wrangler.beta.jsonc && wrangler deploy -c wrangler.beta.jsonc",
     "check": "wrangler deploy --dry-run"
   },
   "devDependencies": {

@@ -231,8 +231,10 @@ changes the site by itself.
 from the last seven days, and its last check, and gives the homepage each
 link's reports (how long each kind counts is `DAYS` in [`src/votes.js`](src/votes.js)). The check runs daily from the
 worker's cron trigger ([`src/votes.js`](src/votes.js)): it asks each hosted
-server to start a session and list its tools. A new migration is applied by
-hand: `npx wrangler d1 migrations apply aflink-beta --remote -c wrangler.beta.jsonc`.
+server to start a session and list its tools. `npm run beta:deploy` applies any
+new migration and then deploys; until the beta's Workers Builds deploy command is set to it (and its
+token may edit D1), a new migration is applied by hand:
+`npx wrangler d1 migrations apply aflink-beta --remote -c wrangler.beta.jsonc`.
 
 The dataset's rows are told apart by `blob1`:
 
