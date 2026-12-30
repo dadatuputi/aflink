@@ -390,7 +390,7 @@ test('a site we cannot check is marked only by many reports, and visitors clear 
   assert.equal(state('fenced').state, 'reported')
   await beat(2 * 60)
   assert.equal(state('fenced').state, 'up')
-  assert.ok(!asked.includes('https://fenced.example.mil/'))
+  assert.ok(asked.every(url => new URL(url).hostname !== 'fenced.example.mil'))
 })
 
 test('the busier a link, the more reports start a check; the settings come from the worker', async () => {
@@ -406,7 +406,7 @@ test('the busier a link, the more reports start a check; the settings come from 
 test('a check reads an answer, a server error and no answer; the servers get one beat a day', async () => {
   const real = globalThis.fetch
   const seen = []
-  globalThis.fetch = async (url, init) => { seen.push(init.headers['user-agent']); if (url.includes('gone')) throw new Error('no such host'); return new Response('', { status: Number(new URL(url).searchParams.get('s')) }) }
+  globalThis.fetch = async (url, init) => { seen.push(init.headers['user-agent']); if (new URL(url).hostname === 'gone.example') throw new Error('no such host'); return new Response('', { status: Number(new URL(url).searchParams.get('s')) }) }
   assert.deepEqual(await Promise.all(['https://a.example/?s=200', 'https://a.example/?s=503', 'https://a.example/?s=403', 'https://a.example/?s=404', 'https://gone.example/'].map(probe)), ['up', 'down', 'unknown', 'unknown', 'down'])
   assert.match(seen[0], /^aflink-link-check /)
   globalThis.fetch = real
