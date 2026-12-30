@@ -4,11 +4,12 @@
 (function () {
   const $ = (selector, from = document) => from.querySelector(selector)
   const block = $('#works').content.firstElementChild
-  const buttons = [...block.querySelectorAll('.vote')]
+  const buttons = [...block.querySelectorAll('.vote[data-kind]')]
   const said = $('.said', block)
   const where = $('.where', block)
   const SPAN = { home: 'in a year', mil: 'in a year', down: 'this week', cac: 'this week', moved: 'this month' }
   const BROKEN = ['down', 'cac', 'moved']
+  const NAME = Object.fromEntries(buttons.map(button => [button.dataset.kind, button.dataset.tip]))
   const today = () => new Date().toISOString().slice(0, 10)
 
   let counts = {}
@@ -31,7 +32,11 @@
       const n = counts[link.id]?.[kind] || 0
       button.setAttribute('aria-pressed', cast(link.id, kind))
       $('.n', button).textContent = n || ''
-      button.setAttribute('aria-label', n ? `${button.dataset.tip}, ${n} ${SPAN[kind]}` : button.dataset.tip)
+      // "Down" says from where, when its reports did
+      const from = kind === 'down' && counts[link.id]?.from
+      const where = from ? [[from.gov, 'from a government network'], [from.home, 'from home']].filter(([n]) => n).map(part => part.join(' ')).join(', ') : ''
+      button.dataset.tip = where ? `${NAME[kind]}: ${where}` : NAME[kind]
+      button.setAttribute('aria-label', n ? `${NAME[kind]}, ${n} ${SPAN[kind]}${where ? `: ${where}` : ''}` : NAME[kind])
     }
   }
 
@@ -59,6 +64,7 @@
       mine[id] = { ...mine[id], [kind]: undo ? '' : today() }
       keep()
       counts[id] = { ...counts[id], [kind]: answer.count }
+      if (kind === 'down' && place) counts[id].from = { ...counts[id].from, [place]: Math.max(0, (counts[id].from?.[place] || 0) + (undo ? -1 : 1)) }
       publish()
       if (link.id === id) said.textContent = undo ? 'Taken back.' : 'Thank you. Counted.'
     } catch (e) {
@@ -83,6 +89,7 @@
     } else if (button === down && !cast(link.id, 'down')) {
       // Down from where? A site can be up and still not open from home
       where.hidden = false
+      said.textContent = ''
       $('button', where).focus()
     } else if (button) send(button, button.dataset.kind)
   })

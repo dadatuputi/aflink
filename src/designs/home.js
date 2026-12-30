@@ -130,7 +130,10 @@
     const link = byId.get(id)
     const li = document.createElement('li')
     li.dataset.id = id
-    li.append(Object.assign(document.createElement('a'), { href: link.url, textContent: link.short, title: link.short === link.title ? '' : link.title }), signOf(link), reportsOf(link))
+    const peek = $('#peek').content.firstElementChild.cloneNode(true)
+    peek.setAttribute('popovertarget', link.details.id)
+    peek.setAttribute('aria-label', `Details, ${link.title}`)
+    li.append(Object.assign(document.createElement('a'), { href: link.url, textContent: link.short, title: link.short === link.title ? '' : link.title }), signOf(link), reportsOf(link), peek)
     return li
   }
   const drawYours = () => keepFocus(fillYours)
@@ -217,8 +220,8 @@
     // A link found by its description shows the words that matched
     const part = !ranges.length && inText && (S.snippet(link.summary, words) || S.snippet(link.description, words))
     highlight($('.sum', li), part ? part.text : about || link.summary, part ? part.ranges : [])
-    // Links with one name say where each goes
-    $('.host', li).textContent = link.where || (name ? '' : link.group)
+    // Links with one name say where each goes. A task gives each its own name.
+    $('.host', li).textContent = name ? '' : link.where || link.group
     $('.access', li).replaceWith(signOf(link), reportsOf(link))
     const more = $('.more', li)
     more.setAttribute('popovertarget', link.details.id)

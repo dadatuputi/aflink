@@ -107,7 +107,7 @@ mark { padding: 0 1px; border-radius: 2px; color: var(--ink); background: var(--
 .works { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--hair);
   h3 { font: 400 .875rem/1.5 var(--sans); color: var(--soft); margin: 0 }
   .votes { margin-top: .375rem }
-  .where { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .625rem; font-size: .875rem; .btn { font-size: .875rem } }
+  .where { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .5rem; margin-top: .75rem; font-size: .875rem; span { flex-basis: 100%; color: var(--soft) } }
   .human:not(:empty) { margin-top: .75rem }
   .said { margin: .5rem 0 0; font-size: .875rem; &:empty { display: none } } }
 .details { max-height: min(36rem, 80dvh); overflow: auto; overscroll-behavior: contain;
@@ -161,5 +161,10 @@ mark { padding: 0 1px; border-radius: 2px; color: var(--ink); background: var(--
 @media (max-width: 26rem) { .hero .brand { flex-wrap: wrap; justify-content: center; gap: .5rem; font-size: 1.5rem; img { height: 1.75rem } } }
 /* Windows high contrast drops backgrounds, which the signs are drawn with */
 @media (forced-colors: active) { .sign::before, .search::before, .pin::before, #h-saved::before { forced-color-adjust: none; background: CanvasText } }
-#copy-pins { align-self: center; display: inline-grid; place-items: center; min-width: 1.75rem; min-height: 1.75rem; border-radius: .25rem; &:hover { color: var(--ink); background: var(--frame) } }
-@media (pointer: coarse) { #copy-pins { min-width: 2.75rem; min-height: 2.75rem } }
+.dock .tool { align-self: center; display: inline-grid; place-items: center; min-width: 1.75rem; min-height: 1.75rem; padding: 0; border: 0; border-radius: .25rem; color: var(--soft); &:hover { color: var(--ink); background: var(--frame) } }
+/* Out of the way until the pointer or the keyboard is on their row. Touch screens always show them. */
+@media (hover: hover) {
+  .dock .tool { opacity: 0 }
+  .dock :is(header, li):is(:hover, :focus-within) .tool, .dock .tool:focus-visible { opacity: 1 }
+}
+@media (pointer: coarse) { .dock .tool { min-width: 2.75rem; min-height: 2.75rem } }

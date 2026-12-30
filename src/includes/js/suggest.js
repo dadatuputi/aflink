@@ -48,12 +48,19 @@ function showTurnstile() {
   }
 
   // Each press sends by itself and adds to the same comment
+  // The spam check can still be working when a thumb is pressed: give it eight seconds
+  function spamCheck(tries) {
+    var token = window.turnstile && turnstileWidget !== null ? turnstile.getResponse(turnstileWidget) : '';
+    if (token || tries <= 0) return Promise.resolve(token);
+    return new Promise(function (resolve) { setTimeout(resolve, 200); }).then(function () { return spamCheck(tries - 1); });
+  }
   function sendComment(extra, done) {
-    var token = !ref && window.turnstile && turnstileWidget !== null ? turnstile.getResponse(turnstileWidget) : undefined;
-    return fetch('/feedback/comment', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(Object.assign({ ref: ref || undefined, page: ref ? undefined : asked.get('from') || '', token: token }, extra))
+    return (ref ? Promise.resolve() : spamCheck(40)).then(function (token) {
+      return fetch('/feedback/comment', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(Object.assign({ ref: ref || undefined, page: ref ? undefined : asked.get('from') || '', token: token }, extra))
+      });
     }).then(function (res) { return res.json(); }).then(function (answer) {
       if (!answer.ok) return say(answer.error, true);
       ref = answer.ref;

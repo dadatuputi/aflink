@@ -154,15 +154,22 @@ mixin yours
     section#pinned(aria-labelledby='h-saved')
       header
         h2#h-saved Saved
-        button.btn.btn-link#copy-pins(type='button' title='Copy a link to my saved links' aria-label='Copy a link to my saved links')
+        button.btn.btn-link.tool#copy-pins(type='button' title='Copy a link that opens these saved links in another browser or device' aria-label='Copy a link that opens these saved links in another browser or device')
           +icon('copy')
-        a.btn.btn-link(href='#saved' data-task='saved') Edit
+        a.btn.btn-link.tool(href='#saved' data-task='saved' title='Edit saved links' aria-label='Edit saved links')
+          +icon('pencil')
       ul
     section#recent(aria-labelledby='h-recent')
       header
         h2#h-recent Recent
         button.btn.btn-link#clear-recent(type='button') Clear
       ul
+
+//- Opens a saved or recent link's details from the first screen
+mixin peek
+  template#peek
+    button.btn.btn-link.tool.peek(type='button' title='Details')
+      +icon('info')
 
 mixin about
   section#about.about
@@ -206,8 +213,8 @@ mixin home-end
               span.n
         .where(hidden)
           span Down from where?
-          button.btn.btn-outline-secondary(type='button' data-place='gov') A government network
-          button.btn.btn-outline-secondary(type='button' data-place='home') Home or elsewhere
+          button.vote(type='button' data-place='gov') A government network
+          button.vote(type='button' data-place='home') Home or elsewhere
         .human
         p.said(role='status')
   template#hit
@@ -220,6 +227,7 @@ mixin home-end
       kbd.enter Enter
       button.btn.btn-outline-secondary.pin(type='button') Save
       button.btn.btn-outline-secondary.more(type='button') Details
+  +peek
   dialog#leaving(aria-labelledby='leaving-title')
     h2#leaving-title(tabindex='-1' autofocus)
       | Opening #[span]

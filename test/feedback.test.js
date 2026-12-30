@@ -177,7 +177,7 @@ test('a link takes reports of how it went, and each kind counts for its own time
 })
 
 test('a report on a link keeps where it came from, and never the address', async () => {
-  const { DB, send } = site()
+  const { DB, send, get } = site()
   const down = (place, owner) => send('vote', { subject: 'link:pay', kind: 'down', place, token: 't' }, { owner, ip: '203.0.113.7' })
   await down('home', 'Comcast Cable')
   await down('gov', 'DoD Network Information Center')
@@ -186,6 +186,8 @@ test('a report on a link keeps where it came from, and never the address', async
   const rows = DB.all('SELECT * FROM votes ORDER BY id')
   assert.deepEqual(rows.map(r => [r.place, r.net]), [['home', 'other'], ['gov', 'mil'], ['gov', 'isolated'], ['', 'other']])
   assert.ok(!JSON.stringify(rows).includes('203.0.113.7'))
+  // The counts say where "down" was seen from
+  assert.deepEqual((await get('votes')).links.pay, { down: 4, from: { gov: 2, home: 1 } })
 })
 
 test('votes are refused past the rate limit', async () => {

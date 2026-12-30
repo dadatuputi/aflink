@@ -76,6 +76,12 @@ export async function votes (env, links) {
       else (reports[row.subject.slice(5)] ??= {})[kind] = row.n
     }
   }
+  // Where each "down" came from, for those who said
+  const from = await env.DB.prepare("SELECT subject, place, COUNT(*) AS n FROM votes WHERE kind = 'down' AND place != '' AND day >= ?1 GROUP BY subject, place").bind(since('down')).all()
+  for (const row of from.results) {
+    const report = reports[row.subject.slice(5)]
+    if (report && PLACES.includes(row.place)) (report.from ??= {})[row.place] = row.n
+  }
   const { results } = await env.DB.prepare('SELECT server, day, ok, tools, detail FROM mcp_checks').all()
   for (const row of results) if (SUBJECTS.has(`mcp:${row.server}`)) of(row.server).check = { day: row.day, ok: !!row.ok, tools: row.tools, signIn: row.detail === '401' }
   return { servers, links: reports }
