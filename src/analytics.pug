@@ -28,7 +28,7 @@ mixin usage(days)
           .card.stat-tile.h-100
             .num= stat[1] == null ? '–' : fmtNum(stat[1])
             .lbl= stat[0]
-    p.small.text-muted.mt-2.mb-0 Unique visitors is approximate: each browser counts once per date range. Until December 2026 this page added up daily visitors, so its numbers were higher.
+    p.small.text-muted.mt-2.mb-0 Unique visitors is approximate: each browser counts once per date range. Until December 2026 this page added up daily visitors, so its numbers were higher. Pageviews from before 2027 are too high: several trackers counted the same page, and typing a search counted as another.
 
     .card.chart-card.mt-3
       - var chart = weekly ? 'Weekly visitors' : 'Daily visitors'

@@ -15,6 +15,7 @@ import { handleSubmit, handleSubmission } from './submit.js'
 import { createFeedback } from './feedback.js'
 import { checkServers } from './votes.js'
 import { createMcp } from './mcp.js'
+import { chromeRow } from './chrome-row.js'
 // Written by build-links.js before every deploy (wrangler's build command)
 import bundledLinks from './links.generated.js'
 
@@ -24,6 +25,9 @@ const { parseQuery, prepareLink, matchPrepared, speller, UNOFFICIAL_CATEGORY } =
 const MAX_SUGGESTIONS = 20
 // A longer term gets no suggestions
 const MAX_TERM_LENGTH = 200
+// Chrome's scale: without scores it shows three suggestions at most, and puts
+// a visited page above them. Typed text scores 1300 and has to stay on top.
+const TOP_RELEVANCE = 1250
 // Zero-width space separating the title from the category in a suggestion
 const HIDDEN_SPACE = '​'
 
@@ -119,12 +123,18 @@ async function handleRequest(request, env, { search, handleMcp, handleFeedback }
         return new Response("Malformed search term", { status: 400 });
       }
 
-      const results = term.length > MAX_TERM_LENGTH ? [] : search(term).results
+      const { results, fixed } = term.length > MAX_TERM_LENGTH ? { results: [], fixed: null } : search(term)
 
       // Compose suggestions with a hidden space for the page javascript to parse
       let suggestions = results.map(result => `${result.title}${HIDDEN_SPACE} {${result.cat}}`)
-      // The term goes back exactly as sent: Chrome drops a response whose echo differs
-      return new Response(JSON.stringify([term, suggestions]), {
+      const words = parseQuery(fixed || term)
+      const forChrome = {
+        "google:suggestrelevance": results.map((_, i) => TOP_RELEVANCE - i),
+        "google:suggestdetail": results.map(result => chromeRow(result, words)),
+      }
+      // The term goes back exactly as sent: Chrome drops a response whose echo differs.
+      // The two empty lists are descriptions and URLs.
+      return new Response(JSON.stringify([term, suggestions, [], [], forChrome]), {
         status: 200,
         headers: {
           "content-type": "application/json;charset=UTF-8",

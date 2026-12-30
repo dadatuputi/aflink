@@ -53,8 +53,8 @@ test('a retired link is still audited, because its domain can come back', () => 
   const gone = { seen: true, strikes: 3, failingSince: '2020-01-01' }
   fs.writeFileSync(path.join(dir, 'link_health.json'), JSON.stringify({ 'www.milsuite.mil': gone, 'militarycac.com': gone }))
   assert.equal(assembleLinks(readLinkFiles(dir), { today: '2026-01-01' }).retiredCount, 1)
-  const hosts = servedLinks({ dir, unofficial: true }).map(l => l.host)
-  assert.ok(hosts.includes('www.milsuite.mil') && hosts.includes('militarycac.com'))
+  const hosts = new Set(servedLinks({ dir, unofficial: true }).map(l => l.host))
+  assert.ok(hosts.has('www.milsuite.mil') && hosts.has('militarycac.com'))
 })
 
 test('a host is trusted by its ending or by the allowlist, never by resemblance', () => {
@@ -131,7 +131,7 @@ test('VirusTotal rate limiting waits and retries once', async () => {
 })
 
 test('one host failing keeps the findings from the others', async () => {
-  globalThis.fetch = async url => String(url).includes('down.com')
+  globalThis.fetch = async url => path.posix.basename(String(url)) === 'down.com'
     ? new Response('', { status: 503 })
     : new Response(JSON.stringify({ data: { attributes: { last_analysis_stats: { malicious: 3, suspicious: 0 } } } }))
   process.env.VT_API_KEY = 'V'
