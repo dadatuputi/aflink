@@ -45,7 +45,8 @@ export async function vote (body, env, { Refused, human, links, net = '' }) {
   const kinds = kindsOf(subject, links)
   if (!kinds) throw new Refused(400, 'That is not on the list any more.')
   if (!kinds.includes(kind)) throw new Refused(400, 'Not a kind of vote.')
-  await human(body.token, env)
+  // One spam check covers a visit's votes: the first answers with a pass
+  const passed = await human(body.token, env, body.pass)
   const today = day()
   if (body.undo === true) {
     await env.DB.prepare('DELETE FROM votes WHERE id = (SELECT MAX(id) FROM votes WHERE subject = ?1 AND kind = ?2 AND day = ?3)').bind(subject, kind, today).run()
@@ -56,7 +57,7 @@ export async function vote (body, env, { Refused, human, links, net = '' }) {
     await env.DB.prepare('INSERT INTO votes (subject, kind, day, place, net) VALUES (?1, ?2, ?3, ?4, ?5)')
       .bind(subject, kind, today, about && PLACES.includes(body.place) ? body.place : '', about ? net : '').run()
   }
-  return { count: await count(env, subject, kind) }
+  return { count: await count(env, subject, kind), ...passed }
 }
 
 const since = kind => DAYS[kind] ? day(DAYS[kind] - 1) : ''

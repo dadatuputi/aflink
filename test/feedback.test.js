@@ -137,6 +137,22 @@ test('scrub cuts long searches and drops personal ones', () => {
 
 const STAR = { subject: 'mcp:aflink', kind: 'star', token: 't' }
 
+test('a vote answers with a pass that stands in for the spam check for two hours', async () => {
+  const first = await site().send('vote', STAR)
+  assert.match(first.pass, /^\d{13}\.[0-9a-f]{64}$/)
+  // Turnstile now says no, and is not asked
+  const { send } = site({ human: false })
+  const next = await send('vote', { subject: 'mcp:aflink', kind: 'down', pass: first.pass })
+  assert.deepEqual([next.count, next.pass], [1, undefined])
+  const late = `${Date.now() - 1000}.${first.pass.slice(14)}`
+  const long = `${Date.now() + 3 * 60 * 60 * 1000}.${first.pass.slice(14)}`
+  for (const pass of [late, long, first.pass.replace(/.$/, c => c === '0' ? '1' : '0'), '', 7]) {
+    assert.equal((await send('vote', { subject: 'mcp:aflink', kind: 'down', pass })).status, 400)
+  }
+  // A pass signed with another secret is no pass
+  assert.equal((await site({ human: false, TURNSTILE_SECRET: 'y' }).send('vote', { subject: 'mcp:aflink', kind: 'down', pass: first.pass })).status, 400)
+})
+
 test('a star counts, can be taken back, and needs a listed server and the spam check', async () => {
   const { DB, send, get } = site()
   assert.deepEqual([(await send('vote', STAR)).count, (await send('vote', STAR)).count], [1, 2])

@@ -47,9 +47,10 @@
     if (button.ariaDisabled === 'true') return
     button.ariaDisabled = 'true'
     try {
-      const token = await aflinkHuman($('#mcp-human'))
-      const res = await fetch('/feedback/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ subject: `mcp:${name}`, kind, undo, token }) })
+      const proof = await aflinkHuman($('#mcp-human'))
+      const res = await fetch('/feedback/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ subject: `mcp:${name}`, kind, undo, ...proof }) })
       const answer = await res.json()
+      aflinkHuman.passed(answer)
       if (!answer.ok) throw new Error(answer.error)
       mine[name] = { ...mine[name], [kind]: !undo }
       keep()

@@ -173,8 +173,33 @@ async function comment (body, env, request) {
   return { ref, message }
 }
 
-async function human (token, env) {
+// A pass is its own expiry time, signed with the spam check's secret. It says
+// only that some browser passed the check in the last two hours.
+const PASS_MS = 2 * 60 * 60 * 1000
+async function sign (expires, env) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.TURNSTILE_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  const mac = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`aflink-pass:${expires}`))
+  return `${expires}.${[...new Uint8Array(mac)].map(b => b.toString(16).padStart(2, '0')).join('')}`
+}
+async function passes (pass, env) {
+  if (typeof pass !== 'string' || !/^\d{13}\.[0-9a-f]{64}$/.test(pass)) return false
+  const expires = Number(pass.slice(0, 13))
+  if (expires < Date.now() || expires > Date.now() + PASS_MS) return false
+  const good = await sign(expires, env)
+  // Compared in full, so the time taken says nothing about where they differ
+  let differs = 0
+  for (let i = 0; i < good.length; i++) differs |= good.charCodeAt(i) ^ pass.charCodeAt(i)
+  return differs === 0
+}
+
+// pass: what an earlier check answered with, where one check may cover several
+// requests. Answers with a new pass when it had to ask Turnstile.
+async function human (token, env, pass) {
   if (!env.TURNSTILE_SECRET) throw new Refused(503, 'Not available here')
+  if (pass !== undefined) {
+    if (await passes(pass, env)) return {}
+    if (!token) throw new Refused(400, 'The spam check has run out. Try again.')
+  }
   if (typeof token !== 'string' || !token) throw new Refused(400, 'The spam check did not finish. Try again.')
   const form = new FormData()
   form.set('secret', env.TURNSTILE_SECRET)
@@ -182,6 +207,7 @@ async function human (token, env) {
   const res = await fetch(SITEVERIFY, { method: 'POST', body: form })
   if (!res.ok) throw new Refused(502, 'The spam check is not answering. Try again in a minute.')
   if (!(await res.json()).success) throw new Refused(400, 'The spam check did not pass. Reload the page and try again.')
+  return { pass: await sign(Date.now() + PASS_MS, env) }
 }
 
 async function report (body, env, request, byId) {

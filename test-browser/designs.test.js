@@ -383,7 +383,7 @@ onPage('saved links come first, survive a reload, can be undone, edited and shar
   assert.deepEqual(await page.locator('#pinned li').count(), 1)
   assert.match(await page.locator('#pinned li a').textContent(), /LeaveWeb/)
   const id = await page.locator('#pinned li').getAttribute('data-id')
-  assert.equal(await page.locator('#pinned').getByRole('button', { name: 'Copy a link that opens these saved links in another browser or device' }).isVisible(), true)
+  assert.equal(await page.locator('#pinned').getByRole('button', { name: 'Copy a link that can be used to move your saves to another browser' }).isVisible(), true)
   // The saved link's details open from the first screen
   await page.locator('#pinned li').getByRole('button', { name: /^Details, / }).click()
   assert.equal(await page.locator('.details:popover-open .url').count(), 1)
@@ -429,7 +429,7 @@ onPage('a link takes "Did it work?", shows its reports, and leaving sends one su
   await page.route('**/feedback/votes', route => route.fulfill({ json: { ok: true, servers: {}, links: { [id]: { down: 2, home: 5, from: { gov: 1, home: 1 } }, gone: { down: 9 } } } }))
   await page.route('**/feedback/vote', route => {
     votes.push(JSON.parse(route.request().postData()))
-    return route.fulfill({ json: { ok: true, count: votes.at(-1).undo ? 0 : 1 } })
+    return route.fulfill({ json: { ok: true, count: votes.at(-1).undo ? 0 : 1, pass: votes.length === 1 ? `${Date.now() + 7200000}.pass` : undefined } })
   })
   await page.route('https://challenges.cloudflare.com/**', route => route.fulfill({ contentType: 'text/javascript', body: HUMAN }))
   await page.reload()
@@ -444,6 +444,7 @@ onPage('a link takes "Did it work?", shows its reports, and leaving sends one su
   const works = page.locator('.details:popover-open .works')
   assert.equal(await works.getByRole('button', { name: 'Site is down, 2 this week: 1 from a government network, 1 from home' }).isVisible(), true)
   assert.equal(await works.getByRole('button', { name: 'Worked at home, 5 in a year' }).isVisible(), true)
+  assert.equal(await works.locator('.vote[data-kind="down"]').getAttribute('data-tip'), 'Site is down reports: 1 from a government network, 1 from home')
   const cac = works.getByRole('button', { name: 'CAC refused' })
   await cac.click()
   await assert.doesNotReject(works.locator('.vote[data-kind="cac"][aria-pressed="true"]').waitFor())
@@ -454,7 +455,8 @@ onPage('a link takes "Did it work?", shows its reports, and leaving sends one su
   assert.equal(await page.evaluate(() => document.activeElement.dataset.kind), 'cac')
   await cac.click()
   await assert.doesNotReject(works.locator('.vote[data-kind="cac"][aria-pressed="false"]').waitFor())
-  assert.deepEqual([votes[1].undo, votes[1].token], [true, 't2'])
+  // One spam check covers the visit: the next vote sends the first one's pass
+  assert.deepEqual([votes[1].undo, votes[1].token, votes[1].pass.endsWith('.pass')], [true, undefined, true])
   // "Site is down" asks from where before it counts
   await works.getByRole('button', { name: 'Site is down, 2 this week: 1 from a government network, 1 from home' }).click()
   assert.equal(votes.length, 2)

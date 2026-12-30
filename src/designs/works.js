@@ -35,7 +35,7 @@
       // "Down" says from where, when its reports did
       const from = kind === 'down' && counts[link.id]?.from
       const where = from ? [[from.gov, 'from a government network'], [from.home, 'from home']].filter(([n]) => n).map(part => part.join(' ')).join(', ') : ''
-      button.dataset.tip = where ? `${NAME[kind]}: ${where}` : NAME[kind]
+      button.dataset.tip = where ? `${NAME[kind]} reports: ${where}` : NAME[kind]
       button.setAttribute('aria-label', n ? `${NAME[kind]}, ${n} ${SPAN[kind]}${where ? `: ${where}` : ''}` : NAME[kind])
     }
   }
@@ -57,9 +57,10 @@
     button.ariaDisabled = 'true'
     said.textContent = ''
     try {
-      const token = await aflinkHuman($('.human', block))
-      const res = await fetch('/feedback/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ subject: `link:${id}`, kind, undo, place, token }) })
+      const proof = await aflinkHuman($('.human', block))
+      const res = await fetch('/feedback/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ subject: `link:${id}`, kind, undo, place, ...proof }) })
       const answer = await res.json()
+      aflinkHuman.passed(answer)
       if (!answer.ok) throw new Error(answer.error)
       mine[id] = { ...mine[id], [kind]: undo ? '' : today() }
       keep()
