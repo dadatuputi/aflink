@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import http from 'node:http'
 
-import { checkPages, inScope, issueBody } from '../scripts/check-pages.js'
+import { checkPages, inScope, issueBody, longDown } from '../scripts/check-pages.js'
 import { runScript } from './workflow-script.js'
 
 test('only a page that is gone twice in a row is reported', async t => {
@@ -31,7 +31,7 @@ test('.mil pages and unparseable URLs are left out', () => {
 
 test('an issue is opened once for a page, updated while open, and not reopened for the same page', async () => {
   const a = { title: 'A', url: 'https://example.com/a' }, b = { title: 'B', url: 'https://example.com/b' }
-  const run = async (gone, last) => (await runScript('page_check', 'Open an issue when another page is gone', {
+  const run = async (gone, last) => (await runScript('page_check', 'Open an issue when another link is gone or down', {
     files: gone.length ? { '/tmp/dead_pages.md': issueBody(gone) } : {},
     api: { listForRepo: async () => ({ data: last ? [last] : [] }) },
   })).calls.map(([method]) => method)
@@ -42,4 +42,14 @@ test('an issue is opened once for a page, updated while open, and not reopened f
   assert.deepEqual(await run([a], issue('closed', a, b)), [])
   assert.deepEqual(await run([a, b], issue('open', a)), ['update'])
   assert.deepEqual(await run([a, b], issue('closed', a)), ['create'])
+})
+
+test('a link joins the issue once it has been marked down for a week', () => {
+  const now = Date.parse('2027-01-20T00:00:00Z'), ago = days => now - days * 86_400_000
+  const link = id => ({ contentId: id, title: id, url: `https://example.com/${id}` })
+  const marked = { long: { state: 'down', since: ago(8) }, week: { state: 'down', since: ago(7) }, new: { state: 'down', since: ago(6) }, said: { state: 'reported', since: ago(30) }, unlisted: { state: 'down', since: ago(30) } }
+  const down = longDown(marked, ['long', 'week', 'new', 'said', 'fine'].map(link), now)
+  assert.deepEqual(down.map(l => [l.title, l.since]), [['long', '2027-01-12'], ['week', '2027-01-13']])
+  assert.match(issueBody([], down), /^These sites .*\n\n- `long`: `https:\/\/example\.com\/long`, down since 2027-01-12\n/)
+  assert.doesNotMatch(issueBody([link('a')]), /days or more/)
 })

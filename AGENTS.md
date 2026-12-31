@@ -32,8 +32,9 @@ Every pull request body carries one line naming the principles it follows, such 
   and a malware/phishing reputation scan weekly (`link_reputation.yml`), on
   each link request as it is opened (`link_screen.yml`), and on approval
 - `scripts/check-domains.js`, `scripts/check-pages.js` — weekly: domains that no
-  longer exist (mutes, then retires their links) and pages that answer 404 or
-  410 outside .mil (opens an issue, changes nothing)
+  longer exist (mutes, then retires their links), pages that answer 404 or 410
+  outside .mil, and links the beta has marked down for a week (one issue for
+  both, changes nothing)
 - `scripts/link-request.js` — applies a link request, or previews it: the
   preview `link_screen.yml` posts carries a digest, and `link_request.yml`
   applies only a request whose digest was on the issue when it was closed. An
