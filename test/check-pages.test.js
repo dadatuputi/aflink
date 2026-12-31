@@ -43,6 +43,9 @@ test('an issue is opened once for a page, updated while open, and not reopened f
   assert.deepEqual(await run([a], issue('closed', a, b)), [])
   assert.deepEqual(await run([a, b], issue('open', a)), ['update'])
   assert.deepEqual(await run([a, b], issue('closed', a)), ['create'])
+  // Listed as down before, gone now: another matter
+  const wasDown = { number: 5, state: 'closed', body: issueBody([], [{ ...a, since: '2027-01-12' }]) }
+  assert.deepEqual(await run([a], wasDown), ['create'])
 })
 
 test('a link joins the issue once it has been marked down for a week', () => {

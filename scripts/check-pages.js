@@ -59,7 +59,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   console.log(`## Page check: ${gone.length} gone of ${checked.length} links outside .mil\n\n| Answer | Link | URL |\n|---|---|---|\n` +
     checked.map(l => `| ${l.status} | ${cell(l.title)} | ${cell(l.url)} |`).join('\n'))
   // The page check stands without the marks
-  const marked = await fetch(MARKS, { signal: AbortSignal.timeout(30_000) }).then(res => res.json()).then(({ marked }) => marked ?? {})
+  const marked = await fetch(MARKS, { signal: AbortSignal.timeout(30_000) })
+    .then(res => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json() }).then(({ marked }) => marked ?? {})
     .catch(e => { console.log(`\nThe beta's marks could not be read: ${code(e.message)}`); return {} })
   const down = longDown(marked, links)
   console.log(`\n${down.length} down for ${DOWN_DAYS} days or more, of ${Object.keys(marked).length} marked`)

@@ -46,7 +46,8 @@ jobs:
             const { data: [last] } = await github.rest.issues.listForRepo({ ...context.repo, state: 'all', labels: labels[0], per_page: 1 });
             // Closing the issue settles the pages it names; only another one reopens the matter
             const pages = body.split('\n').filter(line => line.startsWith('- '));
-            if (pages.every(page => last?.body?.includes(page))) return;
+            const known = (last?.body ?? '').split(/\r?\n/);
+            if (pages.every(page => known.includes(page))) return;
             if (last?.state === 'open') {
               await github.rest.issues.update({ ...context.repo, issue_number: last.number, body });
             } else {
