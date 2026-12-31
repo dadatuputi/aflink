@@ -104,12 +104,14 @@ jobs:
         if: always() && hashFiles('tutorial-debug/**') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          retention-days: 7
           name: tutorial-debug
           path: tutorial-debug
       - name: Upload the images
         if: steps.plan.outputs.gif == 'true' || steps.plan.outputs.only != 'none'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          retention-days: 7
           name: images
           include-hidden-files: true   # .github/demo.gif
           path: |
