@@ -114,12 +114,22 @@ main:focus-visible, [tabindex="-1"]:focus-visible { outline: 0 }
 .votes { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .625rem }
 .vote { display: inline-flex; align-items: center; gap: .375rem; min-height: 2rem; padding: .1875rem .75rem; border: 1px solid var(--edge); border-radius: 999px; background: none; color: var(--ink); font: 400 .8125rem/1.45 var(--sans);
   &:hover { background: var(--frame) }
-  &[aria-disabled='true'] { opacity: .6 }
   .n { font-weight: 600; font-variant-numeric: tabular-nums; &:empty { display: none } }
+  /* Being sent: the icon breathes, and dots count up where the number goes */
+  &[aria-disabled='true'] { cursor: progress;
+    .icon { opacity: .55 }
+    .n { display: inline-block; position: relative; width: 1em; min-height: 1lh; color: transparent;
+      &::after { content: '...'; position: absolute; inset: 0 auto 0 0; color: var(--ink); letter-spacing: .0625em } } }
   &[aria-pressed='true'] { background: var(--frame); border-color: var(--ink); font-weight: 600 }
   &[data-kind='star'][aria-pressed='true'] .icon { fill: var(--gold); stroke: var(--gold) } }
 .server .vote[data-kind='down'] { color: var(--soft); &[aria-pressed='true'] { color: var(--ink) } }
 @media (pointer: coarse) { .vote { min-height: 2.75rem } }
+@media (prefers-reduced-motion: no-preference) {
+  .vote[aria-disabled='true'] { .icon { animation: vote-breathe 1.2s ease-in-out infinite }
+    .n::after { clip-path: inset(0 100% 0 0); animation: vote-dots 1.2s steps(4, jump-none) infinite } }
+}
+@keyframes vote-breathe { 50% { opacity: 1 } }
+@keyframes vote-dots { to { clip-path: inset(0) } }
 
 .icon { flex: none; vertical-align: -.1875em }
 /* A symbol names itself on hover or focus. Where nothing hovers, its words show instead. */

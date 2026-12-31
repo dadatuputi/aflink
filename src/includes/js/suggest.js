@@ -1,7 +1,8 @@
 // The form on /suggest. The page's 📝 and 🗑️ open it with the link filled in.
 var turnstileWidget = null;
+// The check draws nothing unless it needs a click
 function showTurnstile() {
-  turnstileWidget = turnstile.render('#turnstile', { sitekey: turnstileKey, theme: document.documentElement.dataset.theme || document.documentElement.dataset.bsTheme });
+  turnstileWidget = turnstile.render('#turnstile', { sitekey: turnstileKey, appearance: 'interaction-only', theme: document.documentElement.dataset.theme || document.documentElement.dataset.bsTheme });
 }
 (function () {
   // Opened over another page (forms.js), it shows the form alone

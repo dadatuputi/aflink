@@ -485,6 +485,37 @@ onPage('a link marked down says so, and asks once whether it opened', { ...beta,
   assert.equal(await page.locator('.details:popover-open .works .seems').isHidden(), true)
 })
 
+onPage('a vote shows that it is being sent until the answer comes', { ...beta, serviceWorkers: 'block' }, async (page, site) => {
+  await open(page, site)
+  let answer
+  await page.route('**/feedback/votes', route => route.fulfill({ json: { ok: true, servers: {}, links: {} } }))
+  await page.route('**/feedback/vote', route => new Promise(resolve => { answer = () => resolve(route.fulfill({ json: { ok: true, count: 1 } })) }))
+  await page.route('https://challenges.cloudflare.com/**', route => route.fulfill({ contentType: 'text/javascript', body: HUMAN }))
+  await page.reload()
+  await page.locator('#q').fill('mypay')
+  await page.locator('#hits .hit .more').first().click()
+  const home = page.locator('.details:popover-open .works .vote[data-kind="home"]')
+  const look = () => home.evaluate(button => ({
+    dots: getComputedStyle(button.querySelector('.n'), '::after').content,
+    moving: getComputedStyle(button.querySelector('.n'), '::after').animationName,
+    icon: getComputedStyle(button.querySelector('.icon')).animationName,
+    count: button.querySelector('.n').textContent,
+  }))
+  assert.deepEqual(await look(), { dots: 'none', moving: 'none', icon: 'none', count: '' })
+  await home.click()
+  await assert.doesNotReject(page.locator('.works .vote[data-kind="home"][aria-disabled="true"]').waitFor())
+  await assert.doesNotReject(page.waitForFunction(() => window.aflinkHuman && true))
+  assert.deepEqual(await look(), { dots: '"..."', moving: 'vote-dots', icon: 'vote-breathe', count: '' })
+  // Someone who asked for less motion gets the dots, standing still
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  assert.deepEqual(await look(), { dots: '"..."', moving: 'none', icon: 'none', count: '' })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  while (!answer) await page.waitForTimeout(50)
+  answer()
+  await assert.doesNotReject(page.locator('.works .vote[data-kind="home"][aria-pressed="true"]').waitFor())
+  assert.deepEqual(await look(), { dots: 'none', moving: 'none', icon: 'none', count: '1' })
+})
+
 onPage('a link takes "Did it work?", shows its reports, and leaving sends one summary', { ...beta, serviceWorkers: 'block' }, async (page, site) => {
   const sent = await open(page, site)
   await page.locator('#q').fill('mypay')
