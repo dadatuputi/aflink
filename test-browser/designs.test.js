@@ -485,6 +485,52 @@ onPage('a link marked down says so, and asks once whether it opened', { ...beta,
   assert.equal(await page.locator('.details:popover-open .works .seems').isHidden(), true)
 })
 
+onPage('the homepage asks how the new version is after the third link, and not again soon', { ...beta, serviceWorkers: 'block' }, async (page, site) => {
+  await open(page, site)
+  const sent = []
+  await page.route('**/feedback/votes', route => route.fulfill({ json: { ok: true, servers: {}, links: {} } }))
+  await page.route('**/feedback/comment', route => { sent.push(route.request().postDataJSON()); return route.fulfill({ json: { ok: true, ref: 'r1' } }) })
+  await page.route('https://challenges.cloudflare.com/**', route => route.fulfill({ contentType: 'text/javascript', body: HUMAN }))
+  await page.reload()
+  const ask = page.locator('#ask')
+  // A link is opened, and the visitor comes back to the tab
+  const back = () => page.evaluate(() => { document.dispatchEvent(new CustomEvent('aflink:follow')); document.dispatchEvent(new Event('visibilitychange')) })
+  const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem('aflink-ask')))
+  const days = until => Math.round((until - Date.now()) / 86400000)
+  assert.equal(await ask.isHidden(), true)
+  await back()
+  await back()
+  assert.equal(await ask.isHidden(), true)
+  await back()
+  assert.equal(await ask.isVisible(), true)
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'q')
+
+  await ask.getByRole('button', { name: 'Not now' }).click()
+  assert.equal(await ask.isHidden(), true)
+  assert.deepEqual({ ...await kept(), until: days((await kept()).until) }, { opens: 3, later: 1, until: 14 })
+  await back()
+  assert.equal(await ask.isHidden(), true)
+
+  // Two weeks on
+  await page.evaluate(() => localStorage.setItem('aflink-ask', JSON.stringify({ opens: 4, later: 1, until: 0 })))
+  await back()
+  await ask.getByRole('button', { name: 'Not good' }).click()
+  await assert.doesNotReject(ask.locator('[data-vote="down"][aria-pressed="true"]').waitFor())
+  assert.equal(days((await kept()).until), 30)
+  await ask.getByRole('button', { name: 'Search' }).click()
+  await assert.doesNotReject(ask.locator('[data-about="search"][aria-pressed="true"]').waitFor())
+  assert.deepEqual(sent, [{ page: '/', asked: true, token: 't1', vote: 'down' }, { ref: 'r1', categories: ['search'] }])
+  assert.equal(await ask.getByRole('link', { name: 'Add a note' }).getAttribute('href'), '/suggest/?kind=comment&ref=r1&vote=down&about=search')
+  await ask.getByRole('button', { name: 'Close' }).click()
+  assert.equal((await kept()).later, 1)
+
+  // A third "Not now" ends it
+  await page.evaluate(() => localStorage.setItem('aflink-ask', JSON.stringify({ opens: 9, later: 3, until: 0 })))
+  await page.reload()
+  await back()
+  assert.equal(await ask.isHidden(), true)
+})
+
 onPage('a vote shows that it is being sent until the answer comes', { ...beta, serviceWorkers: 'block' }, async (page, site) => {
   await open(page, site)
   let answer

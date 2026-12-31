@@ -19,7 +19,7 @@ const LINKS = [
 // D1's interface over node:sqlite
 function database () {
   const db = new DatabaseSync(':memory:')
-  for (const file of ['0001_suggestions.sql', '0002_votes.sql', '0003_vote_place.sql', '0004_comments.sql', '0005_comment_thumbs.sql', '0006_link_status.sql', '0007_comments_new.sql']) db.exec(fs.readFileSync(new URL(`../search_worker/migrations/${file}`, import.meta.url), 'utf8'))
+  for (const file of ['0001_suggestions.sql', '0002_votes.sql', '0003_vote_place.sql', '0004_comments.sql', '0005_comment_thumbs.sql', '0006_link_status.sql', '0007_comments_new.sql', '0008_comment_asked.sql']) db.exec(fs.readFileSync(new URL(`../search_worker/migrations/${file}`, import.meta.url), 'utf8'))
   const prepare = (sql, args = []) => ({
     bind: (...values) => prepare(sql, values),
     run: async () => db.prepare(sql).run(...args),
@@ -250,6 +250,14 @@ test('a server is asked to start a session, then for its tools, as JSON or a str
   assert.deepEqual(await checkServer('https://mcp.example/mcp'), { ok: 0, tools: 0, detail: '401' })
   globalThis.fetch = async () => { throw new DOMException('late', 'TimeoutError') }
   assert.equal((await checkServer('https://mcp.example/mcp')).detail, 'TimeoutError')
+})
+
+test('a comment says whether the homepage asked for it', async () => {
+  const { send, DB } = site()
+  assert.equal((await send('comment', { vote: 'up', page: '/', token: 't', asked: true })).status, 200)
+  assert.equal((await send('comment', { vote: 'up', page: '/', token: 't' })).status, 200)
+  assert.equal((await send('comment', { vote: 'up', page: '/', token: 't', asked: 'yes' })).status, 200)
+  assert.deepEqual(DB.all('SELECT asked FROM comments ORDER BY id').map(row => row.asked), [1, 0, 0])
 })
 
 test('a thumb starts a comment, and what it is about and a note add to it', async () => {

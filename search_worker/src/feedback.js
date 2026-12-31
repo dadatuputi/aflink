@@ -183,8 +183,8 @@ async function comment (body, env, request) {
   const page = typeof body.page === 'string' && /^\/[a-z0-9/-]*$/.test(body.page) ? body.page.slice(0, LIMITS.page) : ''
   const passed = await human(body.token, env, body.pass)
   const ref = crypto.randomUUID()
-  await env.DB.prepare('INSERT INTO comments (day, page, note, net, ref, vote, categories) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)')
-    .bind(day, page, note ?? '', netOf(request), ref, vote, categories ?? '').run()
+  await env.DB.prepare('INSERT INTO comments (day, page, note, net, ref, vote, categories, asked) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)')
+    .bind(day, page, note ?? '', netOf(request), ref, vote, categories ?? '', body.asked === true ? 1 : 0).run()
   return { ref, message, ...passed }
 }
 

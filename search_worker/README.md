@@ -229,7 +229,7 @@ changes the site by itself.
 | Sent to | Holds | Kept in |
 | --- | --- | --- |
 | `/feedback/suggest` | links to add, correct or remove; needs Turnstile | D1 database `aflink-beta` ([table](migrations/0001_suggestions.sql)), until handled |
-| `/feedback/comment` | a thumb up or down on the site itself, which needs Turnstile; then what it is about and a note of up to 1,000 characters, each sent by itself and added to the same row | D1 (tables [0004](migrations/0004_comments.sql), [0005](migrations/0005_comment_thumbs.sql)): the day, the page it was sent from, the thumb, the categories, the text and the kind of network, kept until a person deletes it. Read with `SELECT * FROM comments ORDER BY id DESC` |
+| `/feedback/comment` | a thumb up or down on the site itself, which needs Turnstile; then what it is about and a note of up to 1,000 characters, each sent by itself and added to the same row | D1 (tables [0004](migrations/0004_comments.sql), [0005](migrations/0005_comment_thumbs.sql)): the day, the page it was sent from, whether the homepage asked for it ([0008](migrations/0008_comment_asked.sql)), the thumb, the categories, the text and the kind of network, kept until a person deletes it. Read with `SELECT * FROM comments ORDER BY id DESC` |
 | `/feedback/report` | links reported broken, from the earlier look at `/old/` | Analytics Engine dataset `aflink_beta`, which deletes after three months |
 | `/feedback/signals` | how a visit's searching went, with scrubbed search text | the same dataset |
 | `/feedback/opened` | on a link marked down: whether it opened for this visitor; needs Turnstile or the pass | nothing of the visitor: it moves the link's row in D1 ([table](migrations/0006_link_status.sql)) |

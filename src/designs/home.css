@@ -11,6 +11,16 @@
 #q { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; font-size: 1.1875rem; color: var(--ink); background: none;
   &::placeholder { color: var(--soft); opacity: 1 } }
 .hint { margin-top: -.625rem; font-size: .875rem; color: var(--soft) }
+/* The question about the new version (ask.js): one quiet line under the search box */
+.ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem .75rem; font-size: .875rem; color: var(--soft);
+  &[hidden] { display: none }
+  p { margin: 0 }
+  .votes { flex-basis: auto; align-items: center; justify-content: center; margin: 0; &[hidden] { display: none } }
+  .what { flex-basis: 100% }
+  .vote { position: relative }
+  .btn-link { font-size: inherit; color: var(--soft) }
+  .said { flex-basis: 100%; color: var(--ink); &:empty { display: none } }
+  .human:empty { display: none } }
 @media (pointer: coarse) { .hint, .enter { display: none !important } }
 
 .chips { display: flex; flex-wrap: wrap; gap: .5rem }

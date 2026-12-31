@@ -33,7 +33,8 @@ function showTurnstile() {
   var worded = [form.querySelector('[for=note]'), document.getElementById('suggest-title'), document.getElementById('no-account'), form.querySelector('[type=submit]')];
   var about = document.getElementById('rate-about');
   // The comment this form has started (the worker's ref), once a thumb is sent
-  var ref = null;
+  // or the one the homepage's question started (designs/ask.js)
+  var ref = asked.get('ref') || null;
   var usual = worded.map(function (el) { return el.textContent; });
   function showFields() {
     var comment = kind.value === 'comment';
@@ -124,6 +125,12 @@ function showTurnstile() {
     if (asked.get('kind') === 'comment' && kind.querySelector('[value=comment]')) kind.value = 'comment';
     form.elements.title.value = asked.get('title') || '';
     form.elements.note.value = asked.get('note') || '';
+  }
+  // What the homepage's question already took down
+  if (ref) {
+    form.querySelectorAll('[data-vote]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.vote === asked.get('vote')); });
+    var had = (asked.get('about') || '').split(',');
+    form.querySelectorAll('[data-about]').forEach(function (b) { b.setAttribute('aria-pressed', had.indexOf(b.dataset.about) >= 0); });
   }
   showFields();
   kind.addEventListener('change', showFields);

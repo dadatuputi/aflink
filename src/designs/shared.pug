@@ -131,6 +131,23 @@ mixin view-note
       |  
       button.btn.btn-link(type='reset' form='views') Show all
 
+//- Asked now and then, once a link has been opened (ask.js)
+mixin ask
+  section#ask.ask(hidden aria-labelledby='ask-asks')
+    p#ask-asks How is the new version?
+    .votes
+      each name, vote in { up: 'Good', down: 'Not good' }
+        button.vote(type='button' data-vote=vote data-tip=name aria-label=name aria-pressed='false')
+          +icon('thumb')
+          span.n
+      button.btn.btn-link(type='button' data-later) Not now
+    .votes.what(hidden)
+      each name, about in ABOUT_NAMES
+        button.vote(type='button' data-about=about aria-pressed='false')= name
+      a.btn.btn-link(href='/suggest/?kind=comment') Add a note
+    p.said(role='status')
+    .human
+
 mixin results
   p#said.visually-hidden(role='status')
   section#results(hidden aria-labelledby='h-results')
