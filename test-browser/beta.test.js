@@ -133,3 +133,12 @@ onPage('beta: a visit that did nothing, or asks not to be tracked, sends nothing
   await page.waitForTimeout(200)
   assert.deepEqual(sent, [])
 })
+
+onPage('beta tutorial: adds the search of the site it is on', beta, async (page, site) => {
+  await page.goto(site.url + '/tutorial/')
+  const steps = (await page.locator('ol').allTextContents()).join(' ')
+  const osdd = await page.evaluate(async () => (await fetch('/osdd.xml')).text())
+  const name = osdd.match(/<ShortName>(.*?)</)[1]
+  const url = osdd.match(/rel="self" template="(.*?)"/)[1]
+  assert.ok(steps.includes(`Visit ${new URL(url).origin}`) && steps.includes(`'${name}'`), steps)
+})
