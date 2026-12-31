@@ -75,13 +75,12 @@
       for (const chip of box.querySelectorAll('[data-about]')) chip.hidden = button.dataset.vote !== 'down'
       about.hidden = false
       later.textContent = 'Close'
-      said.textContent = button.dataset.vote === 'down' ? 'Thank you. What about it?' : 'Thank you.'
+      said.textContent = button.dataset.vote === 'down' ? 'What about it?' : ''
       link()
     } else if (button.dataset.about) {
       const now = [...box.querySelectorAll('[data-about]')].filter(chip => (chip.ariaPressed === 'true') !== (chip === button))
       if (!await send(button, { categories: now.map(chip => chip.dataset.about) })) return
       button.ariaPressed = String(button.ariaPressed !== 'true')
-      said.textContent = 'Thank you. Added.'
       link()
     }
   })

@@ -16,10 +16,10 @@
   &[hidden] { display: none }
   p { margin: 0 }
   .votes { flex-basis: auto; align-items: center; justify-content: center; margin: 0; &[hidden] { display: none } }
-  .what { flex-basis: 100% }
+  .what { order: 2; flex-basis: 100% }
   .vote { position: relative }
   .btn-link { font-size: inherit; color: var(--soft) }
-  .said { flex-basis: 100%; color: var(--ink); &:empty { display: none } }
+  .said { order: 1; flex-basis: 100%; text-align: center; &:empty { display: none } }
   .human:empty { display: none } }
 @media (pointer: coarse) { .hint, .enter { display: none !important } }
 
@@ -134,6 +134,8 @@ mark { padding: 0 1px; border-radius: 2px; color: var(--ink); background: var(--
 @media (min-width: 48.01rem) {
   @supports (position-area: block-end) {
     .details { inset: auto; margin: .25rem 0; position-area: block-end span-inline-start; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline }
+    /* After its link is followed they wait in the middle of the page */
+    .details.followed { inset: 0; margin: auto; position-area: none; position-try-fallbacks: none }
   }
 }
 .details::backdrop { background: none }
@@ -172,7 +174,7 @@ mark { padding: 0 1px; border-radius: 2px; color: var(--ink); background: var(--
 @media (max-width: 26rem) { .hero .brand { flex-wrap: wrap; justify-content: center; gap: .5rem; font-size: 1.5rem; img { height: 1.75rem } } }
 /* Windows high contrast drops backgrounds, which the signs are drawn with */
 @media (forced-colors: active) { .sign::before, .search::before, .pin::before, #h-saved::before { forced-color-adjust: none; background: CanvasText } }
-.dock .tool { align-self: center; display: inline-grid; place-items: center; min-width: 1.75rem; min-height: 1.75rem; padding: 0; border: 0; border-radius: .25rem; color: var(--soft); &:hover { color: var(--ink); background: var(--frame) } }
+.dock .tool { align-self: center; display: inline-grid; place-items: center; min-width: 1.75rem; min-height: 1.75rem; padding: 0; border: 0; border-radius: .25rem; color: var(--soft); &:hover { color: var(--ink) } }
 /* Out of the way until the pointer or the keyboard is on their row. Touch screens always show them. */
 @media (hover: hover) {
   .dock .tool { opacity: 0 }

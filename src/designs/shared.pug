@@ -141,7 +141,6 @@ mixin ask
       each name, vote in { up: 'Good', down: 'Not good' }
         button.vote(type='button' data-vote=vote data-tip=name aria-label=name aria-pressed='false')
           +icon('thumb')
-          span.n
       button.btn.btn-link(type='button' data-later) Not now
     .votes.what(hidden)
       each name, about in ABOUT_NAMES

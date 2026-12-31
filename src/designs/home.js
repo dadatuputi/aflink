@@ -426,9 +426,9 @@
     if (navigator.userActivation && !navigator.userActivation.isActive) return
     Object.assign(event.target.closest('a'), { target: '_blank', rel: 'noopener' })
     if (link.details.matches(':popover-open')) return
-    // Through the row's own button, so they open beside it
-    const more = $('.more, .peek', event.target.closest('[data-id]') || $('template'))
-    more ? more.click() : link.details.showPopover()
+    // In the middle of the page, not beside a button as when asked for
+    link.details.classList.add('followed')
+    link.details.showPopover()
   })
   addEventListener('pageshow', event => { if (event.persisted) redraw() })
   addEventListener('storage', redraw)
@@ -455,7 +455,7 @@
   const acts = [...$('#acts').content.children]
   $$('.details').forEach(details => {
     details.addEventListener('beforetoggle', event => {
-      if (event.newState !== 'open') return
+      if (event.newState !== 'open') return details.classList.remove('followed')
       $('.acts', details).append(...acts)
       markPin($('.pin', details))
       announce('details', { row: linkOf(details) })
