@@ -13,6 +13,8 @@ mixin short(link)
   li(data-id=link.id)
     a(href=link.url)= link.short
     +access(link)
+    button.btn.btn-link.tool.peek(type='button' title='Details' popovertarget=`d-${link.id}` aria-label=`Details, ${link.title}`)
+      +icon('info')
 
 mixin more(link)
   button.more(type='button' popovertarget=`d-${link.id}` aria-label=`Details, ${link.title}`) Details
@@ -255,14 +257,6 @@ mixin home-end
       button.btn.btn-outline-secondary.pin(type='button') Save
       button.btn.btn-outline-secondary.more(type='button') Details
   +peek
-  dialog#leaving(aria-labelledby='leaving-title')
-    h2#leaving-title(tabindex='-1' autofocus)
-      | Opening #[span]
-    a.url(href='')
-    p.mil-note(hidden) Marked .mil only, so it may not open outside a government network.
-    .acts
-      a.btn.btn-outline-secondary(href='/access/') Not opening?
-      button.btn.btn-outline-secondary(type='button') Stay here
   #toast(popover='manual' role='status')
     span
     button.btn.btn-link(type='button' hidden) Undo

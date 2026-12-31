@@ -10,7 +10,6 @@
   const root = document.documentElement
   const results = $('#results')
   const hitList = $('#hits')
-  const leaving = $('#leaving')
   const viewForm = $('#views')
   const boxes = $$('input', viewForm)
   const SIGN = { open: 'CAC optional', mil: 'Government network only' }
@@ -360,7 +359,8 @@
     address(starts && !results.hidden)
   }
 
-  q.addEventListener('input', () => show(() => {}))
+  // Typing puts away the details a followed link left open
+  q.addEventListener('input', () => { $('.details:popover-open')?.hidePopover(); show(() => {}) })
   // Old text is replaced by typing
   q.addEventListener('focus', () => q.select())
   $('.search').addEventListener('submit', event => event.preventDefault())
@@ -406,8 +406,8 @@
     location.replace(a.hash)
   })
 
-  // Following a link: a click is counted, remembered, and answered at once,
-  // since many .mil sites take a long time to appear
+  // Following a link: a click is counted and remembered. It opens in a new tab,
+  // and the link's details wait on this page for how it went
   function followed (event) {
     const a = event.target.closest('a[href]')
     const link = a && !a.closest('.fix') && linkOf(a)
@@ -422,15 +422,15 @@
   document.addEventListener('click', event => {
     const link = followed(event)
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return
-    $('#leaving-title span').textContent = link.title
-    $('.url', leaving).href = $('.url', leaving).textContent = link.url
-    $('.mil-note', leaving).hidden = link.access !== 'mil'
-    if (!leaving.open) leaving.showModal()
+    // An address-bar suggestion is followed as the page loads: a new tab would be blocked
+    if (navigator.userActivation && !navigator.userActivation.isActive) return
+    Object.assign(event.target.closest('a'), { target: '_blank', rel: 'noopener' })
+    if (link.details.matches(':popover-open')) return
+    // Through the row's own button, so they open beside it
+    const more = $('.more, .peek', event.target.closest('[data-id]') || $('template'))
+    more ? more.click() : link.details.showPopover()
   })
-  $('button', leaving).addEventListener('click', () => { window.stop(); leaving.close() })
-  leaving.addEventListener('click', event => { if (event.target === leaving) leaving.close() })
-  // Back can restore the page with the dialog still open
-  addEventListener('pageshow', event => { leaving.close(); if (event.persisted) redraw() })
+  addEventListener('pageshow', event => { if (event.persisted) redraw() })
   addEventListener('storage', redraw)
   // The counts arrive after the page, and change with a visitor's own report
   document.addEventListener('aflink:reports', () => {
@@ -471,13 +471,13 @@
   // box. Single letters work only there (WCAG 2.1.4); Ctrl+K works anywhere.
   const walk = () => $$('#hits .what > a, .dock [data-id] > a').filter(a => a.checkVisibility())
   document.addEventListener('keydown', event => {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !leaving.open) {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault()
       q.focus()
       q.select()
       return
     }
-    if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing || $('.details:popover-open') || leaving.open) return
+    if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing || $('.details:popover-open')) return
     const at = $('a', event.target.closest('[data-id]') || $('template'))
     if (event.key === 'Escape' && toast.matches(':popover-open')) {
       hush()

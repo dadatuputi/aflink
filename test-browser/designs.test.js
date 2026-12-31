@@ -253,8 +253,21 @@ onPage('search, arrow keys, Escape, Back and Enter', beta, async (page, site) =>
   assert.equal(await page.locator('#q').inputValue(), '')
   assert.equal(await listing(page), false)
   await page.locator('#q').fill('mypay')
-  await page.keyboard.press('Enter')
-  await page.waitForURL(/mypay\.dfas\.mil/)
+  // The link opens in a new tab, and its details wait here for how it went
+  await page.context().route(/mypay\.dfas\.mil/, route => route.fulfill({ contentType: 'text/html', body: 'myPay' }))
+  const [tab] = await Promise.all([page.context().waitForEvent('page'), page.keyboard.press('Enter')])
+  assert.match(tab.url(), /mypay\.dfas\.mil/)
+  assert.equal(await tab.evaluate(() => window.opener), null)
+  assert.match(await page.locator('.details:popover-open h2').textContent(), /^myPay/)
+  assert.equal(new URL(page.url()).searchParams.get('q'), 'mypay')
+  // Typing again puts them away
+  await page.locator('#q').pressSequentially('x')
+  assert.equal(await page.locator('.details:popover-open').count(), 0)
+  // Most opened has the same details button as a saved link
+  await page.locator('#q').fill('')
+  await page.locator('#most li').first().hover()
+  await page.locator('#most li .peek').first().click()
+  assert.equal(await page.locator('.details:popover-open .works').count(), 1)
 })
 
 onPage('a task fills the list, takes a search, and Back, Escape or its chip leaves it', beta, async (page, site) => {

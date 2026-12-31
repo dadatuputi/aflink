@@ -109,7 +109,7 @@ mark { padding: 0 1px; border-radius: 2px; color: var(--ink); background: var(--
 .listing .about { display: none }
 
 /* Details, beside the button that opened them */
-.details, #leaving { color: var(--ink); background: var(--card); border: 1px solid var(--edge); border-radius: 10px; padding: 1.25rem 1.5rem; box-shadow: 0 8px 28px rgb(0 0 0 / .3); width: min(30rem, calc(100vw - 2rem)); font: 400 1rem/1.5 var(--sans);
+.details { color: var(--ink); background: var(--card); border: 1px solid var(--edge); border-radius: 10px; padding: 1.25rem 1.5rem; box-shadow: 0 8px 28px rgb(0 0 0 / .3); width: min(30rem, calc(100vw - 2rem)); font: 400 1rem/1.5 var(--sans);
   h2 { font: 700 1.125rem/1.25 var(--heading) }
   .url { display: block; font-size: .875rem; overflow-wrap: anywhere; margin-block: .25rem .75rem }
   .acts { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem }
@@ -137,9 +137,6 @@ mark { padding: 0 1px; border-radius: 2px; color: var(--ink); background: var(--
   }
 }
 .details::backdrop { background: none }
-#leaving::backdrop { background: rgb(0 0 0 / .45) }
-#leaving .acts { margin-bottom: 0 }
-#leaving .mil-note { margin-bottom: .75rem }
 #toast { inset: auto 0 1rem; box-shadow: 0 4px 16px rgb(0 0 0 / .3); margin-inline: auto; width: max-content; max-width: calc(100vw - 2rem); padding: .5rem 1rem; border: 0; border-radius: 6px; background: var(--ink); color: var(--paper); font-size: .875rem; overflow-wrap: anywhere;
   :focus-visible { outline-color: var(--paper) }
   .btn { --bs-btn-color: var(--paper); --bs-btn-hover-color: var(--paper); --bs-btn-active-color: var(--paper); min-height: 0; padding-block: 0; margin-left: .5rem } }
