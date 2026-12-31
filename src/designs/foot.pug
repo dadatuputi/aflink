@@ -23,7 +23,8 @@ if beta && !suggestPage
   script(data-ours=ours)
     include forms.js
 script(data-ours=ours).
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+  // The page works without it, so a registration cut short by leaving the page is not an error
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
 if !beta
   script(data-cfasync="false" async src="https://www.googletagmanager.com/gtag/js?id=G-M8SEVTFLFK")
   script(data-ours=ours).
