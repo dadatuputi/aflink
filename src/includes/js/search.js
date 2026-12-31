@@ -147,6 +147,7 @@
       $('.meta', detailDialog).textContent = row.more.dataset.meta || '';
       $('.description', detailDialog).textContent = row.description || row.summaryText;
       $('.open-link', detailDialog).href = $('.open-link', detailDialog).title = row.url;
+      $('.url', detailDialog).href = $('.url', detailDialog).textContent = row.url;
       $('.edit-link', detailDialog).href = $('.override-edit', row.el).href;
       $('.delete-link', detailDialog).href = $('.override-delete', row.el).href;
       openDialog(detailDialog);
@@ -156,6 +157,7 @@
   // Safari does not focus a clicked button, so it would not get focus back
   detailDialog.addEventListener('close', function () { detailRow.more.focus({ preventScroll: true }); });
   $('.open-link', detailDialog).addEventListener('click', function () { reportClick(detailRow, this.href); });
+  $('.url', detailDialog).addEventListener('click', function () { reportClick(detailRow, this.href); });
 
   // Escape hides an open .mil tooltip until the pointer or focus leaves its icon
   document.addEventListener('keydown', function (event) {

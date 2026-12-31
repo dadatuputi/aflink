@@ -558,6 +558,12 @@ dialog.modal::backdrop {
   color: var(--muted);
 }
 
+#detail-modal .url {
+  font-size: 0.875rem;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
 #detail-modal .description {
   white-space: pre-line;
 }
