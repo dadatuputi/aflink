@@ -27,8 +27,11 @@ Every pull request body carries one line naming the charter version and the prin
   a search or a task fills one list), `home.js` runs it, and `shared.pug`,
   `base.css`, `home.css` and `pages.css` serve it and the pages around it.
   `tasks.css` holds the colors. `works.js` asks "Did it work?" in a link's details, `human.js` is the spam check before a vote and `forms.js` opens /suggest over the page. `timeline.pug`, `.css` and `.js` are `/changes` as a
-  timeline: a year of dots, and the day picked from it. `groups.json` puts every category, and each
-  community link, under a subject; `tasks.json` is the task list.
+  timeline: a year of dots, and the day picked from it. `groups.json` maps the portal's
+  categories to our groups. A link named under a group's `links` goes there whatever its category; `mixed`
+  categories hold anything, so each of their links is named. `scripts/check-groups.js` lists what a portal
+  change leaves to place: `npm test` fails until it is done, and a portal sync puts it on its pull request.
+  `tasks.json` is the task list.
   `scripts/home-view.js` turns the links into what the page shows
 - `src/links/` — link data: `links_af.json` (portal sync), `links_other.json`
   (community `OTHER` links), `links_unofficial.json` (third-party),

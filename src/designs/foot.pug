@@ -11,6 +11,12 @@ footer.foot
         a(href='/suggest/?kind=comment') Feedback
         a(href='/old/') The current site’s look
     p Unofficial. Not run or endorsed by the Air Force or the Department of Defense.
+    p
+      | Portal links last imported 
+      span(title=imported.utc)= imported.day
+      | . Site built 
+      span(title=built.utc)= built.day
+      | .
 script(data-ours=ours)
   include theme.js
 if beta && !suggestPage

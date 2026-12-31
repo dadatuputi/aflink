@@ -54,6 +54,9 @@ const formatDay = seconds => formatDate(new Date(seconds * 1000));
 // When a file last changed, from git, in seconds; 0 if git doesn't know it
 const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '--format=%at', '--', file], { encoding: 'utf8' }));
 
+// The last commit that brought links in from the portal; other commits edit the file too
+const importStamp = file => Number(execFileSync('git', ['log', '-1', '-i', '-E', '--grep=^Portal-Source:|^Portal sync from |^Updated AF Links from issue', '--format=%at', '--', file], { encoding: 'utf8' })) || fileStamp(file);
+
 (async () => {
     try {
         const srcDir = path.resolve(process.cwd(), 'src');
@@ -199,6 +202,11 @@ const fileStamp = file => Number(execFileSync('git', ['log', '-1', '--follow', '
         options.ours = OURS
         options.beta = beta
         options.siteDescription = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'package.json'))).description
+
+        const builtNow = Math.floor(Date.now() / 1000);
+        const importedAt = importStamp(linksAfPath);
+        options.built = { day: formatDay(builtNow), utc: utcStamp(builtNow) }
+        options.imported = { day: formatDay(importedAt), utc: utcStamp(importedAt) }
 
         options.hasAnalytics = fs.existsSync(path.resolve(srcDir, 'analytics.json'))
 

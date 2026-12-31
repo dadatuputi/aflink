@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { buildHome, nameParts } from '../scripts/home-view.js'
+import { buildHome, groupUpkeep, nameParts } from '../scripts/home-view.js'
+import { checkGroups, report } from '../scripts/check-groups.js'
 
 const read = file => JSON.parse(fs.readFileSync(new URL(`../src/designs/${file}`, import.meta.url)))
 const link = (contentId, title, url, extra = {}) => ({ contentId, title, link: url, summary: 's', detailMeta: 'm', ...extra })
@@ -42,4 +43,30 @@ test('a deleted link is left out, and a task drops a link that is gone', () => {
 test('access and views come from the notes, and nothing is guessed', () => {
   const home = build([link('a', 'A', 'https://a.mil/', { access: 'open' }), link('b', 'B', 'https://b.mil/', { access: 'open', milOnly: true, tags: ['dod-wide'] }), link('c', 'C', 'https://c.mil/')])
   assert.deepEqual(home.links.map(l => [l.access, l.views]), [['open', ['open']], ['mil', ['dod-wide']], ['', []], ['', []]])
+})
+
+test('a link named under a group goes there, whatever its category', () => {
+  const groups = [{ id: 'pay', name: 'Pay', categories: ['FINANCE'] }, { id: 'people', name: 'People', categories: ['PERSONNEL'], links: { orders: 'Orders' } }]
+  const home = buildHome({ categories: [{ category: 'FINANCE', links: [link('orders', 'Orders', 'https://a.mil/'), link('b', 'B', 'https://b.mil/')] }], unofficial: [], groups, tasks: [] })
+  assert.deepEqual(home.groups.map(g => [g.id, g.links.map(l => l.id)]), [['pay', ['b']], ['people', ['orders']]])
+})
+
+test('upkeep finds new categories, unplaced and gone links, and one address in two groups', () => {
+  const groups = [{ id: 'pay', name: 'Pay', categories: ['FINANCE'], links: { old: 'Old' } }, { id: 'it', name: 'IT', categories: [], mixed: ['GENERAL'], links: { mail: 'Mail' } }]
+  const found = groupUpkeep([
+    { id: 'mail', title: 'Mail', url: 'https://mail.mil/', category: 'GENERAL' },
+    { id: 'x', title: 'X', url: 'https://x.mil/', category: 'GENERAL' },
+    { id: 'm2', title: 'Mail 2', url: 'http://www.mail.mil', category: 'FINANCE' },
+    { id: 'n', title: 'N', url: 'https://n.mil/', category: 'BRAND NEW' },
+  ], groups)
+  assert.deepEqual(found.newCategories, ['BRAND NEW'])
+  assert.deepEqual(found.unplaced.map(l => l.id), ['x'])
+  assert.deepEqual(found.gone, [{ id: 'old', title: 'Old', group: 'Pay' }])
+  assert.deepEqual(found.split.map(same => same.map(l => l.id)), [['mail', 'm2']])
+  assert.equal(report(found).match(/^### /gm).length, 4)
+})
+
+const syncing = process.env.AFLINK_SYNC ? 'sync run: what needs a group is listed on the pull request' : false
+test('every portal category and link has its group', { skip: syncing }, () => {
+  assert.equal(report(checkGroups()), '')
 })

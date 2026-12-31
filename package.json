@@ -41,5 +41,8 @@
   "bugs": {
     "url": "https://github.com/dadatuputi/aflink/issues"
   },
-  "homepage": "https://github.com/dadatuputi/aflink#readme"
+  "homepage": "https://github.com/dadatuputi/aflink#readme",
+  "overrides": {
+    "ws": "^8.23.4"
+  }
 }

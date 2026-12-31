@@ -208,6 +208,10 @@ jobs:
               : "");
           '
 
+      - name: List what needs a group
+        if: steps.stats.outputs.changed == 'true'
+        run: node scripts/check-groups.js >> /tmp/missing.md
+
       - name: Commit
         if: steps.stats.outputs.changed == 'true'
         env:

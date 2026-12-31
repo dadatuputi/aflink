@@ -1,4 +1,4 @@
-// What the redesigned homepages show: links in 12 groups instead of the
+// What the redesigned homepages show: links in our groups instead of the
 // portal's 30 categories, names split into acronym and expansion, and the
 // common tasks. updater.js hands the result to src/designs/*.pug.
 
@@ -76,6 +76,34 @@ function viewLink (link, category, official) {
   }
 }
 
+const slug = name => lower(name).replace(/[^a-z]+/g, '-')
+
+// Which group each link goes in: the one groups.json names the link in, or else
+// the one that has its category. The names beside the ids there are for readers.
+const placement = groups => links => {
+  const byLink = new Map(groups.flatMap(g => Object.keys(g.links || {}).map(id => [id, g.id])))
+  const byCategory = new Map(groups.flatMap(g => [...g.categories, ...(g.mixed || [])].map(c => [c, g.id])))
+  const extra = [...new Set(links.filter(l => !byLink.has(l.id) && !byCategory.has(l.category)).map(l => l.category))]
+  return { byLink, extra, groupOf: l => byLink.get(l.id) ?? byCategory.get(l.category) ?? slug(l.category) }
+}
+
+// What groups.json needs after the portal's links change. links: [{ id, title,
+// url, category }], every link the beta lists
+export function groupUpkeep (links, groups) {
+  const { byLink, extra, groupOf } = placement(groups)(links)
+  const mixed = new Set(groups.flatMap(g => g.mixed || []))
+  const names = new Map(groups.map(g => [g.id, g.name]))
+  const listed = new Set(links.map(l => l.id))
+  const address = l => l.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
+  return {
+    newCategories: extra,
+    unplaced: links.filter(l => mixed.has(l.category) && !byLink.has(l.id)),
+    gone: groups.flatMap(g => Object.entries(g.links || {}).filter(([id]) => !listed.has(id)).map(([id, title]) => ({ id, title, group: g.name }))),
+    split: [...Map.groupBy(links, address).values()].filter(same => new Set(same.map(groupOf)).size > 1)
+      .map(same => same.map(l => ({ ...l, group: names.get(groupOf(l)) ?? l.category }))),
+  }
+}
+
 // categories: [{ category, links }], unofficial: [link], both as updater.js has them
 export function buildHome ({ categories, unofficial, groups, tasks }) {
   const listed = [
@@ -95,14 +123,10 @@ export function buildHome ({ categories, unofficial, groups, tasks }) {
   }
 
   // A category nobody has placed yet gets a group of its own
-  const placed = new Set(groups.flatMap(g => g.categories))
-  const extra = [...new Set(listed.map(l => l.category))].filter(c => !placed.has(c))
-  if (extra.length) console.log(`Not in src/designs/groups.json: ${extra.join(', ')}`)
-  const all = [...groups, ...extra.map(c => ({ id: lower(c).replace(/[^a-z]+/g, '-'), name: c, categories: [c] }))]
-  // Community links come without a subject, so groups.json names theirs
-  const placedIn = new Map(groups.flatMap(g => (g.links || []).map(link => [link, g.id])))
-  const shown = all.map(({ id, name, categories: names }) => {
-    const links = listed.filter(l => placedIn.has(l.id) ? placedIn.get(l.id) === id : names.includes(l.category)).sort(byName)
+  const { groupOf, extra } = placement(groups)(listed)
+  const all = [...groups, ...extra.map(c => ({ id: slug(c), name: c }))]
+  const shown = all.map(({ id, name }) => {
+    const links = listed.filter(l => groupOf(l) === id).sort(byName)
     for (const link of links) link.group = name
     return { id, name, links }
   }).filter(g => g.links.length)
@@ -110,11 +134,11 @@ export function buildHome ({ categories, unofficial, groups, tasks }) {
   const byId = new Map(listed.map(l => [l.id, l]))
   const parts = tasks.map(({ part, tasks: list }) => ({
     part,
-    id: lower(part).replace(/[^a-z]+/g, '-'),
+    id: slug(part),
     tasks: list.map(task => {
       const gone = task.links.filter(l => !byId.has(l.id))
       if (gone.length) console.log(`Task "${task.task}": no longer listed: ${gone.map(l => l.name).join(', ')}`)
-      return { ...task, id: lower(task.task).replace(/[^a-z]+/g, '-'), links: task.links.filter(l => byId.has(l.id)).map(l => ({ ...byId.get(l.id), name: l.name, about: l.about })) }
+      return { ...task, id: slug(task.task), links: task.links.filter(l => byId.has(l.id)).map(l => ({ ...byId.get(l.id), name: l.name, about: l.about })) }
     }).filter(task => task.links.length),
   }))
 
