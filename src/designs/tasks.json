@@ -154,8 +154,8 @@
   { "part": "Guard, Reserve, civilian", "tasks": [
     { "task": "Drill", "icon": "calendar3", "words": "idt uta reserve guard orders", "links": [
       { "id": "c6925EC1B8A6D0FB5E044080020E329A9", "name": "UTAPS", "about": "Drill schedule, pay" },
-      { "id": "c6925EC1B8B2B0FB5E044080020E329A9", "name": "AROWS-R", "about": "Reserve orders" },
-      { "id": "c6925EC1B712A0FB5E044080020E329A9", "name": "AROWS", "about": "Guard orders" },
+      { "id": "c6925EC1B8B2B0FB5E044080020E329A9", "name": "AROWS-R (Reserve)", "about": "Air Force Reserve orders" },
+      { "id": "c6925EC1B712A0FB5E044080020E329A9", "name": "AROWS (Guard)", "about": "Air National Guard orders" },
       { "id": "c6925EC1BEA760FB5E044080020E329A9", "name": "myPay", "about": "LES for drill pay" },
       { "id": "c6925EC1B86C80FB5E044080020E329A9", "name": "Reserve Select", "about": "TRICARE for drillers" }
     ] },
