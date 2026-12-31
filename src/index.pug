@@ -208,6 +208,8 @@ dialog#detail-modal.modal(aria-labelledby='detail-title')
       .modal-header.vstack.gap-1.align-items-start
         h2#detail-title.modal-title.h5.mb-0
         .meta
+        //- The full address, so it can be read before the link is opened
+        a.url(href='')
       .modal-body
         p.description.mb-0
         p.access-note.small.text-muted.mt-2.mb-0(hidden)

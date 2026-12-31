@@ -214,6 +214,8 @@ onPage('the details dialog: filled from its row, closed four ways, focus goes ba
   const expected = await row.evaluate(r => ({
     title: r.querySelector('.main-link').textContent,
     open: r.querySelector('.main-link').getAttribute('href'),
+    address: r.querySelector('.main-link').getAttribute('href'),
+    addressGoes: r.querySelector('.main-link').getAttribute('href'),
     description: r.querySelector('.summary-more').getAttribute('data-description') || r.querySelector('.summary-text').textContent,
     meta: r.querySelector('.summary-more').getAttribute('data-meta') ?? '',
     edit: r.querySelector('.override-edit').getAttribute('href'),
@@ -232,6 +234,8 @@ onPage('the details dialog: filled from its row, closed four ways, focus goes ba
     assert.deepEqual(await dialog.evaluate(d => ({
       title: d.querySelector('.modal-title').textContent,
       open: d.querySelector('.open-link').getAttribute('href'),
+      address: d.querySelector('.url').textContent,
+      addressGoes: d.querySelector('.url').getAttribute('href'),
       description: d.querySelector('.description').textContent,
       meta: d.querySelector('.meta').textContent,
       edit: d.querySelector('.edit-link').getAttribute('href'),
