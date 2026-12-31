@@ -53,12 +53,12 @@ html.bg-spice-brown(lang='en')
         each item in announcements
           if item.link
             a.no-dec(href=item.link)
-              .container.alert.alert-primary.bg-cannes-blue.no-border.mb-2(role='alert')
+              .container.alert.alert-primary.bg-cannes-blue.no-border.mb-2(class={highlight: item.highlight} role='alert')
                 strong #{item.title}
                 |
                 | #{item.body}
           else
-            .container.alert.alert-primary.bg-cannes-blue.no-border.mb-2(role='alert')
+            .container.alert.alert-primary.bg-cannes-blue.no-border.mb-2(class={highlight: item.highlight} role='alert')
               strong #{item.title}
               |
               | #{item.body}
@@ -66,8 +66,6 @@ html.bg-spice-brown(lang='en')
       .container
         .form-outline
           input#search-form.form-control(type='search' placeholder='Start typing' aria-label='Search' autofocus='')
-        p.small.mt-2.mb-0
-          a.text-reset(href='https://beta.aflink.us/') Try the new version
     section#list.bg-sage.text-center
       .container
         .offcenter
