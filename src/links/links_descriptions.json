@@ -1411,6 +1411,10 @@
     "cA4057E1F440888E90144094255CA0019": {
       "summary": "The official U.S. time from the Naval Observatory master clock",
       "description": "The U.S. Naval Observatory's master clock page shows the official U.S. time."
+    },
+    "42627cbb-ab48-413b-abad-f8ee132e23a0": {
+      "summary": "Draft an OPB section by section, with character limits and AFI 36-2406 guidance",
+      "description": "A web worksheet for Regular Air Force, Reserve and Air National Guard officers, from duty description to stratifications. It counts characters, flags wording the AFI bars and cites the rule. Text stays in your browser. A spreadsheet and an offline copy are also available."
     }
   }
 }
