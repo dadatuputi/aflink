@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import http from 'node:http'
 
 import { checkPages, inScope, issueBody, longDown } from '../scripts/check-pages.js'
+import { servedLinks } from '../scripts/served-links.js'
 import { runScript } from './workflow-script.js'
 
 test('only a page that is gone twice in a row is reported', async t => {
@@ -52,4 +53,7 @@ test('a link joins the issue once it has been marked down for a week', () => {
   assert.deepEqual(down.map(l => [l.title, l.since]), [['long', '2027-01-12'], ['week', '2027-01-13']])
   assert.match(issueBody([], down), /^These sites .*\n\n- `long`: `https:\/\/example\.com\/long`, down since 2027-01-12\n/)
   assert.doesNotMatch(issueBody([link('a')]), /days or more/)
+  // The site's own links carry the id the marks are kept under
+  const [own] = servedLinks()
+  assert.deepEqual(longDown({ [own.contentId]: marked.long }, servedLinks(), now).map(l => l.url), [own.url])
 })
