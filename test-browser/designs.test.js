@@ -100,7 +100,7 @@ onPage('home on a phone: the search box, the lists, and targets a thumb can hit'
 })
 
 onPage('the other pages fit, and lead home', { ...beta, viewport: { width: 320, height: 700 } }, async (page, site) => {
-  for (const path of ['access', 'changes', 'mcp-servers', 'suggest', 'analytics', 'tutorial']) {
+  for (const path of ['access', 'changes', 'mcp', 'suggest', 'analytics', 'tutorial']) {
     await open(page, site, `/${path}/`)
     await check(page, 320)
     assert.equal(await page.locator('.top .brand a').getAttribute('href'), '/')
@@ -145,7 +145,7 @@ onPage('what changed is a year of dots, walked by dot, button and key', { ...bet
 })
 
 onPage('an MCP server shows its last check, and takes a star and a report', { ...beta, serviceWorkers: 'block' }, async (page, site) => {
-  await open(page, site, '/mcp-servers/')
+  await open(page, site, '/mcp/')
   const sent = []
   let stars = 3
   await page.route('**/feedback/votes', route => route.fulfill({ json: { ok: true, servers: {
@@ -224,7 +224,7 @@ const mess = () => {
 
 for (const [width, colorScheme] of [[1280, 'dark'], [390, 'light']]) {
   onPage(`without JavaScript no page is a mess, ${width} wide`, { ...beta, javaScriptEnabled: false, viewport: { width, height: 800 }, colorScheme }, async (page, site) => {
-    for (const path of ['/', '/changes/', '/access/', '/mcp-servers/', '/analytics/', '/tutorial/', '/suggest/', '/overrides/']) {
+    for (const path of ['/', '/changes/', '/access/', '/mcp/', '/analytics/', '/tutorial/', '/suggest/', '/overrides/']) {
       await page.goto(site.url + path)
       assert.ok(await page.locator('h1').first().isVisible(), path)
       assert.deepEqual(await page.evaluate(mess), { wide: 0, dead: [], split: [], empty: [] }, path)
@@ -242,6 +242,11 @@ onPage('search, arrow keys, Escape, Back and Enter', beta, async (page, site) =>
   assert.equal(await page.locator('#hits > .hit').count(), Number((await page.locator('#found').textContent()).split(' ')[0]))
   assert.equal(await page.locator('#hits .hit').first().locator('.enter').isVisible(), true)
   assert.equal(await page.locator('#dock').isVisible(), false)
+  // An MCP server the search matches is offered beside the tasks, and leads to its place on /mcp
+  const servers = page.locator('#mcp-hits li:not([hidden]) a')
+  assert.deepEqual(await servers.allTextContents(), ['Military pay'])
+  const place = await servers.getAttribute('href')
+  assert.match(place, /^\/mcp\/#s-military-pay$/)
   await page.keyboard.press('ArrowDown')
   assert.match(await page.evaluate(() => document.activeElement.textContent), /^myPay/)
   await page.keyboard.press('/')

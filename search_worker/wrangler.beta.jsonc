@@ -13,6 +13,7 @@
   "preview_urls": false,
   "assets": {
     "directory": "../_beta",
+    "binding": "ASSETS",   // so /mcp can hand a browser the page (src/index.js)
     "run_worker_first": ["/search/*", "/mcp", "/feedback/*"]
   },
   "observability": {

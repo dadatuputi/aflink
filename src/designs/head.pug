@@ -6,6 +6,9 @@ head
     meta(http-equiv='origin-trial' content=webmcpToken)
   meta(name='viewport' content='width=device-width, initial-scale=1')
   title= pageTitle
+  //- A page that has moved sends its visitors on
+  if movedTo
+    meta(http-equiv='refresh' content=`0; url=${movedTo}`)
   meta(name='description' content=siteDescription)
   meta(property='og:site_name' content='aflink')
   meta(property='og:title' content=pageTitle)

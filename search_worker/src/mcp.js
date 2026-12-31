@@ -1,6 +1,6 @@
 // aflink as a Model Context Protocol (MCP) server with two read-only tools.
 // `search_links` searches the same links the aflink.us page lists, with the
-// same matching rules; `search_mcp_servers` searches the /mcp-servers page. Listed in the MCP Registry as
+// same matching rules; `search_mcp_servers` searches the site's /mcp page. Listed in the MCP Registry as
 // us.aflink/search (see server.json in the repository root), served at
 // https://api.aflink.us/mcp.
 //
@@ -98,7 +98,7 @@ const SERVERS_TOOL = {
   title: 'Search MCP servers',
   description:
     'Search the directory of MCP servers useful to U.S. service members, veterans and defense work ' +
-    '(https://aflink.us/mcp-servers), by name, purpose, operator or data source. With no query, returns them all. ' +
+    '(https://aflink.us/mcp/), by name, purpose, operator or data source. With no query, returns them all. ' +
     'Nearly all are run by third parties, not the government: never send them CUI or personal data.',
   inputSchema: fromJsonSchema({
     type: 'object',

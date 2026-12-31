@@ -155,6 +155,13 @@ mixin results
     h2#h-results.visually-hidden Links
     .found
       ul#task-hits.chips(hidden)
+      //- The MCP servers a search matches (home.js shows them), and the list itself
+      ul#mcp-hits.chips(hidden)
+        each server in directory.servers
+          li(hidden data-what=server.what data-more=`${server.operator} ${server.source}`)
+            a.chip(href=`/mcp/#${server.id}`)= server.name
+        li(hidden data-what='Model Context Protocol servers for AI assistants and agents' data-more='mcp ai agent')
+          a.chip(href='/mcp/') All MCP servers
     ul#hits.hits
     +key
     #nothing(hidden)

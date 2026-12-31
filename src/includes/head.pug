@@ -4,6 +4,9 @@ head
     //- siteDescription is package.json's "description" (updater.js)
     meta(name='description' content=siteDescription)
     meta(property='og:site_name' content='aflink')
+    //- A page that has moved sends its visitors on
+    if movedTo
+      meta(http-equiv='refresh' content=`0; url=${movedTo}`)
     meta(property='og:title' content=pageTitle)
     meta(property='og:description' content=siteDescription)
     meta(name='author' content='')

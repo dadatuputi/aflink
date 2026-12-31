@@ -7,7 +7,7 @@ import AxeBuilder from '@axe-core/playwright'
 
 import { onPage } from './site.js'
 
-const PAGES = ['/', '/tutorial/', '/changes/', '/access/', '/mcp-servers/', '/analytics/']
+const PAGES = ['/', '/tutorial/', '/changes/', '/access/', '/mcp/', '/analytics/']
 const DESKTOP = { width: 1200, height: 800 }
 const PHONE = { width: 320, height: 700 }
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']

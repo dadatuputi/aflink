@@ -12,7 +12,7 @@
     - 🗣️ Search knows everyday words: "pt test", "sgli" and "travel voucher" find the right site
     - 🔑 [Can't open a site?](https://aflink.us/access/) covers certificates, DNS, browsers and CAC sign-in
     - 🗓️ [What changed](https://aflink.us/changes/) lists every link added, changed or removed, with a feed; it replaces the overrides page
-    - 🤖 [MCP servers](https://aflink.us/mcp-servers/) for service members, veterans and defense business
+    - 🤖 [MCP servers](https://aflink.us/mcp/) for service members, veterans and defense business
     - ♿ Accessibility and phone fixes: result counts are announced to screen readers, every category is a heading, icons and screenshots are described, text contrast and keyboard focus meet WCAG AA, and the tutorial fits a phone
     - 📅 The date beside "Official Links" now reads "Changed" instead of "Synced", which is what it always showed
     - 🪶 Lighter pages: jQuery and Bootstrap's script are gone; dialogs are the browser's own

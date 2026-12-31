@@ -202,6 +202,12 @@ test('rejects what the Streamable HTTP transport does not allow', async () => {
   const env = environment()
   const get = await env.worker.fetch(new Request('https://worker.dev/mcp', { headers: { accept: 'text/event-stream' } }), env)
   assert.equal(get.status, 405)
+  // A browser asking the beta's own site for /mcp gets the page that lists MCP servers
+  const page = { accept: 'text/html,application/xhtml+xml' }
+  assert.equal((await env.worker.fetch(new Request('https://worker.dev/mcp', { headers: page }), env)).status, 405)
+  const site = { ...env, ASSETS: { fetch: request => new Response(`page ${new URL(request.url).pathname}`) } }
+  assert.equal(await (await env.worker.fetch(new Request('https://worker.dev/mcp', { headers: page }), site)).text(), 'page /mcp')
+  assert.equal((await env.worker.fetch(new Request('https://worker.dev/mcp', { headers: { accept: 'text/event-stream' } }), site)).status, 405)
 })
 
 test('any web origin may call it; a non-web origin is refused', async () => {

@@ -1,4 +1,4 @@
-// Votes on the MCP servers at /mcp-servers and on the links, and the daily
+// Votes on the MCP servers at /mcp and on the links, and the daily
 // check of whether each hosted server answers.
 //
 //   POST /feedback/vote    a star or a report for a server (mcp:<name>), or
@@ -30,7 +30,7 @@ export const netOf = request => {
   const owner = request.cf?.asOrganization || ''
   return DOD.test(owner) ? 'mil' : /menlo security/i.test(owner) ? 'isolated' : 'other'
 }
-const CHECK_AS = 'aflink-mcp-check (+https://aflink.us/mcp-servers)'
+const CHECK_AS = 'aflink-mcp-check (+https://aflink.us/mcp/)'
 const PROTOCOL = '2025-06-18'
 
 const SUBJECTS = new Set(directory.servers.map(server => `mcp:${server.name}`))

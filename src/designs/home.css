@@ -64,7 +64,9 @@
   .hint, .dock { display: none }
 }
 #results { width: 100%; max-width: 54rem; margin-inline: auto }
-#task-hits { align-items: center; &::before { content: "Tasks"; margin-right: .375rem; font-size: .875rem; color: var(--soft) } }
+#task-hits, #mcp-hits { align-items: center; &::before { content: "Tasks"; margin-right: .375rem; font-size: .875rem; color: var(--soft) } }
+#task-hits:not([hidden]) + #mcp-hits { margin-left: .75rem }
+#mcp-hits { &::before { content: "MCP servers" } li[hidden] { display: none } }
 .found { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; &:has(> :not([hidden])) { margin-bottom: 1rem } }
 .hits:not(:empty) { border: 1px solid var(--hair); border-radius: 10px; background: var(--card) }
 .hits > :first-child { border-radius: 9px 9px 0 0 }

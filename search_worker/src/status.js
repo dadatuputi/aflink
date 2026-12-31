@@ -143,7 +143,7 @@ const remember = (env, name, value) => env.DB.prepare('INSERT INTO heartbeat (na
 export async function heartbeat (env, links, { now = Date.now(), look = probe, servers = checkServers } = {}) {
   const s = settings(env)
   const byId = new Map(links.map(link => [link.contentId, link]))
-  // Once a day, after 09:40 UTC, a beat goes to the servers on /mcp-servers instead
+  // Once a day, after 09:40 UTC, a beat goes to the servers on /mcp instead
   const today = new Date(now).toISOString().slice(0, 10)
   if (new Date(now).toISOString().slice(11, 16) >= '09:40' && await remembered(env, 'servers') !== today) {
     await remember(env, 'servers', today)

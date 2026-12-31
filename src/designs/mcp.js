@@ -1,4 +1,4 @@
-// /mcp-servers: each server's last check, its stars and its "not working"
+// /mcp: each server's last check, its stars and its "not working"
 // reports, from the worker (votes.js there). Without this the cards show none.
 (function () {
   const $ = (selector, from = document) => from.querySelector(selector)

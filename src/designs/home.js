@@ -42,6 +42,8 @@
       rows: $$('li[data-id]', el).map(li => ({ link: byId.get(li.dataset.id), name: $('b', li).textContent, about: $('small', li).textContent })),
     }
   })
+  // The MCP servers on /mcp, found by what the worker's search_mcp_servers reads
+  const servers = $$('#mcp-hits li').map(li => ({ li, prepared: S.prepareLink({ title: $('a', li).textContent, summary: li.dataset.what, description: li.dataset.more }) }))
   const linkOf = el => {
     const at = el.closest('[data-id], .details')
     return at && byId.get(at.dataset.id || at.id.slice(2))
@@ -311,6 +313,14 @@
       li.append(a)
       return li
     }))
+
+    // And the MCP servers it matches, which are on a page of their own
+    const served = !asked || scope ? [] : servers
+      .map(server => ({ server, ...S.matchPrepared(server.prepared, words) }))
+      .filter(hit => hit.matched && hit.score >= enough)
+      .sort((a, b) => b.score - a.score).slice(0, 4).map(hit => hit.server)
+    for (const server of servers) server.li.hidden = !served.includes(server)
+    $('#mcp-hits').hidden = !served.length
 
     const was = !results.hidden
     results.hidden = !on

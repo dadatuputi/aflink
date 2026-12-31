@@ -100,6 +100,8 @@ async function handleRequest(request, env, { search, handleMcp, handleFeedback }
 
     // Public, read-only MCP server over the same links and matching; see mcp.js
     if (pathname === "/mcp") {
+      // The beta's own site has the list of MCP servers at this address: a browser gets that page
+      if (env.ASSETS && request.method === "GET" && (request.headers.get("accept") || "").includes("text/html")) return env.ASSETS.fetch(request);
       return await handleMcp(request);
     }
 

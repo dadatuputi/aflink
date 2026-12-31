@@ -42,7 +42,7 @@ const webmcpToken = process.env.WEBMCP_TOKEN;
 const DESIGNS = [
     { id: 'tasks', name: 'By task', root: '/' },
 ];
-const PAGE_LINK = /href="\/((?:access|analytics|changes|mcp-servers|overrides|suggest|tutorial)\b[^"]*|[?#][^"]*)?"(?! data-switch)/g;
+const PAGE_LINK = /href="\/((?:access|analytics|changes|mcp|overrides|suggest|tutorial)\b[^"]*|[?#][^"]*)?"(?! data-switch)/g;
 const NEW_DAYS = 45;       // how long the "New" filter keeps a link
 const CHANGES_DAYS = 365;  // how far back /changes goes
 const daysAgo = days => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -276,10 +276,13 @@ const importStamp = file => Number(execFileSync('git', ['log', '-1', '-i', '-E',
             console.log(`Wrote ${name || 'home'} page`)
         }
 
+        // Each server's place on /mcp, which the homepage's search points to
+        const directory = JSON.parse(fs.readFileSync(path.resolve(srcDir, "mcp_servers.json")));
+        for (const server of directory.servers) server.id = 's-' + server.name.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).join('-');
         if (beta) {
             const read = file => JSON.parse(fs.readFileSync(path.resolve(srcDir, 'designs', file)));
             const home = buildHome({ categories: links, unofficial: links_unofficial, groups: read('groups.json'), tasks: read('tasks.json') });
-            writePage("", "designs/home.pug", { home, ACCESS, VIEWS, sync_display, sync_tooltip, turnstileKey, webmcpToken }, { turnstile: true })
+            writePage("", "designs/home.pug", { home, directory, ACCESS, VIEWS, sync_display, sync_tooltip, turnstileKey, webmcpToken }, { turnstile: true })
         }
         writePage("tutorial", "tutorial.pug", { ...locals, imageSize })
 
@@ -291,7 +294,8 @@ const importStamp = file => Number(execFileSync('git', ['log', '-1', '-i', '-E',
         fs.writeFileSync(path.resolve(outputDir, "changes.xml"), pug.renderFile(path.resolve(srcDir, "changes.xml.pug"), { ...options, ...locals, changeGroups, day }))
 
         writePage("access", "access.pug")
-        writePage("mcp-servers", "mcp-servers.pug", { directory: JSON.parse(fs.readFileSync(path.resolve(srcDir, "mcp_servers.json"))), day, turnstileKey }, { turnstile: beta })
+        writePage("mcp-servers", "mcp-servers.pug")
+        writePage("mcp", "mcp.pug", { directory, day, turnstileKey }, { turnstile: beta })
         if (beta) writePage("suggest", "suggest.pug", { turnstileKey }, { turnstile: true })
 
         // write analytics page (only when the nightly pull has produced data)

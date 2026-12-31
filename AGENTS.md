@@ -39,7 +39,7 @@ Every pull request body carries one line naming the charter version and the prin
   Edited by hand: `links_notes.json` (tags such as `dod-wide`, search terms,
   which sites need no CAC, merged duplicates), `links_proposed.json` (links only
   the beta lists) and `watchlist.json` (searches that must find their link)
-- `src/mcp_servers.json` — the MCP server directory at `/mcp-servers`
+- `src/mcp_servers.json` — the MCP server directory at `/mcp` (`/mcp-servers` points to it)
 - `AFLINK_BETA=1` builds the beta (`npm run beta:build`, into `_beta/`); see
   "The beta" in `search_worker/README.md`
 - `search_worker/` — the Cloudflare Worker behind address-bar autocomplete,

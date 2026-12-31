@@ -110,7 +110,7 @@ listing, the site and the server are visibly one publisher.
   Streamable HTTP transport (MCP spec 2026-07-28; clients of 2025-11-25,
   2025-06-18 and 2025-03-26 are also accepted).
 - **Two tools.** `search_mcp_servers` searches the MCP servers listed on
-  aflink.us/mcp-servers ([`src/mcp_servers.json`](../src/mcp_servers.json)).
+  aflink.us/mcp ([`src/mcp_servers.json`](../src/mcp_servers.json)).
   **`search_links`** takes a `query` (and an optional `limit`, 1–50,
   default 10) and returns matching links with title, URL, category and
   summary, title matches first. Links in the `UNOFFICIAL` category come back
@@ -235,7 +235,7 @@ changes the site by itself.
 | `/feedback/opened` | on a link marked down: whether it opened for this visitor; needs Turnstile or the pass | nothing of the visitor: it moves the link's row in D1 ([table](migrations/0006_link_status.sql)) |
 | `/feedback/vote` | a star for an MCP server, a report that it is not working, or how a link went (opened at home, .mil only, down, CAC refused, moved); needs Turnstile once, then the two-hour pass that vote answered with | D1 ([table](migrations/0002_votes.sql)): subject, kind and day; for a link also where the visitor said they were, and whether their network is the DoD's, a cloud browser the DoD uses, or another. Never the address |
 
-`GET /feedback/votes` gives `/mcp-servers` each server's stars, its reports
+`GET /feedback/votes` gives `/mcp` each server's stars, its reports
 from the last seven days, and its last check, and gives the homepage each
 link's reports (how long each kind counts is `DAYS` in [`src/votes.js`](src/votes.js)), and the links marked down. The check runs daily
 ([`src/votes.js`](src/votes.js)): it asks each hosted
