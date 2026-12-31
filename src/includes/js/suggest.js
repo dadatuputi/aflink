@@ -63,8 +63,15 @@ function showTurnstile() {
     return new Promise(function (resolve) { setTimeout(resolve, 200); }).then(function () { return spamCheck(tries - 1); });
   }
   function sendComment(extra, done) {
+    var token;
+    // A token works once, so after a failure the next press needs a new one
+    function failed(error) {
+      if (token) turnstile.reset(turnstileWidget);
+      say(error, true);
+    }
     var proof = ref ? {} : pass() ? { pass: pass() } : null;
     return (proof ? Promise.resolve(proof) : spamCheck(300).then(function (token) { return { token: token }; })).then(function (proof) {
+      token = proof.token;
       return fetch('/feedback/comment', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -75,11 +82,11 @@ function showTurnstile() {
         if (answer.pass) sessionStorage.setItem('aflink-pass', answer.pass);
         else if (!answer.ok && !ref) sessionStorage.removeItem('aflink-pass');
       } catch (e) {}
-      if (!answer.ok) return say(answer.error, true);
+      if (!answer.ok) return failed(answer.error);
       ref = answer.ref;
       done(answer);
     }, function () {
-      say('That did not go through. Check your connection and try again.', true);
+      failed('That did not go through. Check your connection and try again.');
     });
   }
   form.addEventListener('click', function (event) {

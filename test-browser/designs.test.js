@@ -583,6 +583,22 @@ onPage('a link takes "Did it work?", shows its reports, and leaving sends one su
   assert.deepEqual([sent[0].body.searches[0].q, sent[0].body.link], ['mypay', id])
 })
 
+onPage('A thumb the spam check refused can be pressed again, with a new token', { ...beta, serviceWorkers: 'block', path: '/suggest/?kind=comment' }, async (page, site) => {
+  await page.route('https://challenges.cloudflare.com/**', route => route.fulfill({ contentType: 'text/javascript', body: 'window.turnstile = { n: 1, render () { return 0 }, getResponse () { return "t" + this.n }, reset () { this.n++ } }; showTurnstile()' }))
+  const tokens = []
+  await page.route('**/feedback/comment', route => {
+    tokens.push(JSON.parse(route.request().postData()).token)
+    return route.fulfill({ json: tokens.length === 1 ? { ok: false, error: 'The spam check did not pass.' } : { ok: true, ref: 'r1' } })
+  })
+  await page.reload()
+  const good = page.getByRole('button', { name: 'Good', exact: true })
+  await good.click()
+  await page.locator('#suggest-status').getByText('did not pass').waitFor()
+  await good.click()
+  await page.locator('#suggest-status').getByText('Counted').waitFor()
+  assert.deepEqual(tokens, ['t1', 't2'])
+})
+
 onPage('"Site is down" from home, on a site that keeps to government networks, counts as .mil only', { ...beta, serviceWorkers: 'block' }, async (page, site) => {
   await open(page, site)
   const votes = []
