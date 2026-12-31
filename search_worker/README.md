@@ -199,7 +199,8 @@ build finish, and run the workflow again. The Registry refuses a version it alre
 ## The beta
 
 `wrangler.beta.jsonc` deploys the beta site and this worker together as
-`aflink-beta`, at https://aflink-beta.aswang.workers.dev. Its own Workers
+`aflink-beta`, at https://beta.aflink.us and at its first address,
+https://aflink-beta.aswang.workers.dev. Its own Workers
 Builds trigger builds it on every push to the beta branch: `npm run beta:release`
 writes the site to `_beta/`, then wrangler uploads both. A beta build
 (`AFLINK_BETA=1`) differs from the site in five ways: it also lists
