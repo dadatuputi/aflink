@@ -1,7 +1,7 @@
 name: Page Check
 
 # Weekly: opens an issue for links whose page is gone from a site that still
-# answers. Changes no link. See scripts/check-pages.js.
+# answers, or whose site has been down for a week. Changes no link. See scripts/check-pages.js.
 on:
   schedule:
     - cron: '53 10 * * 3'   # Wednesdays 10:53 UTC
@@ -34,7 +34,7 @@ jobs:
       - name: Check pages
         run: node scripts/check-pages.js | tee -a $GITHUB_STEP_SUMMARY
 
-      - name: Open an issue when another page is gone
+      - name: Open an issue when another link is gone or down
         if: github.ref == 'refs/heads/master'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
@@ -46,9 +46,10 @@ jobs:
             const { data: [last] } = await github.rest.issues.listForRepo({ ...context.repo, state: 'all', labels: labels[0], per_page: 1 });
             // Closing the issue settles the pages it names; only another one reopens the matter
             const pages = body.split('\n').filter(line => line.startsWith('- '));
-            if (pages.every(page => last?.body?.includes(page))) return;
+            const known = (last?.body ?? '').split(/\r?\n/);
+            if (pages.every(page => known.includes(page))) return;
             if (last?.state === 'open') {
               await github.rest.issues.update({ ...context.repo, issue_number: last.number, body });
             } else {
-              await github.rest.issues.create({ ...context.repo, title: 'Links whose page is gone', body, labels, assignees: ['dadatuputi'] });
+              await github.rest.issues.create({ ...context.repo, title: 'Links that are gone or down', body, labels, assignees: ['dadatuputi'] });
             }
