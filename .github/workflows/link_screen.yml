@@ -4,7 +4,8 @@ name: Link Request Check
 # they approve it: the link as the site has it, the exact change, whether the
 # domain is official, and the reputation verdict on a new URL. The comment
 # starts with a digest of all that; link_request.yml applies a request only
-# while its digest is still the last one posted here.
+# while its digest is still the one shown here. An issue has one such comment:
+# after an edit it is updated, and a short comment lists what changed.
 on:
   issues:
     types: [opened, edited, reopened]
@@ -68,12 +69,28 @@ jobs:
             const request = JSON.parse(fs.readFileSync('/tmp/request.json', 'utf8'));
             const verdict = request.url ? `\n\n${fs.readFileSync('/tmp/reputation_verdict.md', 'utf8')}` : '';
             // No digest on a request that cannot be applied
-            const body = request.error
-              ? `❌ **This request cannot be applied:** ${request.error}.\n\nEdit the issue to fix it, or close it as not planned.`
+            const check = request.error
+              ? `<!-- link-request refused -->\n❌ **This request cannot be applied:** ${request.error}.\n\nEdit the issue to fix it, or close it as not planned.`
               : `<!-- link-request ${request.digest} -->\n🔎 **If approved, this request will:**\n\n${request.summary}${verdict}\n\n` +
-                'To approve exactly this, a maintainer closes the issue as completed. After an edit, wait for a new check.';
+                'To approve exactly this, a maintainer closes the issue as completed. After an edit this comment is updated, and only a closing at least 5 minutes later counts.';
+            const body = `${check}\n\n<sub>[Check details](${run})</sub>`;
+
+            const issue = { ...context.repo, issue_number: context.issue.number };
+            const comments = await github.paginate(github.rest.issues.listComments, { ...issue, per_page: 100 });
+            const last = comments.findLast(c => c.user?.login === 'github-actions[bot]' && c.user.type === 'Bot' && c.body.startsWith('<!-- link-request '));
+            if (!last) return github.rest.issues.createComment({ ...issue, body });
+            const before = last.body.split('\n\n<sub>[Check details]')[0];
+            if (before === check) return;
+            await github.rest.issues.updateComment({ ...context.repo, comment_id: last.id, body });
+
+            // The lines a maintainer reads, without the ones that only repeat the URL
+            const lines = text => text.split('\n').slice(1).filter(l => l && !l.startsWith('Reports: '))
+              .map(l => l.match(/^\S+ \*\*Link check: [^*]+\*\*/)?.[0] ?? l);
+            const [was, now] = [lines(before), lines(check)];
+            const diff = [...was.filter(l => !now.includes(l)).map(l => `- ${l}`), ...now.filter(l => !was.includes(l)).map(l => `+ ${l}`)];
             await github.rest.issues.createComment({
-              ...context.repo,
-              issue_number: context.issue.number,
-              body: `${body}\n\n<sub>[Check details](${run})</sub>`,
+              ...issue,
+              body: `✏️ **[The check above](${last.html_url}) was updated.** ` + (diff.length
+                ? `What changed:\n\n\`\`\`diff\n${diff.join('\n')}\n\`\`\``
+                : 'The request was edited, but what it would do is the same.'),
             });

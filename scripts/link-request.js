@@ -36,6 +36,7 @@ function checkText({ title, url, summary, description = '' }) {
   for (const [name, text] of Object.entries({ title, url, description })) {
     if (text.length > LIMITS[name]) refuse(`the ${name} is ${text.length} characters; keep it to ${LIMITS[name]} or fewer`)
   }
+  if (description.trim() && description.trim() === summary.trim()) refuse('the description repeats the summary; leave it blank or say more')
   if ([title, summary, description].some(hasContactInfo)) refuse('the text holds an email address or phone number; the site does not publish contact details')
 }
 

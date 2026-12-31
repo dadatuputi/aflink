@@ -1,13 +1,14 @@
 # Notes for coding agents
 
-Read the charter first: https://github.com/dadatuputi/tools/blob/main/charter/CHARTER.md
+Read the charter first: https://github.com/dadatuputi/tools/blob/main/charter/CHARTER.md (past work reviewed: v1.3.0)
 
 aflink is a static mirror of the USAF portal quick links, built with pug + node
 (`updater.js`) and published to GitHub Pages by `.github/workflows/build.yml`.
 Link data lives in `src/links/*.json` and is edited by the issue-driven
 workflow (`link_request.yml`, which runs `scripts/link-request.js`), not by hand.
 
-Every pull request body carries one line naming the principles it follows, such as `Charter: C1, C2, ZT4 (reason)`.
+Every pull request body carries one line naming the charter version and the principles it follows, such as
+`Charter: v1.3.0, C1, C2, ZT4 (reason)`.
 
 ## Layout
 
@@ -46,15 +47,17 @@ Every pull request body carries one line naming the principles it follows, such 
   and a malware/phishing reputation scan weekly (`link_reputation.yml`), on
   each link request as it is opened (`link_screen.yml`), and on approval
 - `scripts/check-domains.js`, `scripts/check-pages.js` — weekly: domains that no
-  longer exist (mutes, then retires their links) and pages that answer 404 or
-  410 outside .mil (opens an issue, changes nothing)
+  longer exist (mutes, then retires their links), pages that answer 404 or 410
+  outside .mil, and links the beta has marked down for a week (one issue for
+  both, changes nothing)
 - `scripts/check-summaries.js` — monthly: summaries nobody has looked at in a
   year (opens an issue)
 - `scripts/change-log.js` — `/changes` and its feed, from the git history of
   `src/links/`
 - `scripts/link-request.js` — applies a link request, or previews it: the
   preview `link_screen.yml` posts carries a digest, and `link_request.yml`
-  applies only a request whose digest was posted before the issue was closed
+  applies only a request whose digest was on the issue when it was closed. An
+  issue has one check comment, edited in place; a short diff follows each edit
 - `scripts/inert.js` — wrap any text from a link or a request in `code()` or
   `cell()` before it goes in a comment, issue or pull request
 - `test/` — `npm test` (node's test runner, no dependencies);

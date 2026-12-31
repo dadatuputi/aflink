@@ -11,29 +11,33 @@ import { runScript } from './workflow-script.js'
 
 const A = 'a'.repeat(64), B = 'b'.repeat(64)
 const bot = { login: 'github-actions[bot]', type: 'Bot' }
-const comment = (body, at, user = bot) => ({ body, user, created_at: `2026-01-01T00:${at}:00Z` })
+const time = at => `2026-01-01T00:${at}:00Z`
+const comment = (body, at, { user = bot, edited = at } = {}) => ({ id: at, html_url: `https://example.com/${at}`, body, user, created_at: time(at), updated_at: time(edited) })
 const shown = digest => `<!-- link-request ${digest} -->\n🔎`
 const approved = async comments => (await runScript('link_request', 'Read what the approver was shown', {
   payload: { issue: { number: 7, closed_at: '2026-01-01T00:30:00Z' } },
   api: { listComments: () => ({ data: comments }) },
 })).outputs.digest
 
-test('only the last check the bot posted before the closing counts', async () => {
+test('a check counts only as it stood 5 minutes before the closing', async () => {
   assert.equal(await approved([]), '')
-  assert.equal(await approved([comment(shown(A), 10), comment('✅ **Link added.**', 11), comment(shown(B), 12)]), B)
-  assert.equal(await approved([comment(shown(A), 10), comment(shown(B), 31)]), A, 'posted after the closing')
+  assert.equal(await approved([comment(shown(A), 29), comment('✅ **Link added.**', 29)]), A, 'a first check needs no wait')
+  assert.equal(await approved([comment(shown(A), 10, { edited: 25 })]), A, 'edited long enough before the closing')
+  assert.equal(await approved([comment(shown(A), 10, { edited: 26 })]), '', 'edited minutes before the closing')
+  assert.equal(await approved([comment(shown(A), 10, { edited: 31 })]), '', 'edited after the closing')
+  assert.equal(await approved([comment(shown(A), 31)]), '', 'posted after the closing')
+  assert.equal(await approved([comment(shown('refused'), 10)]), '', 'cannot be applied')
   for (const user of [{ login: 'someone', type: 'User' }, { login: 'other[bot]', type: 'Bot' }, null]) {
-    assert.equal(await approved([comment(shown(A), 10, user)]), '', 'forged')
+    assert.equal(await approved([comment(shown(A), 10, { user })]), '', 'forged')
   }
-  assert.equal(await approved([comment(shown(A), 10), comment(shown(B), 27)]), '', 'changed minutes before the closing')
-  assert.equal(await approved([comment(shown(A), 10), comment(shown(B), 27), comment(shown(B), 28)]), '', 'checked again, still minutes after the change')
-  assert.equal(await approved([comment(shown(A), 10), comment(shown(B), 20), comment(shown(B), 28)]), B, 'checked again, long after the change')
-  assert.equal(await approved([comment(shown(A), 29)]), A, 'a first check needs no wait')
-  assert.equal(await approved([comment(`✅ quoted ${shown(A)}`, 10)]), '', 'quoted by the bot')
+  // Issues opened when each check was a comment of its own
+  assert.equal(await approved([comment(shown(A), 10), comment(shown(B), 25)]), B)
+  assert.equal(await approved([comment(shown(A), 10), comment(shown(B), 27)]), '')
 })
 
-const preview = files => runScript('link_screen', 'Report on the issue', { files })
-  .then(({ calls: [[method, { body }]] }) => { assert.equal(method, 'createComment'); return body })
+const screen = (files, comments = []) => runScript('link_screen', 'Report on the issue', { files, api: { listComments: () => ({ data: comments }) } }).then(({ calls }) => calls)
+const preview = files => screen(files)
+  .then(([[method, { body }]]) => { assert.equal(method, 'createComment'); return body })
 
 test('the check comment carries the change, the verdict and the digest', async () => {
   const request = { done: 'Link added', summary: '**Add** `T`', digest: A, url: 'https://example.com/' }
@@ -42,10 +46,45 @@ test('the check comment carries the change, the verdict and the digest', async (
   assert.match(body, /\*\*Add\*\* `T`\n\nVERDICT/)
   assert.equal(await approved([comment(body, 10)]), A)
   const refused = await preview({ '/tmp/request.json': JSON.stringify({ error: 'no Link ID was given' }) })
-  assert.match(refused, /^❌ \*\*This request cannot be applied:\*\* no Link ID was given\./)
+  assert.match(refused, /^<!-- link-request refused -->\n❌ \*\*This request cannot be applied:\*\* no Link ID was given\./)
   assert.equal(await approved([comment(refused, 10)]), '')
   // A scan that left no verdict must not leave an approvable comment
   await assert.rejects(preview({ '/tmp/request.json': JSON.stringify(request) }))
+})
+
+const safe = url => `✅ **Link check: safe.** \`${url}\` has no listings.\n\nReports: ${url}`
+const request = (digest, summary, verdict = safe('u')) => ({
+  '/tmp/request.json': JSON.stringify({ summary: `**Add** \`T\`\n- Summary: \`${summary}\`\n- .mil only: No`, digest, url: 'u' }),
+  '/tmp/reputation_verdict.md': verdict,
+})
+
+test('after an edit the bot edits its check and posts only what changed', async () => {
+  const first = comment(await preview(request(A, 'old')), 10)
+  const calls = await screen(request(B, 'new', safe('v')), [comment('hello', 9, { user: null }), first])
+  assert.deepEqual(calls.map(([method]) => method), ['updateComment', 'createComment'])
+  assert.equal(calls[0][1].comment_id, 10)
+  assert.ok(calls[0][1].body.startsWith(shown(B)))
+  const note = calls[1][1].body
+  assert.match(note, /\(https:\/\/example\.com\/10\)/)
+  assert.equal(note.match(/```diff\n([\s\S]*?)\n```/)[1], '- - Summary: `old`\n+ - Summary: `new`')
+  assert.doesNotMatch(note, /link-request/, 'never read as a check')
+
+  const flagged = await screen(request(A, 'old', '⚠️ **Link check: flagged.** `u`'), [first])
+  assert.match(flagged[1][1].body, /\n- ✅ \*\*Link check: safe\.\*\*\n\+ ⚠️ \*\*Link check: flagged\.\*\*\n/)
+  const sameLink = await screen(request(B, 'old'), [first])
+  assert.ok(sameLink[0][1].body.startsWith(shown(B)))
+  assert.match(sameLink[1][1].body, /what it would do is the same/)
+  assert.doesNotMatch(sameLink[1][1].body, /```/)
+})
+
+test('checking an unchanged request again writes nothing', async () => {
+  const body = await preview(request(A, 'old'))
+  assert.deepEqual(await screen(request(A, 'old'), [comment(body.replace('runs/1)', 'runs/2)'), 10)]), [])
+})
+
+test('the bot never edits a comment that is not its check', async () => {
+  const calls = await screen(request(A, 'old'), [comment(shown(B), 10, { user: { login: 'someone', type: 'User' } }), comment('✅ **Link added.**', 11)])
+  assert.deepEqual(calls.map(([method]) => method), ['createComment'])
 })
 
 const report = (env, files = {}) => runScript('link_request', 'Report on the issue', {
@@ -62,7 +101,8 @@ test('every result names the link, and the issue reopens only if nothing was sav
   assert.match(late.body, /change is saved[\s\S]*`T`/)
   assert.equal(late.reopened, false)
   const unseen = await report({ UNSEEN: 'true' }, { '/tmp/request.json': { ...request, error: 'not checked' } })
-  assert.match(unseen.body, /Not done:\*\* not checked[\s\S]*`T`[\s\S]*new check follows/)
+  assert.match(unseen.body, /Not done:\*\* not checked[\s\S]*at least 5 minutes after/)
+  assert.doesNotMatch(unseen.body, /`T`/, 'the check shows it already')
   const flagged = await report({ FLAGGED: 'true' }, { '/tmp/request.json': request, '/tmp/reputation_verdict.md': 'UNSAFE' })
   assert.match(flagged.body, /UNSAFE[\s\S]*`T`/)
   assert.match((await report({ SUCCEEDED: 'true' }, { '/tmp/request.json': request })).body, /Not done/)

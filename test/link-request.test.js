@@ -35,6 +35,7 @@ test('add: a request the site could not show is refused, and says why', () => {
     [{ 'Link URL': 'https://widget.example.mil' }, /already listed/],
     [{ Summary: '' }, /no Summary/],
     [{ Summary: 'x'.repeat(91) }, /91 characters/],
+    [{ Description: 'Does things' }, /repeats the summary/],
     [{ Description: 'Call 555-555-0100.' }, /email address or phone number/],
   ]) assert.match(run('add', { ...ADD, ...fields }).result.error, why)
 })
