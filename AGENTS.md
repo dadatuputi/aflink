@@ -1,13 +1,14 @@
 # Notes for coding agents
 
-Read the charter first: https://github.com/dadatuputi/tools/blob/main/charter/CHARTER.md
+Read the charter first: https://github.com/dadatuputi/tools/blob/main/charter/CHARTER.md (past work reviewed: v1.3.0)
 
 aflink is a static mirror of the USAF portal quick links, built with pug + node
 (`updater.js`) and published to GitHub Pages by `.github/workflows/build.yml`.
 Link data lives in `src/links/*.json` and is edited by the issue-driven
 workflow (`link_request.yml`, which runs `scripts/link-request.js`), not by hand.
 
-Every pull request body carries one line naming the principles it follows, such as `Charter: C1, C2, ZT4 (reason)`.
+Every pull request body carries one line naming the charter version and the principles it follows, such as
+`Charter: v1.3.0, C1, C2, ZT4 (reason)`.
 
 ## Layout
 
