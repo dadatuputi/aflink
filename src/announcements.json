@@ -1,8 +1,9 @@
 [
   {
-    "title": "Hey!",
-    "body": "Click here to learn how to search aflink from your browser address bar",
-    "link": "/tutorial"
+    "title": "Try the new version",
+    "body": "at beta.aflink.us",
+    "link": "https://beta.aflink.us/",
+    "highlight": true
   },
   {
     "title": "New!",

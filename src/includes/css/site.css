@@ -150,6 +150,18 @@ section {padding:2rem;}
   color: var(--alert-strong);
 }
 
+/* An announcement with "highlight": orange, to stand out from the gold ones */
+.alert.highlight {
+  --band-cannes: #ffa94d;
+}
+
+:root[data-theme="dark"] .alert.highlight {
+  --band-cannes: #4d2f0c;
+  --band-cannes-ink: #ffe8cc;
+  --alert-edge: 4px solid #ffa94d;
+  --alert-strong: #ffa94d;
+}
+
 ul {
   list-style-type: none;
 }
