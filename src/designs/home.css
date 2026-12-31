@@ -105,7 +105,7 @@ mark { padding: 0 1px; border-radius: 2px; color: var(--ink); background: var(--
 .host { font-style: normal; color: var(--soft); font-weight: 400 }
 .r .more { padding: 0 .25rem; border: 0; background: none; font-size: .8125rem; color: var(--soft); text-decoration: underline; text-underline-offset: .2em }
 
-.about { width: 100%; max-width: calc(54rem + 2 * var(--side)); margin-inline: auto; padding: 3rem var(--side) 0; overflow-wrap: anywhere; h2 { font: 700 1.25rem/1.2 var(--heading); margin-bottom: .5rem } p { max-width: 65ch; margin-bottom: .75rem } }
+.about { width: 100%; max-width: calc(36rem + 2 * var(--side)); margin-inline: auto; padding: 3rem var(--side) 0; overflow-wrap: anywhere; h2 { font: 700 1.25rem/1.2 var(--heading); margin-bottom: .5rem } p { margin-bottom: .75rem } }
 .listing .about { display: none }
 
 /* Details, beside the button that opened them */
