@@ -113,7 +113,9 @@ mark { padding: 0 1px; border-radius: 2px; color: var(--ink); background: var(--
 /* Details, beside the button that opened them */
 .details { color: var(--ink); background: var(--card); border: 1px solid var(--edge); border-radius: 10px; padding: 1.25rem 1.5rem; box-shadow: 0 8px 28px rgb(0 0 0 / .3); width: min(30rem, calc(100vw - 2rem)); font: 400 1rem/1.5 var(--sans);
   h2 { font: 700 1.125rem/1.25 var(--heading) }
-  .url { display: block; font-size: .875rem; overflow-wrap: anywhere; margin-block: .25rem .75rem }
+  .where { display: flex; align-items: center; gap: .375rem; margin-block: .25rem .75rem }
+  .url { font-size: .875rem; overflow-wrap: anywhere; min-width: 0 }
+  .where .tool { flex: none; display: inline-grid; place-items: center; min-width: 1.75rem; min-height: 1.75rem; padding: 0; border: 0; border-radius: .25rem; color: var(--soft); &:hover { color: var(--ink) } }
   .acts { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem }
   .report-status { flex-basis: 100%; font-size: .875rem; &:empty { display: none } } }
 .works { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--hair);
@@ -182,4 +184,4 @@ mark { padding: 0 1px; border-radius: 2px; color: var(--ink); background: var(--
   .dock .tool { opacity: 0 }
   .dock :is(header, li):is(:hover, :focus-within) .tool, .dock .tool:focus-visible { opacity: 1 }
 }
-@media (pointer: coarse) { .dock .tool { min-width: 2.75rem; min-height: 2.75rem } }
+@media (pointer: coarse) { .dock .tool, .where .tool { min-width: 2.75rem; min-height: 2.75rem } }

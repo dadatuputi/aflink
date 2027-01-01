@@ -60,7 +60,8 @@ mixin fact(icon, name)
 mixin details(link)
   aside.details(popover id=`d-${link.id}` aria-labelledby=`t-${link.id}` data-category=link.category data-group=link.group data-terms=link.terms data-in=link.views.join(' ') data-access=link.access data-popular=link.popular data-official=String(link.official) data-dropped=link.dropped data-summary=link.summary data-short=link.short data-where=link.where)
     h2(id=`t-${link.id}`)= link.title
-    a.url(href=link.url)= link.url
+    p.where
+      a.url(href=link.url)= link.url
     .acts
       a.btn.btn-primary.open(href=link.url) Open
     p.about= link.description
@@ -225,7 +226,8 @@ mixin home-end
     +details(link)
   template#acts
     button.btn.btn-outline-secondary.pin(type='button') Save
-    button.btn.btn-outline-secondary.copy(type='button') Copy address
+    button.btn.btn-link.tool.copy(type='button' title='Copy address' aria-label='Copy address')
+      +icon('copy')
   if beta
     template#works
       section.works(aria-labelledby='h-works')

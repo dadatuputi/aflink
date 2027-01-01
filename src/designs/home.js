@@ -462,11 +462,12 @@
   })
 
   // The buttons that need this script move to whichever details are open
-  const acts = [...$('#acts').content.children]
+  const [pinButton, copyButton] = $('#acts').content.children
   $$('.details').forEach(details => {
     details.addEventListener('beforetoggle', event => {
       if (event.newState !== 'open') return details.classList.remove('followed')
-      $('.acts', details).append(...acts)
+      $('.acts', details).append(pinButton)
+      $('.where', details).append(copyButton)
       markPin($('.pin', details))
       announce('details', { row: linkOf(details) })
     })

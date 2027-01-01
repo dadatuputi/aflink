@@ -51,6 +51,10 @@ for (const [colorScheme, width] of [['light', 320], ['dark', 1280]]) {
     clean('searching')
     await page.locator('#hits .more').first().click()
     await check(page, width)
+    // The copy glyph sits on the address's line, after it
+    const [address, glyph] = [await box(page, ':popover-open .url'), await box(page, ':popover-open .where .copy')]
+    assert.ok(glyph.left >= address.right && glyph.top < address.bottom && glyph.bottom > address.top, 'copy beside the address')
+    assert.equal(await page.locator(':popover-open .where .copy').getAttribute('aria-label'), 'Copy address')
     clean('details')
     await page.keyboard.press('Escape')
     clean('Escape')
