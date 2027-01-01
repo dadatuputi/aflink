@@ -1,0 +1,17 @@
+doctype xml
+- var VERBS = { added: 'added', removed: 'removed', changed: 'changed', dropped: 'dropped by the portal, still listed here' }
+feed(xmlns='http://www.w3.org/2005/Atom')
+  title What changed on aflink
+  id #{baseURL}/changes/
+  link(rel='self' href=`${baseURL}/changes.xml`)
+  link(rel='alternate' href=`${baseURL}/changes/`)
+  updated #{changeGroups.length ? changeGroups[0].date : '2020-01-01'}T00:00:00Z
+  author
+    name aflink
+  each group in changeGroups.slice(0, 50)
+    entry
+      title #{group.source}: #{group.events.length} #{VERBS[group.kind]}
+      id #{baseURL}/changes/#{group.date}/#{encodeURIComponent(group.source)}/#{group.kind}
+      link(href=`${baseURL}/changes/`)
+      updated #{group.date}T00:00:00Z
+      content(type='text')= group.events.map(e => e.title + (e.kind === 'removed' ? '' : ' ' + e.url)).join('\n')

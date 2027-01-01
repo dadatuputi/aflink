@@ -1,0 +1,21 @@
+/* The redesign's colors: the navy and gold of the roundel, and greys tinted
+   toward the navy. Gold marks the search box and what is saved. */
+:root, [data-bs-theme] {
+  --paper: light-dark(#f4f6fa, #0f1626);
+  --card: light-dark(#fff, #161f33);
+  --well: light-dark(#fff, #0a1020);
+  --ink: light-dark(#1a2238, #e8ecf4);
+  --soft: light-dark(#56627a, #9aa6bd);
+  --hair: light-dark(#d5dcea, #2a3650);
+  --edge: light-dark(#7584a0, #5f7093);
+  --rule: var(--hair);
+  --frame: light-dark(#e6ebf5, #1d2942);
+  --tint: var(--frame);
+  --accent: light-dark(#00308f, #ffcf40);
+  --focus: light-dark(#00308f, #ffcf40);
+  --gold: light-dark(#b98a00, #ffcf40);
+  --glow: rgb(255 207 64 / .3);
+  --mark: light-dark(rgb(255 207 64 / .55), rgb(255 207 64 / .28));
+  --halo: light-dark(transparent, rgb(255 255 255 / .7));
+  --bad: light-dark(#a8201a, #f08a7e);
+}

@@ -20,22 +20,25 @@
   // spaces dropped — so "e-mail" matches "eMail" and "af portal" matches
   // "AF Portal". Returns the normalized string plus a map from each normalized
   // character back to its index in the original, for match highlighting.
-  // starts[k] says whether normalized character k begins a word.
+  // starts[k] says whether normalized character k begins a word, humps[k]
+  // whether it is the P of "myPay" or the F of "myFitness".
   function normalize(s) {
-    var norm = "", map = [], starts = [], prev = false;
+    var norm = "", map = [], starts = [], humps = [], prev = false;
     s = s == null ? "" : String(s);
     for (var i = 0; i < s.length; i++) {
       var c = s[i].toLowerCase().normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .replace(/[^a-z0-9]/g, "");
+      var hump = i > 0 && /[a-z]/.test(s[i - 1]) && /[A-Z]/.test(s[i]);
       for (var j = 0; j < c.length; j++) {
         norm += c[j];
+        humps.push(hump && j === 0);
         map.push(i);
         starts.push(!prev && j === 0);
       }
       prev = c.length > 0;
     }
-    return { norm: norm, map: map, starts: starts };
+    return { norm: norm, map: map, starts: starts, humps: humps };
   }
 
   // First index of t in n.norm that begins a word, or -1
@@ -48,13 +51,13 @@
   }
 
   // Best title tier for t: whole title 100, title start 90, later word start
-  // 70, inside a word 40
+  // or hump 70, inside a word 40
   function titleTier(title, t) {
     if (title.norm === t) return 100;
     if (title.norm.indexOf(t) === 0) return 90;
     var best = 0, p = -1;
     while ((p = title.norm.indexOf(t, p + 1)) > -1) {
-      best = Math.max(best, title.starts[p] ? 70 : 40);
+      best = Math.max(best, title.starts[p] || title.humps[p] ? 70 : 40);
       if (best === 70) break;
     }
     return best;
@@ -63,9 +66,12 @@
   // Split a query into the words that must ALL match. A word matches on its
   // whole normalized form ("e-mail" → "email"), or failing that on all of its
   // multi-character punctuation-separated parts ("mail"; the lone "e" is
-  // dropped so single characters never match on their own).
+  // dropped so single characters never match on their own). Filler goes when
+  // other words remain: "put in for leave" searches for "leave". A word keeps
+  // the filler typed just before it as its lead, so "my vector" can still put
+  // MyVector first.
   function parseQuery(value) {
-    return String(value == null ? "" : value).toLowerCase()
+    var words = String(value == null ? "" : value).toLowerCase()
       .split(/\s+/).filter(Boolean).map(function (w) {
         return {
           whole: normalize(w).norm,
@@ -73,17 +79,30 @@
             .filter(function (p) { return p.length > 1; })
         };
       }).filter(function (w) { return w.whole; });
+    var telling = words.filter(function (w, i) {
+      var before = words[i - 1];
+      w.lead = before && FILLER.has(before.whole) ? before.whole : "";
+      return !FILLER.has(w.whole);
+    });
+    if (telling.length) return telling;
+    words.forEach(function (w) { w.lead = ""; });
+    return words;
   }
+
+  var FILLER = new Set(("a an and any are ask book can could do does due find for from get go how i im in is last latest me my need of on one or " +
+    "please put see show take the there to some stuff that thing things use want what whats when where wheres with would").split(" "));
 
   // Does this link match every query word? A word may match the title, the
   // URL (scheme stripped), the link's category name — "education" pulls up
   // the whole category, "unofficial" the whole unofficial section — or the
   // link's summary or description, so "deployment" finds LOGMOD; "mil only"
-  // finds the links marked .mil only. In the
+  // finds the links marked .mil only. Its terms are the words people use for
+  // it that it doesn't use itself: "pt test" finds myFitness. In the terms,
   // summary and description a match must start at a word, so "utap" doesn't
   // match "about: appointment".
   //
-  // link: { title, url, category, summary, description, milOnly }. Returns
+  // link: { title, url, category, summary, description, terms, milOnly,
+  // popular, unofficial }; popular is 0 to 4, from the links' clicks. Returns
   // { matched, ranges, inText, score }: ranges are [start, end] index pairs
   // into the ORIGINAL title for highlighting; an empty ranges array on a
   // match means it matched only elsewhere. inText says whether some word
@@ -101,6 +120,11 @@
       url: normalize(String(link.url == null ? "" : link.url).replace(/^https?:\/\//, "")).norm,
       cat: normalize(link.category).norm,
       mil: link.milOnly ? MIL_TAG : null,
+      terms: link.terms ? normalize(link.terms) : null,
+      // Each term whole; assemble-links.js joins them with " · "
+      eachTerm: link.terms ? String(link.terms).split(" · ").map(function (t) { return normalize(t).norm; }) : [],
+      popular: link.popular || 0,
+      unofficial: !!link.unofficial,
       text: normalize(String(link.summary == null ? "" : link.summary) + " " +
         String(link.description == null ? "" : link.description))
     };
@@ -109,7 +133,7 @@
   // matchLink for a link from prepareLink
   function matchPrepared(prepared, words) {
     var title = prepared.title, url = prepared.url, cat = prepared.cat;
-    var mil = prepared.mil, text = prepared.text;
+    var mil = prepared.mil, text = prepared.text, terms = prepared.terms;
     var ranges = [];
     var inText = false;
     var score = 0;
@@ -118,6 +142,7 @@
     function place(t) {
       var p = title.norm.indexOf(t);
       if (p > -1) return { tier: titleTier(title, t), range: [title.map[p], title.map[p + t.length - 1]] };
+      if (terms && indexAtWordStart(terms, t) > -1) return { tier: RANK.terms };
       if (url.indexOf(t) > -1 || cat.indexOf(t) > -1 || (mil && indexAtWordStart(mil, t) > -1)) return { tier: RANK.urlOrCategory };
       if (indexAtWordStart(text, t) > -1) return { tier: RANK.text, inText: true };
       return null;
@@ -151,11 +176,19 @@
     });
 
     if (!matched) return { matched: false, ranges: ranges, inText: inText, score: 0 };
-    // Bonus when the words appear together as a phrase in the title
+    // Bonus when the words appear together as a phrase in the title or terms
+    var phrase = words.map(function (w) { return w.whole; }).join("");
     if (words.length > 1) {
-      var phrase = words.map(function (w) { return w.whole; }).join("");
-      if (title.norm.indexOf(phrase) > -1) score += RANK.phrase;
+      if (title.norm.indexOf(phrase) > -1 || (terms && indexAtWordStart(terms, phrase) > -1)) score += RANK.phrase;
     }
+    // And when a name holds the filler too: "my training" is My Training
+    var led = words.map(function (w) { return w.lead + w.whole; }).join("");
+    if (led !== phrase && (indexAtWordStart(title, led) > -1 || (terms && indexAtWordStart(terms, led) > -1))) score += RANK.phrase;
+    // Someone noted that this is what people mean by these very words
+    if (prepared.eachTerm.indexOf(phrase) > -1 || prepared.eachTerm.indexOf(led) > -1) score += RANK.wholeTerm;
+    if (words.length) score += prepared.popular * RANK.popular;
+    // An unofficial link stays below every official one whose name matches
+    if (prepared.unofficial) score = Math.min(score, RANK.strongPerWord * words.length);
     return { matched: true, ranges: ranges, inText: inText, score: score };
   }
 
@@ -188,7 +221,8 @@
       known = new Map();
       prepared.forEach(function (p) {
         var seen = new Set();
-        [p.title, p.text].forEach(function (n) {
+        [p.title, p.text, p.terms].forEach(function (n) {
+          if (!n) return;
           for (var from = 0, k = 1; k <= n.norm.length; k++) {
             if (k < n.norm.length && !n.starts[k]) continue;
             if (k - from >= SPELLING.shortest) seen.add(n.norm.slice(from, k));
@@ -240,10 +274,13 @@
   // A link's score is the sum of each word's tier (title tiers: titleTier).
   // Page and worker sort by it, ties in page order.
   var RANK = {
+    terms: 35,
     urlOrCategory: 25,
     text: 15,
     partsFactor: 0.8,
     phrase: 50,
+    wholeTerm: 100,
+    popular: 4,
     // Per word; below this a row matched only in text and the page folds it
     strongPerWord: 25
   };

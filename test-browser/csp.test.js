@@ -12,7 +12,7 @@ const watchViolations = page => page.addInitScript(() => {
 })
 const blocked = page => page.evaluate(() => window.blocked)
 
-for (const path of ['/', '/tutorial/', '/overrides/', '/analytics/']) {
+for (const path of ['/', '/tutorial/', '/changes/', '/access/', '/mcp/', '/overrides/', '/analytics/']) {
   onPage(`${path} works within its policy, service worker included`, { path: null, viewport: { width: 390, height: 844 } }, async (page, site) => {
     await watchViolations(page)
     await page.goto(site.url + path)

@@ -15,21 +15,28 @@ const OUR_SCRIPT = new RegExp(`<script data-ours="${OURS}">([\\s\\S]*?)</script>
 const scriptHashes = html => [...html.matchAll(OUR_SCRIPT)]
   .map(([, code]) => `'sha256-${crypto.createHash('sha256').update(code).digest('base64')}'`)
 
+// The spam check on /suggest, the one page that loads it
+// https://developers.cloudflare.com/turnstile/reference/content-security-policy/
+export const TURNSTILE = 'https://challenges.cloudflare.com'
+
 // Trusted Types: script addresses must pass this check, and text can never
-// become HTML or code
-const TRUSTED_TYPES = `<script data-ours="${OURS}">window.trustedTypes?.createPolicy('default', { createScriptURL (url) {
+// become HTML or code. The spam check adds its own script and can replace it.
+const trustedTypes = turnstile => `<script data-ours="${OURS}">window.trustedTypes?.createPolicy('default', { createScriptURL (url) {
   const { origin, pathname } = new URL(url, location.href)
-  if (origin === location.origin && pathname === '/sw.js') return url
+  if (origin === location.origin && pathname === '/sw.js'${turnstile ? ` || origin === '${TURNSTILE}'` : ''}) return url
 } })</script>`
 
-// Puts the page's policy right after <meta charset>, ahead of everything it governs
-export function addCsp (page) {
+// Puts the page's policy right after <meta charset>, ahead of everything it
+// governs. turnstile: the page has the spam check. forms: it opens /suggest
+// over itself.
+export function addCsp (page, { turnstile = false, forms = false } = {}) {
   const charset = '<meta charset="utf-8">'
   if (!page.includes(charset)) throw new Error('no <meta charset> to put the Content-Security-Policy after')
-  const html = page.replace(charset, () => charset + TRUSTED_TYPES)
+  const html = page.replace(charset, () => charset + trustedTypes(turnstile))
   const policy = [
     "default-src 'self'",
-    `script-src ${[...new Set(scriptHashes(html))].join(' ')} ${TAG}`,
+    `script-src ${[...new Set(scriptHashes(html))].join(' ')} ${TAG}${turnstile ? ` ${TURNSTILE}` : ''}`,
+    ...(turnstile || forms ? [`frame-src${forms ? " 'self'" : ''}${turnstile ? ` ${TURNSTILE}` : ''}`] : []),
     "worker-src 'self'",
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: ${ANALYTICS}`,

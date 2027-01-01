@@ -1,0 +1,215 @@
+{
+  "comment": "The MCP directory: /mcp-servers and the search_mcp_servers tool. endpoint: hosted address, absent for one you install yourself. source: where its data comes from. registry: its name in the official MCP Registry, absent if it is not there. official: true only for one run by the U.S. government. milOnly: opens only from a .mil network.",
+  "checked": "2026-12-25",
+  "groups": {
+    "members": "For service members",
+    "veterans": "For veterans",
+    "business": "Defense business and compliance",
+    "federal": "Federal data members use"
+  },
+  "servers": [
+    {
+      "name": "aflink",
+      "what": "Search the links on this site",
+      "operator": "aflink",
+      "url": "https://aflink.us",
+      "group": "members",
+      "endpoint": "https://api.aflink.us/mcp",
+      "source": "aflink’s own link list",
+      "registry": "us.aflink/search"
+    },
+    {
+      "name": "Military pay",
+      "what": "Basic pay, BAS and housing allowance rates by ZIP code or housing area",
+      "operator": "an individual on GitHub",
+      "url": "https://github.com/zackunseasoned/mcp-militarypay",
+      "group": "members",
+      "source": "DFAS and DTMO tables"
+    },
+    {
+      "name": "Bicycle Guide registry",
+      "what": "Find published military leadership guides",
+      "operator": "militaryleader.guide",
+      "url": "https://militaryleader.guide",
+      "group": "members",
+      "endpoint": "https://militaryleader.guide/mcp",
+      "source": "The site’s own guides",
+      "registry": "guide.militaryleader/guide-registry"
+    },
+    {
+      "name": "Smithsonian military collections",
+      "what": "Search the Smithsonian’s Armed Forces History collections",
+      "operator": "an individual on GitHub",
+      "url": "https://github.com/yixuan-liu/nmah-military-collection-mcp",
+      "group": "members",
+      "source": "National Museum of American History"
+    },
+    {
+      "name": "VA disability benefits",
+      "what": "VA ratings, compensation rates and 38 CFR search",
+      "operator": "VeteranHQ",
+      "url": "https://veteranhq.app/mcp",
+      "group": "veterans",
+      "endpoint": "https://api.veteranhq.app/mcp",
+      "source": "VA rates and 38 CFR",
+      "registry": "app.veteranhq/va-disability-benefits"
+    },
+    {
+      "name": "Veteran Benefit Desk",
+      "what": "Conditions, diagnostic codes, VA forms and state benefits",
+      "operator": "Veteran Benefit Desk",
+      "url": "https://veteranbenefitdesk.com/developers",
+      "group": "veterans",
+      "endpoint": "https://veteranbenefitdesk.com/api/mcp",
+      "source": "Public VA and state sources",
+      "registry": "com.veteranbenefitdesk/vbd"
+    },
+    {
+      "name": "Board of Veterans’ Appeals decisions",
+      "what": "Search appeals decisions on disability claims",
+      "operator": "veterans-rights.com",
+      "url": "https://www.veterans-rights.com/mcp",
+      "group": "veterans",
+      "endpoint": "https://www.veterans-rights.com/api/mcp",
+      "source": "Published Board decisions",
+      "registry": "com.veterans-rights/bva-corpus"
+    },
+    {
+      "name": "DoD contract announcements",
+      "what": "The daily feed of defense contract awards",
+      "operator": "Pipeworx",
+      "url": "https://pipeworx.io/packs/dod-contract-announcements",
+      "group": "business",
+      "endpoint": "https://gateway.pipeworx.io/dod-contract-announcements/mcp",
+      "source": "DoD press releases",
+      "registry": "io.github.pipeworx-io/dod-contract-announcements"
+    },
+    {
+      "name": "Defense funding",
+      "what": "Defense funding opportunities, policy and events",
+      "operator": "Merge Combinator",
+      "url": "https://github.com/m4ndolore/mc",
+      "group": "business",
+      "endpoint": "https://api.mergecombinator.com/mcp",
+      "source": "Not stated",
+      "registry": "io.github.m4ndolore/mc-defense-funding"
+    },
+    {
+      "name": "DISA STIG rules",
+      "what": "STIG rules with check and fix text",
+      "operator": "MacTech Solutions",
+      "url": "https://www.mactechsolutionsllc.com/mcp/stig",
+      "group": "business",
+      "endpoint": "https://www.mactechsolutionsllc.com/api/mcp/stig",
+      "source": "DISA STIGs",
+      "registry": "com.mactechsolutionsllc.www/stig"
+    },
+    {
+      "name": "CMMC and NIST 800-171",
+      "what": "Controls, objectives and SPRS scoring",
+      "operator": "MacTech Solutions",
+      "url": "https://www.mactechsolutionsllc.com/mcp",
+      "group": "business",
+      "endpoint": "https://www.mactechsolutionsllc.com/api/mcp",
+      "source": "NIST publications",
+      "registry": "com.mactechsolutionsllc.www/cmmc"
+    },
+    {
+      "name": "STIG and ATT&CK map",
+      "what": "Link attack techniques to NIST controls and STIG fixes",
+      "operator": "an individual on GitHub",
+      "url": "https://github.com/jeneric/STIG-MCP",
+      "group": "business",
+      "source": "MITRE, NIST and DISA",
+      "registry": "io.github.jeneric/stig-mcp"
+    },
+    {
+      "name": "SAM.gov",
+      "what": "Entities, exclusions, opportunities and awards",
+      "operator": "1102tools",
+      "url": "https://1102tools.com",
+      "group": "business",
+      "endpoint": "https://sam.1102tools.com/mcp",
+      "source": "SAM.gov",
+      "registry": "com.1102tools/sam-gov-mcp"
+    },
+    {
+      "name": "USAspending",
+      "what": "Contracts, grants, recipients and agencies",
+      "operator": "1102tools",
+      "url": "https://1102tools.com",
+      "group": "business",
+      "endpoint": "https://usaspending.1102tools.com/mcp",
+      "source": "USAspending.gov",
+      "registry": "com.1102tools/usaspending-gov-mcp"
+    },
+    {
+      "name": "InstantSAM",
+      "what": "Open federal contract opportunities",
+      "operator": "InstantSAM",
+      "url": "https://www.instantsam.com/mcp",
+      "group": "business",
+      "endpoint": "https://www.instantsam.com/mcp",
+      "source": "SAM.gov",
+      "registry": "com.instantsam/federal-contracts"
+    },
+    {
+      "name": "FedRAMP 20x",
+      "what": "FedRAMP 20x requirements and controls",
+      "operator": "an individual on GitHub",
+      "url": "https://github.com/KevinRabun/FedRAMP20xMCP",
+      "group": "business",
+      "source": "FedRAMP",
+      "registry": "io.github.KevinRabun/FedRAMP20xMCP"
+    },
+    {
+      "name": "FedRAMP documents",
+      "what": "FedRAMP indicators, NIST controls and compliance documents",
+      "operator": "an individual on GitHub",
+      "url": "https://github.com/ethanolivertroy/fedramp-docs-mcp",
+      "group": "business",
+      "source": "FedRAMP and NIST",
+      "registry": "io.github.ethanolivertroy/fedramp-docs-mcp"
+    },
+    {
+      "name": "USAJOBS",
+      "what": "Search federal job openings and read announcements",
+      "operator": "an individual on GitHub",
+      "url": "https://github.com/cyanheads/usajobs-mcp-server",
+      "group": "federal",
+      "endpoint": "https://usajobs.caseyjhand.com/mcp",
+      "source": "USAJOBS",
+      "registry": "io.github.cyanheads/usajobs-mcp-server"
+    },
+    {
+      "name": "Federal regulations",
+      "what": "Federal Register, eCFR and Regulations.gov",
+      "operator": "an individual on GitHub",
+      "url": "https://github.com/cyanheads/federal-regulations-mcp-server",
+      "group": "federal",
+      "endpoint": "https://federal-regulations.caseyjhand.com/mcp",
+      "source": "Federal Register, eCFR and Regulations.gov",
+      "registry": "io.github.cyanheads/federal-regulations-mcp-server"
+    },
+    {
+      "name": "GSA per diem",
+      "what": "Lodging, meal and incidental rates",
+      "operator": "1102tools",
+      "url": "https://1102tools.com",
+      "group": "federal",
+      "endpoint": "https://gsa-perdiem.1102tools.com/mcp",
+      "source": "GSA",
+      "registry": "com.1102tools/gsa-perdiem-mcp"
+    },
+    {
+      "name": "NOTAMs and weather",
+      "what": "Active NOTAMs, METARs and TAFs; verify before flight",
+      "operator": "NOTAMet",
+      "url": "https://notamet.com",
+      "group": "federal",
+      "endpoint": "https://notamet.com/api/mcp",
+      "source": "Public NOTAM and weather feeds",
+      "registry": "com.notamet/notamet"
+    }
+  ]
+}

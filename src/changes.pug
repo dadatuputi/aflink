@@ -1,0 +1,65 @@
+doctype html
+html.bg-spice-brown(lang='en')
+
+  - var pageTitle = 'What Changed - USAF Links'
+  if design
+    include designs/head.pug
+  else
+    include includes/head.pug
+
+  +navigation
+
+  - var VERBS = { added: 'added', removed: 'removed', changed: 'changed', dropped: 'dropped by the portal, still listed here' }
+  - var SOURCES = { 'AF Portal': 'From the AF Portal', 'Community': 'Community links', 'Unofficial': 'Unofficial links', 'Correction': 'Corrections made here' }
+  - var FOLD = 12
+
+  mixin change(ev)
+    li.change
+      if ev.kind === 'removed'
+        span.change-title= ev.title
+      else
+        a.change-title(href=ev.url)= ev.title
+      if ev.oldTitle && ev.oldTitle !== ev.title
+        .small.text-muted Was named “#{ev.oldTitle}”
+      if ev.oldUrl && ev.oldUrl !== ev.url && ev.kind !== 'removed'
+        .small.text-muted.overridden-link(title=ev.oldUrl) Was #{ev.oldUrl}
+
+  if design
+    include designs/timeline.pug
+  else
+    main
+      section.bg-sage
+        .container.page-text
+          h1.h2.text-center What changed
+          p.text-center
+            | The past year of links added, changed and removed, newest first. 
+            a(href='/changes.xml') Follow it in a feed reader
+          #change-filter.view-bar(hidden role='group' aria-label='Show')
+            button.view-button.active(type='button' data-source='' aria-pressed='true') All
+            each label, source in SOURCES
+              button.view-button(type='button' data-source=source aria-pressed='false')= label
+          each group in changeGroups
+            .card.change-group.mb-3(data-source=group.source)
+              .card-body
+                h2.h6.mb-1 #{day(group.date)}
+                  span.text-muted.fw-normal  · #{SOURCES[group.source]}: #{group.events.length} #{VERBS[group.kind]}
+                if group.events.length > FOLD
+                  details
+                    summary Show all #{group.events.length}
+                    ul.change-list
+                      each ev in group.events
+                        +change(ev)
+                else
+                  ul.change-list
+                    each ev in group.events
+                      +change(ev)
+
+  if design
+    include designs/foot.pug
+  else
+    include includes/foot.pug
+  script(data-ours=ours)
+    include includes/js/changes.js
+  if design
+    script(data-ours=ours)
+      include designs/timeline.js

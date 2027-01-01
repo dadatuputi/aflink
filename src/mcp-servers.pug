@@ -1,0 +1,25 @@
+doctype html
+html.bg-spice-brown(lang='en')
+
+  - var pageTitle = 'MCP Servers - USAF Links'
+  - var movedTo = '/mcp/'
+  if design
+    include designs/head.pug
+  else
+    include includes/head.pug
+
+  +navigation
+
+  main
+    section.bg-sage.text-center
+      .container
+        h1.h2 MCP servers
+        p.lead
+          | The list of MCP servers is now at 
+          a(href='/mcp/') aflink.us/mcp
+          | .
+
+  if design
+    include designs/foot.pug
+  else
+    include includes/foot.pug

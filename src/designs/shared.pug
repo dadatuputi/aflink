@@ -1,0 +1,282 @@
+//- Pieces of the redesigned homepage. A link's facts are in its details
+//- (+details), which home.js reads; every other list only points at them.
+
+//- Only the exceptions carry a sign; most links need a CAC
+mixin access(link)
+  if !link.official
+    span.access.is-unofficial Unofficial
+  else if link.access === 'mil' || link.access === 'open'
+    span.sign(class=`is-${link.access}` role='img' aria-label=ACCESS[link.access].sign data-tip=ACCESS[link.access].sign)
+
+//- A link by its short name, for the lists under the search box
+mixin short(link)
+  li(data-id=link.id)
+    a(href=link.url)= link.short
+    +access(link)
+    button.btn.btn-link.tool.peek(type='button' title='Details' popovertarget=`d-${link.id}` aria-label=`Details, ${link.title}`)
+      +icon('info')
+
+mixin more(link)
+  button.more(type='button' popovertarget=`d-${link.id}` aria-label=`Details, ${link.title}`) Details
+
+mixin name(link)
+  if link.head
+    b= link.head
+    | #{' '}#{link.rest}
+  else
+    = link.rest
+
+//- One link, in any list but the search results
+mixin row(link)
+  li.r(data-id=link.id data-in=link.views.join(' ') class={ dead: link.dead })
+    a(href=link.url)
+      +name(link)
+      if link.where
+        |  
+        i.host= link.where
+    block
+    +access(link)
+    +more(link)
+
+mixin group(group, heading = 'h2')
+  section.group(id=group.id aria-labelledby=`h-${group.id}`)
+    header
+      #{heading}(id=`h-${group.id}`)
+        = group.name
+        |  
+        span.n= group.links.length
+      block
+    ul.links
+      each link in group.links
+        +row(link)
+
+//- Opens without JavaScript; home.js adds Save, Copy and Report broken
+//- A row's name: a symbol that says what it is on hover, and in words where nothing hovers
+mixin fact(icon, name)
+  dt(data-tip=name)
+    +icon(icon)
+    span.label= name
+
+mixin details(link)
+  aside.details(popover id=`d-${link.id}` aria-labelledby=`t-${link.id}` data-category=link.category data-group=link.group data-terms=link.terms data-in=link.views.join(' ') data-access=link.access data-popular=link.popular data-official=String(link.official) data-dropped=link.dropped data-summary=link.summary data-short=link.short data-where=link.where)
+    h2(id=`t-${link.id}`)= link.title
+    p.where
+      a.url(href=link.url)= link.url
+    .acts
+      a.btn.btn-primary.open(href=link.url) Open
+    p.about= link.description
+    dl
+      +fact('key', 'Access')
+      dd= link.access ? ACCESS[link.access].long : 'Not known.'
+      +fact('folder', 'Listed in')
+      dd= link.group
+      if link.views.some(v => VIEWS.slice(0, 4).some(x => x.id === v))
+        +fact('people', 'For')
+        dd= VIEWS.slice(0, 4).filter(v => link.views.includes(v.id)).map(v => v.name).join(', ')
+      if !link.official
+        +fact('user', 'Source')
+        dd Third party. Not a DoD site, and not endorsed.
+      if link.access === 'mil'
+        +fact('house', 'At home')
+        dd: a(href='/access/') Can’t open a site?
+      if link.note
+        +fact('info', 'Status')
+        dd= link.note
+      else if link.unconfirmed
+        +fact('info', 'Status')
+        dd Nobody has checked this address yet.
+    p.fix
+      a(href=link.correction) Fix this link
+      a(href=link.deletion) Ask to remove it
+      button.close(type='button' popovertarget=`d-${link.id}` popovertargetaction='hide') Close
+
+mixin key
+  p.key
+    span
+      span.sign.is-mil(aria-hidden='true')
+      |  government network only
+    span
+      span.sign.is-open(aria-hidden='true')
+      |  CAC optional
+    if beta
+      span
+        span.sign.is-reported(aria-hidden='true')
+        |  reported not working
+
+//- Shown when scripts run, with the cursor in it before the rest of the page
+//- arrives; home.js searches for whatever was typed by then
+mixin search
+  form.search(role='search')
+    button#scope.chip(type='button' hidden)
+    input#q(type='search' aria-label=`Search ${home.links.length} Air Force and DoD sites` placeholder=`Search ${home.links.length} Air Force and DoD sites` autocomplete='off' autocapitalize='off' spellcheck='false' enterkeyhint='go')
+  script(data-ours=ours).
+    if (matchMedia('(pointer: fine)').matches && !location.hash) document.getElementById('q').focus({ preventScroll: true })
+
+//- The boxes work without JavaScript, through the :has() rules below
+mixin views
+  form#views.views
+    .set(role='group' aria-label='Show only')
+      p#found
+      each view in home.views
+        label.view.chip
+          input.visually-hidden(type='checkbox' name='view' value=view.id id=`v-${view.id}` autocomplete='off')
+          |  #{view.name} 
+          span.n= view.count
+
+mixin view-rules
+  style.
+    !{home.views.map(v => `:root:has(#v-${v.id}:checked) :is(li[data-in]:not([data-in~="${v.id}"]), .group:not(:has(li[data-in~="${v.id}"])), .part:not(:has(li[data-in~="${v.id}"])), .task:not(:has(li[data-in~="${v.id}"])))`).join(',')} { display: none }
+
+mixin view-note
+  .view-note
+    p
+      span#view-note Only some links are shown.
+      |  
+      button.btn.btn-link(type='reset' form='views') Show all
+
+//- Asked now and then, once a link has been opened (ask.js)
+mixin ask
+  section#ask.ask(hidden aria-labelledby='ask-asks')
+    p#ask-asks How is the new version?
+    .votes
+      each name, vote in { up: 'Good', down: 'Not good' }
+        button.vote(type='button' data-vote=vote data-tip=name aria-label=name aria-pressed='false')
+          +icon('thumb')
+      button.btn.btn-link(type='button' data-later) Not now
+    .votes.what(hidden)
+      each name, about in ABOUT_NAMES
+        button.vote(type='button' data-about=about aria-pressed='false')= name
+      a.btn.btn-link(href='/suggest/?kind=comment') Add a note
+    p.said(role='status')
+    .human
+
+mixin results
+  p#said.visually-hidden(role='status')
+  section#results(hidden aria-labelledby='h-results')
+    h2#h-results.visually-hidden Links
+    .found
+      ul#task-hits.chips(hidden)
+      //- The MCP servers a search matches (home.js shows them), and the list itself
+      ul#mcp-hits.chips(hidden)
+        each server in directory.servers
+          li(hidden data-what=server.what data-more=`${server.operator} ${server.source}`)
+            a.chip(href=`/mcp/#${server.id}`)= server.name
+        li(hidden data-what='Model Context Protocol servers for AI assistants and agents' data-more='mcp ai agent')
+          a.chip(href='/mcp/') All MCP servers
+    ul#hits.hits
+    +key
+    #nothing(hidden)
+      button#wider.btn.btn-outline-secondary(type='button') Search all links
+      a#suggest-missing.btn.btn-outline-secondary(href=(beta ? '/suggest/' : 'https://github.com/dadatuputi/aflink/issues/new?template=01_link_add.yaml')) Suggest a link
+      button#every.btn.btn-outline-secondary(type='button') Clear the search
+      a.btn.btn-link(href='/access/') Can’t open a site?
+
+mixin yours
+  #shared-pins.shared-pins(hidden)
+    p
+    button.btn.btn-primary(type='button') Save them here
+    button.btn.btn-outline-secondary(type='button') No thanks
+  #yours(hidden)
+    section#pinned(aria-labelledby='h-saved')
+      header
+        h2#h-saved Saved
+        button.btn.btn-link.tool#copy-pins(type='button' title='Copy a link that can be used to move your saves to another browser' aria-label='Copy a link that can be used to move your saves to another browser')
+          +icon('copy')
+        a.btn.btn-link.tool(href='#saved' data-task='saved' title='Edit saved links' aria-label='Edit saved links')
+          +icon('pencil')
+      ul
+    section#recent(aria-labelledby='h-recent')
+      header
+        h2#h-recent Recent
+        button.btn.btn-link#clear-recent(type='button') Clear
+      ul
+
+//- Opens a saved or recent link's details from the first screen
+mixin peek
+  template#peek
+    button.btn.btn-link.tool.peek(type='button' title='Details')
+      +icon('info')
+
+mixin about
+  section#about.about
+    h2 About
+    p
+      | aflink mirrors the links on the AF Portal’s Applications A-Z and quick link pages, plus links people sent in, so
+      | you can find them from anywhere. The Air Force and the DoD don’t run or endorse it. Opening a link takes you to that
+      | site, which may ask for a CAC or a password. This one never does.
+    p
+      | The two signs, for a government network only and for CAC optional, are what the portal or a visitor told us; we
+      | don’t test them. A link without a sign needs a CAC, or nobody has told us. 
+      a(href='/access/') Can’t open a site?
+    p
+      | Your saved and recent links stay in this browser. 
+      span(title=sync_tooltip) The portal’s links last changed #{sync_display}.
+    if beta
+      p
+        | To find out which links are missing or hard to find, this beta records how a visit’s searching went: up to 40
+        | characters of each search, the number of results, the link you opened, and how far down the list you went. It drops searches with an
+        | @ sign or six digits in a row, but would keep a name, so leave names out. It doesn’t record who you are, and
+        | deletes it all after three months. It records nothing if your browser sends Global Privacy Control. An answer
+        | to “Did it work?” is kept as the link, the answer, the day, and whether it came over a military network. Your
+        | address is never kept.
+
+//- Everything after the list: details, the "opening" dialog and the scripts
+mixin home-end
+  each link in home.links
+    +details(link)
+  template#acts
+    button.btn.btn-outline-secondary.pin(type='button') Save
+    button.btn.btn-link.tool.copy(type='button' title='Copy address' aria-label='Copy address')
+      +icon('copy')
+  if beta
+    template#works
+      section.works(aria-labelledby='h-works')
+        .seems(hidden)
+          p.state
+          .opened
+            span Did it open?
+            button.vote(type='button' data-opened='yes') Yes
+            button.vote(type='button' data-opened='no') No
+        h3#h-works Did it work?
+        .votes
+          each answer, kind in { home: ['house', 'Worked at home'], mil: ['screen', 'Only on .mil'], down: ['warn', 'Site is down'], cac: ['card', 'CAC refused'], moved: ['moved', 'Page moved'] }
+            button.vote(type='button' data-kind=kind data-tip=answer[1] aria-label=answer[1] aria-pressed='false')
+              +icon(answer[0])
+              span.label= answer[1]
+              span.n
+        .where(hidden)
+          span Down from where?
+          button.vote(type='button' data-place='gov') A government network
+          button.vote(type='button' data-place='home') Home or elsewhere
+        form.moved(hidden)
+          label(for='moved-to') Where did it move? Optional.
+          input#moved-to.form-control(type='text' inputmode='url' autocomplete='off' spellcheck='false' placeholder='New address')
+          button.vote(type='submit') Send
+        .human
+        p.said(role='status')
+  template#hit
+    li.hit
+      .what
+        a
+        span.access
+        p.sum
+      span.host
+      kbd.enter Enter
+      button.btn.btn-outline-secondary.pin(type='button') Save
+      button.btn.btn-outline-secondary.more(type='button') Details
+  +peek
+  #toast(popover='manual' role='status')
+    span
+    button.btn.btn-link(type='button' hidden) Undo
+    button.btn.btn-link(type='button' hidden) Dismiss
+  script(data-ours=ours)
+    include ../includes/js/search-match.js
+  if beta
+    script(data-ours=ours)
+      include ../includes/js/scrub.js
+    script(data-ours=ours)
+      include ../includes/js/feedback.js
+    script(data-ours=ours).
+      var turnstileKey = !{JSON.stringify(turnstileKey)};
+    script(data-ours=ours)
+      include human.js

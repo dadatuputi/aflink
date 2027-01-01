@@ -60,7 +60,10 @@ onPage('the page shows the same results, in the same order, as the shared rankin
             category: row.parentNode.querySelector('.category')?.textContent ?? AflinkSearch.UNOFFICIAL_CATEGORY,
             summary: row.querySelector('.summary-text')?.textContent ?? '',
             description: row.querySelector('.summary-more')?.getAttribute('data-description') ?? '',
+            terms: row.dataset.terms ?? '',
             milOnly: !!row.querySelector('.mil-only'),
+            popular: Number(row.dataset.popular) || 0,
+            unofficial: !!row.closest('#unofficial-list'),
           }, words),
         }
       }).filter(r => r.matched).sort((a, b) => b.score - a.score || a.order - b.order)
@@ -176,8 +179,9 @@ onPage('following a link names it, and links it again in case it is slow', { vie
   await link.click()
   const dialog = page.getByRole('dialog', { name: `Going to ${title}...` })
   await dialog.waitFor()
-  assert.equal(await dialog.getByRole('link').getAttribute('href'), href)
-  assert.equal(await dialog.getByRole('link').getAttribute('title'), href)
+  assert.equal(await dialog.locator('.modal-header a').getAttribute('href'), href)
+  assert.equal(await dialog.locator('.modal-header a').getAttribute('title'), href)
+  assert.equal(await dialog.getByRole('link', { name: 'Not opening?' }).getAttribute('href'), '/access/')
   assert.ok(await dialog.getByRole('progressbar', { name: 'Opening the link' }).isVisible())
   await page.keyboard.press('Escape')
   await dialog.waitFor({ state: 'hidden' })

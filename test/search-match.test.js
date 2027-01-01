@@ -116,12 +116,13 @@ test('summary and description matches start at a word', () => {
   assert.ok(match({ title: 'Webmail', url: '', category: '' }, 'mail').matched)
 })
 
-test('score ranks whole title > title start > word start > inside a word > elsewhere', () => {
+test('score ranks whole title > title start > word start (or a capital inside one, myPay) > inside a word > elsewhere', () => {
   const score = (title, query, extra = {}) => match({ title, url: '', category: '', ...extra }, query).score
   assert.equal(score('myPay', 'mypay'), 100)
   assert.equal(score('UTAPS (Unit Training Assembly Processing System)', 'utap'), 90)
   assert.equal(score('Military Pay Tables', 'pay'), 70)
-  assert.equal(score('myPay | Leave and Earnings Statements', 'pay'), 40)
+  assert.equal(score('myPay | Leave and Earnings Statements', 'pay'), 70)
+  assert.equal(score('Prepay | Leave and Earnings Statements', 'pay'), 40)
   assert.equal(score('Something', 'pay', { url: 'https://pay.mil' }), 25)
   assert.equal(score('Something', 'pay', { description: 'Pay statements' }), 15)
   assert.equal(score('Something', 'pay'), 0)
@@ -129,6 +130,15 @@ test('score ranks whole title > title start > word start > inside a word > elsew
   assert.ok(score('virtual Finance Page on AF Portal', 'af portal') > score('AFDS (Air Force Directory Services) portal', 'af portal'))
   // a word found only in pieces ranks below finding it whole
   assert.ok(score('E-mail', 'e-mail') > score('Mail and E things', 'e-mail'))
+})
+
+test('filler typed before a word counts when the name holds it', () => {
+  const score = (title, query, extra = {}) => match({ title, url: '', category: '', ...extra }, query).score
+  assert.ok(score('MyVector', 'my vector') > score('Red Vector Program', 'my vector'))
+  assert.ok(score('My Training', 'go to my training') > score('Training and Force Development', 'go to my training'))
+  assert.ok(score('Legal', 'power of attorney', { terms: 'power of attorney' }) > score('Attorney power', 'power of attorney'))
+  assert.equal(score('LeaveWeb', 'my leave'), score('LeaveWeb', 'leave'))
+  assert.equal(score('My', 'my'), 100)
 })
 
 test('the reported case: exact and prefix title matches beat a description match', () => {

@@ -1,0 +1,34 @@
+footer.foot
+  .wrap
+    nav(aria-label='More')
+      a(href='/tutorial/') Search from the address bar
+      a(href='/changes/') What changed
+      a(href='/mcp/') MCP servers
+      if hasAnalytics
+        a(href='/analytics/') Usage
+      a(href='https://github.com/dadatuputi/aflink') Source code
+      if beta
+        a(href='/suggest/?kind=comment') Feedback
+        a(href='/old/') The current site’s look
+    p Unofficial. Not run or endorsed by the Air Force or the Department of Defense.
+    p
+      | Portal links last imported 
+      span(title=imported.utc)= imported.day
+      | . Site built 
+      span(title=built.utc)= built.day
+      | .
+script(data-ours=ours)
+  include theme.js
+if beta && !suggestPage
+  script(data-ours=ours)
+    include forms.js
+script(data-ours=ours).
+  // The page works without it, so a registration cut short by leaving the page is not an error
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
+if !beta
+  script(data-cfasync="false" async src="https://www.googletagmanager.com/gtag/js?id=G-M8SEVTFLFK")
+  script(data-ours=ours).
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-M8SEVTFLFK');

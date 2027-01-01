@@ -7,11 +7,12 @@ script(data-ours=ours).
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js');
   }
-//- Google tag (gtag.js)
-script(data-cfasync="false" async src="https://www.googletagmanager.com/gtag/js?id=G-M8SEVTFLFK")
-script(data-ours=ours).
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+//- Google tag (gtag.js); a beta must not count towards the site's numbers
+if !beta
+  script(data-cfasync="false" async src="https://www.googletagmanager.com/gtag/js?id=G-M8SEVTFLFK")
+  script(data-ours=ours).
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
   
-  gtag('config', 'G-M8SEVTFLFK');
+    gtag('config', 'G-M8SEVTFLFK');

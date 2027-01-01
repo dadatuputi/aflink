@@ -52,11 +52,14 @@ mixin usage(days)
 html.bg-spice-brown(lang='en')
 
   - var pageTitle = 'Usage - USAF Links'
-  include includes/head.pug
+  if design
+    include designs/head.pug
+  else
+    include includes/head.pug
 
   //- Navigation
   +navigation
-    a.nav-link(href='/overrides') Overrides
+    a.nav-link(href='/changes/') What changed
     a.nav-link(href='/tutorial') Tutorial
 
   - var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
@@ -96,4 +99,7 @@ html.bg-spice-brown(lang='en')
   script(data-ours=ours)
     include includes/js/analytics.js
 
-  include includes/foot.pug
+  if design
+    include designs/foot.pug
+  else
+    include includes/foot.pug

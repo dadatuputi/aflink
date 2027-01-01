@@ -8,7 +8,10 @@ mixin screenshot(name, alt)
 
 html.bg-spice-brown(lang='en')
   - var pageTitle = 'Browser Search Tutorial - USAF Links'
-  include includes/head.pug
+  if design
+    include designs/head.pug
+  else
+    include includes/head.pug
 
   //- Navigation
   +navigation
@@ -20,7 +23,7 @@ html.bg-spice-brown(lang='en')
   main
     section#tutorial.bg-sage.text-center
       .container
-        h1.h2 Browser Search Tutorial
+        h1.h2 Browser search tutorial
         p.lead
           | Follow these instructions to search this site directly from your browser address bar. 
 
@@ -28,30 +31,33 @@ html.bg-spice-brown(lang='en')
       .container
         h2.text-center Firefox
         ol.list-group.list-group-numbered
-          li.list-group-item Visit https://aflink.us
-          li.list-group-item Right-click on the address bar and select 'Add "aflink"'
+          li.list-group-item Visit #{baseURL}
+          li.list-group-item Right-click on the address bar and select 'Add "#{osddShortName}"'
             +screenshot('firefox-1', "Firefox with the address bar's right-click menu open on aflink.us; the last item, Add aflink, is outlined")
-          li.list-group-item In your address bar, type 'aflink' then tab (⇥) to engage the search engine 
+          li.list-group-item In your address bar, type '#{osddShortName}' then tab (⇥) to engage the search engine 
             +screenshot('firefox-2', "Firefox's address bar set to search aflink, with owa typed and matching links suggested below")
 
     section#chrome.bg-sage
       .container
         h2.text-center Chrome
         ol.list-group.list-group-numbered
-          li.list-group-item Visit https://aflink.us
+          li.list-group-item Visit #{baseURL}
           li.list-group-item Right-click on the address bar and select 'Manage search engines and Site Search'
             +screenshot('chrome-1', "Chrome with the address bar's right-click menu open on aflink.us; Manage search engines and site search is outlined")
-          li.list-group-item Scroll to the bottom, under 'Inactive shortcuts' and click 'Activate' next to 'aflink'
+          li.list-group-item Scroll to the bottom, under 'Inactive shortcuts' and click 'Activate' next to '#{osddShortName}'
             +screenshot('chrome-2', "Chrome's search engine settings; under Inactive shortcuts, the aflink row and its Activate button are outlined")
-          li.list-group-item In your address bar, type 'aflink' then tab (⇥) to engage the search engine 
+          li.list-group-item In your address bar, type '#{osddShortName}' then tab (⇥) to engage the search engine 
             +screenshot('chrome-3', "Chrome's address bar set to search aflink, with owa typed and matching links suggested below")
 
     section#edge.bg-sage
       .container
         h2.text-center Edge
         ol.list-group.list-group-numbered
-          li.list-group-item Visit https://aflink.us
-          li.list-group-item In your address bar, type 'aflink.us' then tab (⇥) to engage the search engine 
+          li.list-group-item Visit #{baseURL}
+          li.list-group-item In your address bar, type '#{new URL(baseURL).host}' then tab (⇥) to engage the search engine 
             +screenshot('edge-1', "Edge's address bar set to search aflink, with owa typed and matching links suggested below")
 
-  include includes/foot.pug
+  if design
+    include designs/foot.pug
+  else
+    include includes/foot.pug

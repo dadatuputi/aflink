@@ -72,6 +72,8 @@ src/links/*
 src/includes/js/search-match.js
 scripts/assemble-links.js
 scripts/link-status.js
+src/mcp_servers.json
+src/includes/js/scrub.js
 package-lock.json
 ```
 
@@ -86,6 +88,7 @@ health commit bounds that to a week.
 | Change on the site | What the worker needs |
 | --- | --- |
 | How search matches or ranks (normalizing, word splitting, what fields count, `score`) | Nothing, if the change is made in `search-match.js`; the worker imports it |
+| How often each link is opened (`src/analytics.json`, pulled nightly) | Nothing. It only breaks ties between close matches, so its file is left out of the watch paths and the worker picks it up with its next build |
 | A new field or source of links (another section, another JSON file) | Add it in `assemble-links.js` (both builds pick it up); `publishedLinks()`, `build-links.js`'s `slim()` and `to_entries()` must carry it, and a new file needs a watch path |
 | A link becoming hidden on the page (a new flag like `isDeleted`) | `to_entries()` must filter it out too |
 | Renaming or restructuring `links.json` | `to_entries()` reads the new shape |
@@ -106,7 +109,9 @@ listing, the site and the server are visibly one publisher.
   that also serves the suggestions and submissions),
   Streamable HTTP transport (MCP spec 2026-07-28; clients of 2025-11-25,
   2025-06-18 and 2025-03-26 are also accepted).
-- **One tool, `search_links`:** takes a `query` (and an optional `limit`, 1–50,
+- **Two tools.** `search_mcp_servers` searches the MCP servers listed on
+  aflink.us/mcp ([`src/mcp_servers.json`](../src/mcp_servers.json)).
+  **`search_links`** takes a `query` (and an optional `limit`, 1–50,
   default 10) and returns matching links with title, URL, category and
   summary, title matches first. Links in the `UNOFFICIAL` category come back
   with `official: false`, and links marked as opening only from a government
@@ -190,6 +195,95 @@ For a new listing, bump `version` in `server.json`, `SERVER_VERSION` in
 `src/mcp.js` and `version` in `src/.well-known/ai-catalog.json` together (a test
 checks they agree), merge, let the worker
 build finish, and run the workflow again. The Registry refuses a version it already has.
+
+## The beta
+
+`wrangler.beta.jsonc` deploys the beta site and this worker together as
+`aflink-beta`, at https://beta.aflink.us and at its first address,
+https://aflink-beta.aswang.workers.dev. Its own Workers
+Builds trigger builds it on every push to the beta branch: `npm run beta:release`
+writes the site to `_beta/`, then wrangler uploads both. A beta build
+(`AFLINK_BETA=1`) differs from the site in five ways: it also lists
+`src/links/links_proposed.json`, it is hidden from search engines, it sends
+nothing to Google Analytics, and it has the features below. It also shows the
+redesign in `src/designs/` at `/`, with today's look at `/old/`.
+
+Three newer browser features are on in the beta:
+
+- **One cached homepage.** `_headers` (written by `updater.js`) sends
+  `No-Vary-Search` for `/`, so a browser keeps one copy whatever is searched.
+  GitHub Pages can't send it: aflink.us needs a Cloudflare response header rule
+  for `/` with the same value.
+- **Trusted Types**, in the pages' security policy (`scripts/csp.js`).
+- **WebMCP** (`src/designs/webmcp.js`): an assistant in Chrome can search the
+  page. Chrome runs it as a trial, so `beta:release` in `package.json` carries a
+  `WEBMCP_TOKEN` for the beta's address. The token is public and ends with the
+  trial on 24 May 2027; aflink.us needs its own
+  ([register](https://developer.chrome.com/origintrials/#/register_trial/4163014905550602241)).
+  On any other address, `chrome://flags/#enable-webmcp-testing` turns it on in
+  your own Chrome.
+
+[`src/feedback.js`](src/feedback.js) takes what visitors send. Nothing in it
+changes the site by itself.
+
+| Sent to | Holds | Kept in |
+| --- | --- | --- |
+| `/feedback/suggest` | links to add, correct or remove; needs Turnstile | D1 database `aflink-beta` ([table](migrations/0001_suggestions.sql)), until handled |
+| `/feedback/comment` | a thumb up or down on the site itself, which needs Turnstile; then what it is about and a note of up to 1,000 characters, each sent by itself and added to the same row | D1 (tables [0004](migrations/0004_comments.sql), [0005](migrations/0005_comment_thumbs.sql)): the day, the page it was sent from, whether the homepage asked for it ([0008](migrations/0008_comment_asked.sql)), the thumb, the categories, the text and the kind of network, kept until a person deletes it. Read with `SELECT * FROM comments ORDER BY id DESC` |
+| `/feedback/report` | links reported broken, from the earlier look at `/old/` | Analytics Engine dataset `aflink_beta`, which deletes after three months |
+| `/feedback/signals` | how a visit's searching went, with scrubbed search text | the same dataset |
+| `/feedback/opened` | on a link marked down: whether it opened for this visitor; needs Turnstile or the pass | nothing of the visitor: it moves the link's row in D1 ([table](migrations/0006_link_status.sql)) |
+| `/feedback/vote` | a star for an MCP server, a report that it is not working, or how a link went (opened at home, .mil only, down, CAC refused, moved); needs Turnstile once, then the two-hour pass that vote answered with | D1 ([table](migrations/0002_votes.sql)): subject, kind and day; for a link also where the visitor said they were, and whether their network is the DoD's, a cloud browser the DoD uses, or another. Never the address |
+
+`GET /feedback/votes` gives `/mcp` each server's stars, its reports
+from the last seven days, and its last check, and gives the homepage each
+link's reports (how long each kind counts is `DAYS` in [`src/votes.js`](src/votes.js)), and the links marked down. The check runs daily
+([`src/votes.js`](src/votes.js)): it asks each hosted
+server to start a session and list its tools.
+
+[`src/status.js`](src/status.js) marks a link down by itself. A "Site is down" report only starts a check;
+three failed checks five minutes apart (no answer below 500 and no open port) mark a public link "Seems down", two good ones clear it, and a site
+we cannot check (.mil only, or one we have never reached) gets "Reported down" from enough reports, for a day.
+The worker's one cron trigger is its heartbeat, every five minutes: it runs the checks that are due, asks a
+few public links whether they answer, and once a day hands a beat to the MCP check. The numbers are the
+`vars` in [`wrangler.beta.jsonc`](wrangler.beta.jsonc). Read the marks with
+`SELECT * FROM link_status WHERE state != 'up'`.
+
+The beta's Workers Builds deploy command applies any new migration before it deploys
+(`npx wrangler d1 migrations apply aflink-beta --remote -c wrangler.beta.jsonc`), so a migration file
+only has to be pushed.
+
+The dataset's rows are told apart by `blob1`:
+
+| `blob1` | Other columns |
+| --- | --- |
+| `report` | `blob2` content id |
+| `visit` | `blob2` categories scrolled to, `blob3` its searches as JSON (`q` is null if the text was withheld, `n` is the number of results), `double1` searches, `double2` clicked (1 or 0), `double3` position of the link clicked, `double4` seconds to the click, `double5` percent scrolled, `double6` searches that found nothing, `blob4` content id of the link clicked |
+
+Visits with a search that found nothing, through the
+[SQL API](https://developers.cloudflare.com/analytics/analytics-engine/sql-api/)
+(rows can take several minutes to appear, and busy periods are sampled, so read
+it for patterns, not totals):
+
+```sql
+SELECT timestamp, blob3 FROM aflink_beta WHERE blob1 = 'visit' AND double6 > 0 ORDER BY timestamp DESC LIMIT 200
+```
+
+Suggestions waiting for review (`closer_look` marks a site outside .mil and
+.gov):
+
+```sh
+npx wrangler d1 execute aflink-beta --remote -c wrangler.beta.jsonc --command "SELECT * FROM suggestions WHERE status = 'new'"
+```
+
+Delete each one once it is handled, since a note can hold anything a visitor
+typed:
+
+```sh
+npx wrangler d1 execute aflink-beta --remote -c wrangler.beta.jsonc --command "DELETE FROM suggestions WHERE id = 1"
+```
+
+`npm run beta:serve` in the repo root runs all of it locally on :8787.
 
 ## Development
 
